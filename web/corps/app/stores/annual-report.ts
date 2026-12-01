@@ -1,3 +1,5 @@
+const AR_OFFICE_ORDER = [OfficeType.REGISTERED, OfficeType.RECORDS]
+
 export const useAnnualReportStore = defineStore('annual-report-store', () => {
   const { tableState: tableDirectors } = useManageParties()
   const { tableState: tableOffices } = useManageOffices()
@@ -35,7 +37,7 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
     const { parties, addresses } = await initFiling<ARFiling>(
       businessId,
       FilingType.ANNUAL_REPORT,
-      { parties: { roleType: RoleType.DIRECTOR }, offices: [OfficeType.REGISTERED, OfficeType.RECORDS] }
+      { parties: { roleType: RoleType.DIRECTOR }, offices: AR_OFFICE_ORDER }
     )
 
     if (parties) {
@@ -43,7 +45,10 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
     }
 
     if (addresses) {
-      tableOffices.value = addresses
+      // the api returns the offices in key order - show the registered office first, as in the design
+      tableOffices.value = [...addresses].sort(
+        (a, b) => AR_OFFICE_ORDER.indexOf(a.new.type) - AR_OFFICE_ORDER.indexOf(b.new.type)
+      )
     }
 
     // undefined when the business has no next annual report due
@@ -79,7 +84,14 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
       headerPayload
     )
 
-    applyAuthorizationCertify(filingPayload.filing.header as Record<string, unknown>, true)
+    const header = filingPayload.filing.header as Record<string, unknown>
+    applyAuthorizationCertify(header, true)
+
+    // staff file on behalf of the business - the completing party they entered is the certifier
+    const completingParty = formState.authorization?.completingParty?.trim()
+    if (isStaff.value && completingParty) {
+      header.certifiedBy = completingParty
+    }
 
     // FUTURE: submissions are disabled until the filing form is completed - drop this gate to file
     if (isSubmission) {

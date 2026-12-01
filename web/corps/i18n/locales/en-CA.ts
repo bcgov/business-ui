@@ -67,10 +67,10 @@ export default {
     },
     annualReport: {
       arDate: 'Annual Report Date',
-      desc: 'Review the information below, then file and pay for your annual report.',
+      desc: 'Review the information below. If any updates are needed, complete this Annual Report first, then file a {boldStart}Notice of Change of Directors{boldEnd} or {boldStart}Notice of Change of Address{boldEnd}.',
       feeCode: 'BCANN',
       feeLabel: 'Annual Report',
-      h1: 'Annual Report {year}',
+      h1: 'File {year} Annual Report',
       title: 'Annual Report - BC Registries and Online Services'
     },
     changeOfAddress: {

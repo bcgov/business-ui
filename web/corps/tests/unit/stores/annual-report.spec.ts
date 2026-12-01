@@ -6,6 +6,7 @@ import {
   describeCommonFilingStoreBehaviour,
   getDraftFilingMock,
   mockInitFiling,
+  mockIsStaff,
   mockLogBlockedSubmission,
   mockPostFiling,
   mockSaveOrUpdateDraftFiling,
@@ -89,7 +90,7 @@ describe('useAnnualReportStore', () => {
   it('initializes with the correct default state', () => {
     expect(store.initializing).toBe(false)
     expect(store.arYear).toBeUndefined()
-    expect(store.formState.authorization).toEqual({ isAuthorized: false })
+    expect(store.formState.authorization).toEqual({ isAuthorized: false, completingParty: '' })
     expect(store.formState.folio).toEqual({ folioNumber: '' })
     expect(store.formState.staffPayment).toBeUndefined()
   })
@@ -141,6 +142,17 @@ describe('useAnnualReportStore', () => {
 
       expect(store.directors).toEqual(parties)
       expect(store.offices).toEqual(addresses)
+    })
+
+    it('should show the registered office before the records office', async () => {
+      const records = { new: { type: OfficeType.RECORDS } }
+      const registered = { new: { type: OfficeType.REGISTERED } }
+      const addresses = [records, registered] as unknown as TableBusinessState<OfficesSchema>[]
+      mockInitFiling.mockResolvedValue({ draftFiling: undefined, addresses })
+
+      await store.init(identifier)
+
+      expect(store.offices).toEqual([registered, records])
     })
 
     it('should set the initial form state for change detection', async () => {
@@ -244,6 +256,25 @@ describe('useAnnualReportStore', () => {
       expect(filing.header.ARFilingYear).toBe(Number(filing.annualReport.annualReportDate.slice(0, 4)))
     })
 
+    it('should send the staff completing party as the certifier', async () => {
+      mockIsStaff.value = true
+      await initAndAuthorize()
+      store.formState.authorization!.completingParty = '  Jane Staff  '
+
+      await store.submit(true)
+
+      expect(getBlockedPayload().filing.header.certifiedBy).toBe('Jane Staff')
+    })
+
+    it('should not send a certifier for a non staff user', async () => {
+      await initAndAuthorize()
+      store.formState.authorization!.completingParty = 'Jane Client'
+
+      await store.submit(true)
+
+      expect(getBlockedPayload().filing.header.certifiedBy).toBeUndefined()
+    })
+
     it('should do nothing when saving - there is no draft to write', async () => {
       await initAndAuthorize()
 
@@ -267,7 +298,7 @@ describe('useAnnualReportStore', () => {
       store.$reset()
 
       expect(store.formState.folio).toEqual({ folioNumber: '' })
-      expect(store.formState.authorization).toEqual({ isAuthorized: false })
+      expect(store.formState.authorization).toEqual({ isAuthorized: false, completingParty: '' })
       expect(store.arYear).toBeUndefined()
       expect(store.directors).toEqual([])
       expect(store.offices).toEqual([])
