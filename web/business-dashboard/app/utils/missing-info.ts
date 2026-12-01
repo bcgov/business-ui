@@ -1,0 +1,11 @@
+/**
+ * Whether the business is missing information that the Review Imported Data to-do does not list.
+ * - office / director address warnings (`data.officeType`, `data.partyId`): listed by the to-do
+ * - anything else (e.g. a firm's start date): needs the Missing Information alert
+ */
+export const hasMissingInfoOutsideReviewTodo = (warnings: BusinessWarning[] = []): boolean =>
+  warnings.some(warning =>
+    warning.warningType === ApiWarningType.MISSING_REQUIRED_BUSINESS_INFO
+    && !warning.data?.officeType
+    && !warning.data?.partyId
+  )

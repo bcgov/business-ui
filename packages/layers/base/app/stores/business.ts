@@ -1,5 +1,17 @@
 import { DateTime } from 'luxon'
 
+/** Migrated entity types with no annual reports in LEAR: the goodStanding flag does not apply to them */
+const GOOD_STANDING_EXEMPT_TYPES = [
+  CorpTypeCd.CEMETERY,
+  CorpTypeCd.LIBRARY,
+  CorpTypeCd.PARISHES,
+  CorpTypeCd.PENSION_FUND_SOCIETY,
+  CorpTypeCd.RAILWAYS,
+  CorpTypeCd.SOCIETY_BRANCH,
+  CorpTypeCd.TRAMWAYS,
+  CorpTypeCd.XPRO_COOP
+]
+
 /** Manages business data */
 export const useBusinessStore = defineStore('business-store', () => {
   const service = useBusinessService()
@@ -67,7 +79,7 @@ export const useBusinessStore = defineStore('business-store', () => {
         icon: 'i-mdi-alert',
         label: t(`businessAlert.${BusinessAlert.LIQUIDATION}.label`, { entityType }),
         showContact: true,
-        ui: { leadingIcon: 'text-warning' }
+        ui: { leadingIcon: 'text-error' }
       })
     }
 
@@ -102,7 +114,8 @@ export const useBusinessStore = defineStore('business-store', () => {
     // NOTES: The API will only return 1 good standing warning even if there are multiple reasons for it
     const canShowGoodStanding = !hasLiquidationWarning || isLiquidationOverdue
     const goodStandingWarning = allWarnings.find(item => item.warningType === ApiWarningType.NOT_IN_GOOD_STANDING)
-    const hasGoodStandingWarning = business.value?.goodStanding === false || !!goodStandingWarning
+    const hasGoodStandingFlag = business.value?.goodStanding === false && !isLegalType(GOOD_STANDING_EXEMPT_TYPES)
+    const hasGoodStandingWarning = hasGoodStandingFlag || !!goodStandingWarning
     if (canShowGoodStanding && hasGoodStandingWarning) {
       const hasTransitionCode = [
         ApiWarningCode.TRANSITION_NOT_FILED,
@@ -120,6 +133,17 @@ export const useBusinessStore = defineStore('business-store', () => {
         contentPath,
         icon: 'i-mdi-alert',
         label: t(`businessAlert.${alertType}.label`),
+        showContact: true,
+        ui: { leadingIcon: 'text-warning' }
+      })
+    }
+
+    if (allWarnings.some(item => item.warningType === ApiWarningType.COMPLIANCE)) {
+      alertList.push({
+        alertType: BusinessAlert.COMPLIANCE,
+        contentExtra: [],
+        icon: 'i-mdi-alert',
+        label: t(`businessAlert.${BusinessAlert.COMPLIANCE}.label`),
         showContact: true,
         ui: { leadingIcon: 'text-warning' }
       })

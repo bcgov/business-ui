@@ -56,6 +56,7 @@ test.describe('Dashboard layout', () => {
     // known upstream layer gaps, not app markup
     // - account options button: aria-label does not contain the visible account name
     // - region rule: system banner and tombstone sit outside a landmark in ConnectLayout
-    await scanA11y(page, ['#account-options-button'], ['region'])
+    // - business alerts: the view details button is nested in the accordion trigger (layer BusinessAlerts)
+    await scanA11y(page, ['#account-options-button', '[data-testid="business-alerts"]'], ['region'])
   })
 })

@@ -14,6 +14,8 @@ export const useDashboardLoad = () => {
   const businessStore = useBusinessStore()
   const bootstrapStore = useBusinessBootstrapStore()
   const permissionsStore = useBusinessPermissionsStore()
+  const queryCache = useQueryCache()
+  const { base } = useBusinessQueryKeys()
 
   const businessId = route.params.businessId as string
   const isTempReg = isTempRegIdentifier(businessId)
@@ -76,6 +78,10 @@ export const useDashboardLoad = () => {
     loading.value = true
     poll.stop()
     toast.remove(OUTDATED_TOAST_ID)
+    if (force) {
+      // everything cached for this business: the side panel queries refetch when they next render
+      queryCache.invalidateQueries({ key: [...base.value, businessId] })
+    }
 
     const [permissions, entity] = await Promise.allSettled([
       permissionsStore.init(businessId),

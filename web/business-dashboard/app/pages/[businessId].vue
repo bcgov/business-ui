@@ -5,7 +5,8 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { load, loading } = useDashboardLoad()
+const { isTempReg, load, loading } = useDashboardLoad()
+const { alerts } = useDashboardAlerts()
 
 useHead({ title: t('page.dashboard.title') })
 useDashboardBreadcrumbs()
@@ -17,5 +18,14 @@ onMounted(() => load())
 <template>
   <div data-testid="business-dashboard" class="py-6 sm:py-10">
     <ConnectSpinner v-if="loading" fullscreen />
+    <div v-else class="flex flex-col gap-6 md:flex-row">
+      <div class="flex min-w-0 flex-col gap-6 md:w-9/12" data-testid="dashboard-main">
+        <BusinessAlerts v-if="alerts.length" :alerts="alerts" />
+      </div>
+      <aside class="flex flex-col gap-6 md:w-3/12" data-testid="dashboard-side">
+        <SideBootstrap v-if="isTempReg" />
+        <SideBusiness v-else />
+      </aside>
+    </div>
   </div>
 </template>

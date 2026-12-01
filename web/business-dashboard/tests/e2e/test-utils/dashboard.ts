@@ -2,14 +2,17 @@ import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 import {
   getBootstrapMock,
+  getBusinessAddressesMock,
+  getBusinessLedgerMock,
   getBusinessMock,
   getBusinessSettingsMock,
   getNameRequestMock,
+  getPartiesMock,
   getPermissionsMock,
   mockApiCallsForSetAccount,
   mockLdarkly
 } from '#test-mocks'
-import type { BusinessOverride, NameRequestOverride } from '#test-mocks'
+import type { BusinessOverride, LedgerMockItem, NameRequestOverride } from '#test-mocks'
 
 export const DEFAULT_IDENTIFIER = 'BC1234567'
 export const DEFAULT_BUSINESS_NAME = 'TEST DASHBOARD LTD.'
@@ -19,10 +22,16 @@ type AccountType = 'PREMIUM' | 'SBC_STAFF' | 'STAFF'
 
 export interface DashboardSetup {
   accountType?: AccountType
+  /** default: registered and records offices */
+  addresses?: ApiEntityOfficeAddress
   businessOverrides?: BusinessOverride[]
   identifier?: string
+  /** default: empty ledger */
+  ledgerItems?: LedgerMockItem[]
   /** false: mocks only, the test navigates itself */
   navigate?: boolean
+  /** default: three directors */
+  parties?: OrgPerson[]
 }
 
 export interface TempDashboardSetup {
@@ -56,9 +65,31 @@ async function mockAccount(page: Page, accountType: AccountType) {
   })
 }
 
+/** The default parties, all holding the given role (optionally ceased). */
+export function getPartiesWithRole(roleType: string, count = 3, cessationDate: string | null = null) {
+  const parties = getPartiesMock().parties.slice(0, count)
+  for (const party of parties) {
+    party.roles = [{ ...party.roles[0], cessationDate, roleType: roleType as RoleType }]
+  }
+  return parties
+}
+
+/** A firm's single business office. */
+export function getBusinessOfficeMock(): ApiEntityOfficeAddress {
+  return { businessOffice: getBusinessAddressesMock().registeredOffice }
+}
+
 /** Mocks the api calls the dashboard makes on load, then opens it. */
 export async function setupDashboard(page: Page, setup: DashboardSetup = {}) {
-  const { accountType = 'PREMIUM', businessOverrides = [], identifier = DEFAULT_IDENTIFIER, navigate = true } = setup
+  const {
+    accountType = 'PREMIUM',
+    addresses = getBusinessAddressesMock(),
+    businessOverrides = [],
+    identifier = DEFAULT_IDENTIFIER,
+    ledgerItems = [],
+    navigate = true,
+    parties = getPartiesMock().parties
+  } = setup
   const overrides = [
     { key: 'identifier', value: identifier },
     { key: 'legalName', value: DEFAULT_BUSINESS_NAME },
@@ -75,6 +106,15 @@ export async function setupDashboard(page: Page, setup: DashboardSetup = {}) {
   })
   await page.route(`**/api/v1/entities/${identifier}`, async (route) => {
     await route.fulfill({ json: getBusinessSettingsMock() })
+  })
+  await page.route(`${businessUrl(identifier)}/addresses`, async (route) => {
+    await route.fulfill({ json: addresses })
+  })
+  await page.route(`${businessUrl(identifier)}/parties`, async (route) => {
+    await route.fulfill({ json: { parties } })
+  })
+  await page.route(`${businessUrl(identifier)}/filings`, async (route) => {
+    await route.fulfill({ json: getBusinessLedgerMock(ledgerItems) })
   })
 
   if (navigate) {
