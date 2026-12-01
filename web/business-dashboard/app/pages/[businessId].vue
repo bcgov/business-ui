@@ -5,32 +5,13 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const route = useRoute()
-const businessStore = useBusinessStore()
-const { tombstone } = useConnectTombstone()
-
-const businessId = route.params.businessId as string
-const loading = ref(true)
+const { load, loading } = useDashboardLoad()
 
 useHead({ title: t('page.dashboard.title') })
 useDashboardBreadcrumbs()
+useDashboardTombstone(loading)
 
-// FUTURE: replaced by useDashboardLoad + useDashboardTombstone (temp registrations, load errors)
-async function loadBusiness() {
-  tombstone.value.loading = true
-  try {
-    if (!isTempRegIdentifier(businessId)) {
-      await businessStore.init(businessId, true)
-    }
-  } catch (error) {
-    console.error('Failed to load the business', error)
-  }
-  tombstone.value.title = { as: 'h1', text: businessStore.businessName || businessId }
-  tombstone.value.loading = false
-  loading.value = false
-}
-
-onMounted(loadBusiness)
+onMounted(() => load())
 </script>
 
 <template>

@@ -45,6 +45,8 @@ export interface BusinessData extends BusinessDataPublic {
   naicsKey: string | null
   nextAnnualReport: ApiDateTimeUtc
   noDissolution: boolean
+  // only set while the business is in a limited restoration
+  restorationExpiryDate?: IsoDatePacific | null
   submitter: string
   // nrNumber?: string // TODO: include these values
   // startDate?: IsoDatePacific // YYYY-MM-DD

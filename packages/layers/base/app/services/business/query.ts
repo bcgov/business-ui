@@ -12,6 +12,8 @@ type DefineOptions<TData, TError = Error> = Omit<DefineQueryOptions<TData, TErro
 }
 
 const DEFAULT_STALE_TIME = 60000
+// auth's affiliation lags the LEAR commit when a bootstrap filing completes
+const BOOTSTRAP_AFFILIATION_RETRY = { retry: 3, retryDelay: 1500, retryStatusCodes: [401] }
 
 export const useBusinessQuery = () => {
   const { $businessApi, $authApi } = useNuxtApp()
@@ -186,7 +188,10 @@ export const useBusinessQuery = () => {
     options?: DefineOptions<FilingGetByIdResponse<BootstrapFiling>>
   ) {
     return defineQueryOptions({
-      query: () => $businessApi<FilingGetByIdResponse<BootstrapFiling>>(`businesses/${toValue(tempRegId)}/filings`),
+      query: () => $businessApi<FilingGetByIdResponse<BootstrapFiling>>(
+        `businesses/${toValue(tempRegId)}/filings`,
+        BOOTSTRAP_AFFILIATION_RETRY
+      ),
       staleTime: DEFAULT_STALE_TIME,
       ...options,
       key: keys.bootstrapFiling(toValue(tempRegId))

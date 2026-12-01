@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { DEFAULT_BUSINESS_NAME, DEFAULT_IDENTIFIER, scanA11y, setupDashboard } from '../test-utils'
+import { businessUrl, DEFAULT_BUSINESS_NAME, DEFAULT_IDENTIFIER, scanA11y, setupDashboard } from '../test-utils'
 
 test.describe('Dashboard layout', () => {
   test('renders the header, breadcrumb, tombstone and footer', async ({ page }) => {
@@ -19,7 +19,7 @@ test.describe('Dashboard layout', () => {
     const businessHeld = new Promise<void>((resolve) => {
       releaseBusiness = resolve
     })
-    await page.route(`**/api/v2/businesses/${DEFAULT_IDENTIFIER}?slim=true`, async (route) => {
+    await page.route(businessUrl(), async (route) => {
       await businessHeld
       await route.fallback()
     })

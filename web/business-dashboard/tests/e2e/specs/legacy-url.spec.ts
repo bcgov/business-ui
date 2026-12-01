@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
-import { DEFAULT_BUSINESS_NAME, DEFAULT_IDENTIFIER, setupDashboard } from '../test-utils'
+import {
+  DEFAULT_BUSINESS_NAME, DEFAULT_IDENTIFIER, setupDashboard, setupTempDashboard, TEMP_IDENTIFIER
+} from '../test-utils'
 
 test.describe('Legacy (unprefixed) urls', () => {
   test.beforeEach(async ({ page }) => {
@@ -15,9 +17,11 @@ test.describe('Legacy (unprefixed) urls', () => {
   })
 
   test('temporary registration url is redirected under the default locale', async ({ page }) => {
-    await page.goto('/T1234567ab?filing_id=123')
+    await setupTempDashboard(page, { navigate: false })
 
-    await expect(page).toHaveURL(/\/en-CA\/T1234567ab\?filing_id=123$/)
+    await page.goto(`/${TEMP_IDENTIFIER}?filing_id=123`)
+
+    await expect(page).toHaveURL(new RegExp(`/en-CA/${TEMP_IDENTIFIER}\\?filing_id=123$`))
     await expect(page.getByTestId('business-dashboard')).toBeVisible()
   })
 

@@ -12,5 +12,7 @@ export const camelCaseToWords = (s: string): string => {
 
 export const isTempRegIdentifier = (identifier: string): boolean => {
   const tempRegIdRgx = /^T\w{9}$/
-  return tempRegIdRgx.test(identifier)
+  // real tramway identifiers (TMY + 7 digits) have the temp id shape
+  const tramwayIdRgx = /^TMY\d{7}$/
+  return tempRegIdRgx.test(identifier) && !tramwayIdRgx.test(identifier)
 }
