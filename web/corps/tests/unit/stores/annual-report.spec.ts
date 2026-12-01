@@ -23,6 +23,8 @@ mockNuxtImport('useConnectAccountStore', async () => (await import('#test-mocks/
 mockNuxtImport('useFiling', async original => (await import('#test-mocks/filing-store')).makeFilingMock(original))
 mockNuxtImport('useBusinessStore', async original =>
   (await import('#test-mocks/filing-store')).makeBusinessStoreMock(original))
+const enabledFeatures = ref('')
+mockNuxtImport('useConnectLaunchDarkly', () => () => ({ getFeatureFlag: () => enabledFeatures }))
 mockNuxtImport('logBlockedSubmission', async () => (await import('#test-mocks/filing-store')).mockLogBlockedSubmission)
 
 const filingType = FilingType.ANNUAL_REPORT
@@ -74,6 +76,7 @@ describe('useAnnualReportStore', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     resetFilingStoreMocks()
+    enabledFeatures.value = ''
     setUrl()
     setMockBusiness({ nextAnnualReport })
 
@@ -273,6 +276,27 @@ describe('useAnnualReportStore', () => {
       await store.submit(true)
 
       expect(getBlockedPayload().filing.header.certifiedBy).toBeUndefined()
+    })
+
+    it('should post the filing when the migrated-annual-report feature is on', async () => {
+      enabledFeatures.value = 'migrated-court-order, migrated-annual-report'
+      await initAndAuthorize()
+
+      await store.submit(true)
+
+      expect(mockLogBlockedSubmission).not.toHaveBeenCalled()
+      expect(mockPostFiling).toHaveBeenCalledWith(identifier, expect.any(Object))
+      expect(mockPostFiling.mock.calls[0]![1].filing.header.name).toBe(FilingType.ANNUAL_REPORT)
+    })
+
+    it('should stay blocked when only a similar feature is on', async () => {
+      enabledFeatures.value = 'migrated-annual-report-coop'
+      await initAndAuthorize()
+
+      await store.submit(true)
+
+      expect(mockPostFiling).not.toHaveBeenCalled()
+      expect(mockLogBlockedSubmission).toHaveBeenCalledOnce()
     })
 
     it('should do nothing when saving - there is no draft to write', async () => {

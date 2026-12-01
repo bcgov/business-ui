@@ -1,4 +1,6 @@
 const AR_OFFICE_ORDER = [OfficeType.REGISTERED, OfficeType.RECORDS]
+// enable-new-feature value - also switches the business dashboard "File Now" route to this page
+const AR_FEATURE = 'migrated-annual-report'
 
 export const useAnnualReportStore = defineStore('annual-report-store', () => {
   const { tableState: tableDirectors } = useManageParties()
@@ -12,6 +14,12 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
   const businessStore = useBusinessStore()
 
   const isStaff = useIsStaff()
+
+  const { getFeatureFlag } = useConnectLaunchDarkly()
+  const enabledFeatures = getFeatureFlag<string>(LDFlag.EnableNewFeature, '')
+  const isSubmitEnabled = computed(() =>
+    (enabledFeatures.value ?? '').split(',').some(feature => feature.trim() === AR_FEATURE)
+  )
 
   const { formState, initialFormState, initializing, snapshotInitialState, resetFormState } = useFilingFormState(
     () => getAnnualReportSchema(isStaff.value).parse({}) as AnnualReportFormSchema
@@ -93,8 +101,8 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
       header.certifiedBy = completingParty
     }
 
-    // FUTURE: submissions are disabled until the filing form is completed - drop this gate to file
-    if (isSubmission) {
+    // submissions stay blocked until the migrated-annual-report feature is turned on
+    if (isSubmission && !isSubmitEnabled.value) {
       logBlockedSubmission(filingPayload)
       return
     }
