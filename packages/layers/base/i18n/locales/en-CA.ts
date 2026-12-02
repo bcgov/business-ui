@@ -56,7 +56,7 @@ export default {
       label: 'This business is frozen'
     },
     goodstanding: {
-      content: 'The most common reason a business is not in good standing is an overdue annual report. Any outstanding annual reports must filed to bring the business back into good standing.',
+      content: 'The most common reason a business is not in good standing is an overdue annual report. Any outstanding annual reports must be filed to bring the business back into good standing.',
       standingDueToLiquidation: 'Any outstanding Liquidation Reports must be filed to bring the business back into good standing.',
       contentExtra: {
         default: 'If further action is required, please contact BC Registry Services:'

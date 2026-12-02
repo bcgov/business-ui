@@ -35,7 +35,7 @@ test.describe('Alerts', () => {
     await alerts.getByRole('button', { name: /This business is not in good standing/ }).click()
 
     const content = page.getByTestId('business-alerts-goodstanding-content')
-    await expect(content).toContainText('The most common reason a business is not in good standing')
+    await expect(content).toContainText('Any outstanding annual reports must be filed')
     await expect(content).toContainText('Email')
     await expect(page.getByTestId('business-alerts-frozen-content')).not.toBeVisible()
   })
@@ -96,7 +96,7 @@ test.describe('Alerts', () => {
     await alerts.getByRole('button', { name: /is in the process of liquidation/ }).click()
 
     const content = page.getByTestId('business-alerts-liquidation-content')
-    await expect(content).toContainText('is undergoing liquidation')
+    await expect(content).toContainText('This Company is undergoing liquidation')
     await expect(content).toContainText('December 22, 2099')
     await expect(content).toContainText('For assistance, please contact BC Registry Services')
   })
