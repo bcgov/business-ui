@@ -14,15 +14,26 @@ import {
   setMockBusiness
 } from '#test-mocks/filing-store'
 
+const { mockIsBaseCompany, mockOpenFilingNotAllowedErrorModal } = vi.hoisted(() => ({
+  mockIsBaseCompany: vi.fn(),
+  mockOpenFilingNotAllowedErrorModal: vi.fn()
+}))
+
 mockNuxtImport('useBusinessService', async () => (await import('#test-mocks/filing-store')).makeBusinessServiceMock)
 mockNuxtImport('useConnectFeeStore', async () => (await import('#test-mocks/filing-store')).makeFeeStoreMock)
 mockNuxtImport('useIsStaff', async () => (await import('#test-mocks/filing-store')).makeIsStaffMock)
-mockNuxtImport('useFilingModals', async () => (await import('#test-mocks/filing-store')).makeFilingModalsMock)
+mockNuxtImport('useFilingModals', async () => {
+  const { makeFilingModalsMock } = await import('#test-mocks/filing-store')
+  return () => ({ ...makeFilingModalsMock(), openFilingNotAllowedErrorModal: mockOpenFilingNotAllowedErrorModal })
+})
 mockNuxtImport('useConnectAuth', async () => (await import('#test-mocks/filing-store')).makeConnectAuthMock)
 mockNuxtImport('useConnectAccountStore', async () => (await import('#test-mocks/filing-store')).makeAccountStoreMock)
 mockNuxtImport('useFiling', async original => (await import('#test-mocks/filing-store')).makeFilingMock(original))
-mockNuxtImport('useBusinessStore', async original =>
-  (await import('#test-mocks/filing-store')).makeBusinessStoreMock(original))
+mockNuxtImport('useBusinessStore', async (original) => {
+  const makeStore = (await import('#test-mocks/filing-store')).makeBusinessStoreMock(original)
+  // assign onto the mock so its business getters stay live
+  return () => Object.assign(makeStore(), { isBaseCompany: mockIsBaseCompany })
+})
 const enabledFeatures = ref('')
 mockNuxtImport('useConnectLaunchDarkly', () => () => ({ getFeatureFlag: () => enabledFeatures }))
 mockNuxtImport('logBlockedSubmission', async () => (await import('#test-mocks/filing-store')).mockLogBlockedSubmission)
@@ -77,6 +88,7 @@ describe('useAnnualReportStore', () => {
     vi.clearAllMocks()
     resetFilingStoreMocks()
     enabledFeatures.value = ''
+    mockIsBaseCompany.mockReturnValue(true)
     setUrl()
     setMockBusiness({ nextAnnualReport })
 
@@ -126,6 +138,27 @@ describe('useAnnualReportStore', () => {
         offices: [OfficeType.REGISTERED, OfficeType.RECORDS]
 
       })
+    })
+
+    it('should show the not allowed modal and skip loading for a non corp', async () => {
+      mockIsBaseCompany.mockReturnValue(false)
+      const parties = [{ new: { id: 'party-1' } }] as unknown as TableBusinessState<PartySchema>[]
+      mockInitFiling.mockResolvedValue({ draftFiling: undefined, parties })
+
+      await store.init(identifier)
+
+      expect(mockOpenFilingNotAllowedErrorModal).toHaveBeenCalledOnce()
+      expect(store.initializing).toBe(false)
+      expect(store.directors).toEqual([])
+      expect(store.arYear).toBeUndefined()
+    })
+
+    it('should not show the not allowed modal for a corp', async () => {
+      mockInitFiling.mockResolvedValue({ draftFiling: undefined })
+
+      await store.init(identifier)
+
+      expect(mockOpenFilingNotAllowedErrorModal).not.toHaveBeenCalled()
     })
 
     it('should set the as of date to the date part of nextAnnualReport', async () => {

@@ -12,6 +12,7 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
   } = useFiling()
 
   const businessStore = useBusinessStore()
+  const modal = useFilingModals()
 
   const isStaff = useIsStaff()
 
@@ -47,6 +48,13 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
       FilingType.ANNUAL_REPORT,
       { parties: { roleType: RoleType.DIRECTOR }, offices: AR_OFFICE_ORDER }
     )
+
+    // coops and firms keep filing their annual report in the legacy filings UI
+    if (businessStore.business && !businessStore.isBaseCompany()) {
+      initializing.value = false
+      await modal.openFilingNotAllowedErrorModal()
+      return
+    }
 
     if (parties) {
       tableDirectors.value = parties
