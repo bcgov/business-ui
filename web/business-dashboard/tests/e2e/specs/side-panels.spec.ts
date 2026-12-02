@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
-import type { Page } from '@playwright/test'
 import type { BusinessOverride } from '#test-mocks'
 import {
-  businessUrl, getBusinessOfficeMock, getPartiesWithRole, navigateToDashboard, setupDashboard, setupTempDashboard
+  businessUrl, getBusinessOfficeMock, getPartiesWithRole, mockFilingApp, navigateToDashboard, setupDashboard,
+  setupTempDashboard
 } from '../test-utils'
 
 const historical: BusinessOverride[] = [{ key: 'state', value: 'HISTORICAL' }]
@@ -13,13 +13,6 @@ const firm = (legalType: 'GP' | 'SP'): BusinessOverride[] => [
   // @ts-expect-error the override type does not cover nested objects
   { key: 'allowedActions', value: { filing: { filingTypes: [{ name: 'changeOfRegistration' }] } } }
 ]
-
-/** Stands in for the other filing apps, so a change button's navigation can be asserted. */
-async function mockFilingApp(page: Page, path: RegExp) {
-  await page.route(path, async (route) => {
-    await route.fulfill({ body: '<html><body>filing app</body></html>', contentType: 'text/html' })
-  })
-}
 
 test.describe('Loading', () => {
   test('panels show skeletons until their request returns', async ({ page }) => {

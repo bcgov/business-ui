@@ -1,13 +1,10 @@
 import { test, expect } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { getPermissionsMock } from '#test-mocks'
-import type { LedgerMockItem } from '#test-mocks'
 import {
-  businessUrl, getPendingPaidTask, navigateToDashboard, setupDashboard, setupTempDashboard
+  businessUrl, getPendingPaidTask, ledgerItem, ledgerItems, navigateToDashboard, openLedgerItem, setupDashboard,
+  setupTempDashboard
 } from '../test-utils'
-
-const ledgerItem = (type: string, overrides: LedgerMockItem['overrides'] = []): LedgerMockItem =>
-  ({ type: type as LedgerMockItem['type'], overrides })
 
 const COURT_ORDER_ID = 150124
 const courtOrderDocuments = {
@@ -18,12 +15,7 @@ const courtOrderDocuments = {
   ]
 } as unknown as BusinessFilingDocumentUrls
 
-const items = (page: Page) => page.getByTestId('business-ledger-item')
 const subtitle = (item: Locator) => item.getByTestId('business-ledger-item-header-subtitle')
-const openItem = async (item: Locator) => {
-  await item.getByTestId('business-ledger-item-header-dropdown-btn').getByRole('button').click()
-  await expect(item.getByTestId('business-ledger-item-body')).toBeVisible()
-}
 const documents = (item: Locator) => item.getByTestId('document-list').getByRole('button')
 
 /** Replaces the default (staff) permissions with ones that cannot file court orders. */
@@ -46,9 +38,10 @@ test.describe('Filing history', () => {
     })
 
     await expect(page.getByTestId('ledger-history-title')).toHaveText('History (2)')
-    await expect(items(page)).toHaveCount(2)
-    await expect(items(page).first().getByTestId('business-ledger-item-header-title')).toContainText('Director Change')
-    await expect(subtitle(items(page).first())).toContainText('FILED AND PAID')
+    await expect(ledgerItems(page)).toHaveCount(2)
+    await expect(ledgerItems(page).first().getByTestId('business-ledger-item-header-title'))
+      .toContainText('Director Change')
+    await expect(subtitle(ledgerItems(page).first())).toContainText('FILED AND PAID')
   })
 
   test('shows skeletons, and no count, until the ledger returns', async ({ page }) => {
@@ -82,9 +75,9 @@ test.describe('Filing history', () => {
   test('an opened filing lists its documents with the receipt last, and its details', async ({ page }) => {
     await setupDashboard(page, { ledgerItems: [ledgerItem('changeOfAddress')] })
 
-    const item = items(page).first()
+    const item = ledgerItems(page).first()
     await expect(item.getByTestId('business-ledger-item-header-details-btn')).toHaveText('Details (1)')
-    await openItem(item)
+    await openLedgerItem(item)
 
     await expect(documents(item)).toHaveText(['Address Change', 'Notice Of Articles', 'Receipt', 'Download All'])
     await expect(item.getByTestId('ledger-comment')).toContainText('Testing')
@@ -97,8 +90,8 @@ test.describe('Filing history', () => {
       await setupDashboard(page, { documents: courtOrderDocuments, ledgerItems: [courtOrder] })
 
       await expect(page.getByTestId('court-order-notification')).toContainText('Court order(s) have been filed')
-      const item = items(page).first()
-      await openItem(item)
+      const item = ledgerItems(page).first()
+      await openLedgerItem(item)
       const text = item.getByTestId('business-ledger-item-body-text')
       await expect(text).toHaveText(/Court Order Number: BBBBBBBBB\s*Court Order Detail: TEST/)
       await expect(text.locator('strong')).toHaveText(['Court Order Number:', 'Court Order Detail:'])
@@ -110,8 +103,8 @@ test.describe('Filing history', () => {
       await mockPublicPermissions(page)
       await navigateToDashboard(page)
 
-      const item = items(page).first()
-      await openItem(item)
+      const item = ledgerItems(page).first()
+      await openLedgerItem(item)
       await expect(documents(item)).toHaveText(['Court Order', 'Receipt', 'Download All'])
     })
   })
@@ -123,11 +116,11 @@ test.describe('Filing history', () => {
     })
 
     await expect(page.getByTestId('ledger-history-title')).toHaveText('History (2)')
-    const item = items(page).first()
+    const item = ledgerItems(page).first()
     await expect(item.getByTestId('business-ledger-item-header-title')).toContainText('Director Change')
     await expect(subtitle(item)).toHaveText(/PENDING\s*PAYMENT COMPLETED/)
 
-    await openItem(item)
+    await openLedgerItem(item)
     await expect(item.getByTestId('business-ledger-item-body-text'))
       .toContainText('is paid, but is still being processed')
     await expect(item.getByTestId('business-ledger-item-body-text')).toContainText('If this issue continues')
@@ -140,7 +133,7 @@ test.describe('Filing history', () => {
     })
 
     await expect(page.getByTestId('ledger-history-title')).toHaveText('History (1)')
-    await expect(subtitle(items(page).first())).toContainText('FILED AND PAID')
+    await expect(subtitle(ledgerItems(page).first())).toContainText('FILED AND PAID')
   })
 
   test('no details count when the comments cannot be read', async ({ page }) => {
@@ -150,14 +143,14 @@ test.describe('Filing history', () => {
     })
     await navigateToDashboard(page)
 
-    await expect(items(page)).toHaveCount(1)
-    await expect(items(page).first().getByTestId('business-ledger-item-header-details-btn')).not.toBeAttached()
+    await expect(ledgerItems(page)).toHaveCount(1)
+    await expect(ledgerItems(page).first().getByTestId('business-ledger-item-header-details-btn')).not.toBeAttached()
   })
 
   test('a failed document download opens the error dialog', async ({ page }) => {
     await setupDashboard(page, { ledgerItems: [ledgerItem('changeOfAddress')] })
-    const item = items(page).first()
-    await openItem(item)
+    const item = ledgerItems(page).first()
+    await openLedgerItem(item)
     await page.route('**/api/v2/businesses/**/filings/*/documents/receipt', async (route) => {
       await route.fulfill({ status: 500 })
     })
@@ -200,9 +193,9 @@ test.describe('Temporary registration history', () => {
     await setupTempDashboard(page, { status: 'PAID' })
 
     await expect(page.getByTestId('ledger-history-title')).toHaveText('History (1)')
-    await expect(items(page).first().getByTestId('business-ledger-item-header-title'))
+    await expect(ledgerItems(page).first().getByTestId('business-ledger-item-header-title'))
       .toContainText('BC Benefit Company Incorporation Application')
-    await expect(subtitle(items(page).first())).toContainText('FILED AND PENDING')
+    await expect(subtitle(ledgerItems(page).first())).toContainText('FILED AND PENDING')
   })
 
   test('continuation in awaiting review is listed as pending, with its details open', async ({ page }) => {

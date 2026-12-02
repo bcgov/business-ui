@@ -2,9 +2,12 @@
 export const useDashboardFlags = () => {
   const { getFeatureFlag } = useConnectLaunchDarkly()
 
-  /** Whether a list flag (entity types, identifiers, feature names) lists the exact value. */
-  const isFlagListed = (flag: LDFlag, value?: string) =>
-    flagListIncludes(getFeatureFlag<unknown>(flag).value, value)
+  const getFlag = <T = unknown>(flag: LDFlag) => getFeatureFlag<T>(flag).value
 
-  return { isFlagListed }
+  const isFlagOn = (flag: LDFlag) => !!getFlag(flag)
+
+  /** Whether a list flag (entity types, identifiers, feature names) lists the exact value. */
+  const isFlagListed = (flag: LDFlag, value?: string) => flagListIncludes(getFlag(flag), value)
+
+  return { getFlag, isFlagListed, isFlagOn }
 }

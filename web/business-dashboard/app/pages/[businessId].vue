@@ -12,6 +12,7 @@ const { isPending: isPendingReview } = storeToRefs(useBusinessBootstrapStore())
 useHead({ title: t('page.dashboard.title') })
 useDashboardBreadcrumbs()
 useDashboardTombstone(loading)
+provideDashboardRefresh(() => load(true))
 
 onMounted(() => load())
 </script>

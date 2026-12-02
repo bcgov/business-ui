@@ -1,4 +1,5 @@
 export interface AllowedActions {
+  arReminder?: boolean
   filing: {
     filingSubmissionLink: string
     filingTypes: Array<{

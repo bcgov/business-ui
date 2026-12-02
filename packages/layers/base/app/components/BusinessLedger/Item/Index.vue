@@ -10,6 +10,13 @@ const props = defineProps<{
 provide<BusinessLedgerItem>('filing', props.filing)
 
 const overrideGetFilingDocumentsFn = inject<OverrideGetFilingDocumentUrlsFn>('overrideGetFilingDocumentsFn')
+const getItemActionsFn = inject<LedgerItemActionsFn | undefined>('getItemActionsFn', undefined)
+
+// no drop-down button when there are no extra actions
+const dropdownItems = computed(() => {
+  const items = getItemActionsFn?.(props.filing)
+  return items?.length ? items : undefined
+})
 
 const {
   commentsDenied,
@@ -104,7 +111,6 @@ onMounted(() => {
           />
         </div>
       </div>
-      <!-- FUTURE: add the drop-down items for staff here using dropdownItems prop -->
       <ButtonDropdown
         class="sm:ml-auto"
         :button-attrs="{
@@ -113,6 +119,7 @@ onMounted(() => {
           ui: { label: 'font-bold' },
           onClick: toggleDetails
         }"
+        :dropdown-items="dropdownItems"
         data-testid="business-ledger-item-header-dropdown-btn"
       />
     </div>
