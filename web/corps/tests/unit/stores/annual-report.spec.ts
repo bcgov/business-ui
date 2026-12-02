@@ -6,6 +6,7 @@ import {
   describeCommonFilingStoreBehaviour,
   getDraftFilingMock,
   mockInitFiling,
+  mockIsStaff,
   mockLogBlockedSubmission,
   mockPostFiling,
   mockSaveOrUpdateDraftFiling,
@@ -13,15 +14,28 @@ import {
   setMockBusiness
 } from '#test-mocks/filing-store'
 
+const { mockIsBaseCompany, mockOpenFilingNotAllowedErrorModal } = vi.hoisted(() => ({
+  mockIsBaseCompany: vi.fn(),
+  mockOpenFilingNotAllowedErrorModal: vi.fn()
+}))
+
 mockNuxtImport('useBusinessService', async () => (await import('#test-mocks/filing-store')).makeBusinessServiceMock)
 mockNuxtImport('useConnectFeeStore', async () => (await import('#test-mocks/filing-store')).makeFeeStoreMock)
 mockNuxtImport('useIsStaff', async () => (await import('#test-mocks/filing-store')).makeIsStaffMock)
-mockNuxtImport('useFilingModals', async () => (await import('#test-mocks/filing-store')).makeFilingModalsMock)
+mockNuxtImport('useFilingModals', async () => {
+  const { makeFilingModalsMock } = await import('#test-mocks/filing-store')
+  return () => ({ ...makeFilingModalsMock(), openFilingNotAllowedErrorModal: mockOpenFilingNotAllowedErrorModal })
+})
 mockNuxtImport('useConnectAuth', async () => (await import('#test-mocks/filing-store')).makeConnectAuthMock)
 mockNuxtImport('useConnectAccountStore', async () => (await import('#test-mocks/filing-store')).makeAccountStoreMock)
 mockNuxtImport('useFiling', async original => (await import('#test-mocks/filing-store')).makeFilingMock(original))
-mockNuxtImport('useBusinessStore', async original =>
-  (await import('#test-mocks/filing-store')).makeBusinessStoreMock(original))
+mockNuxtImport('useBusinessStore', async (original) => {
+  const makeStore = (await import('#test-mocks/filing-store')).makeBusinessStoreMock(original)
+  // assign onto the mock so its business getters stay live
+  return () => Object.assign(makeStore(), { isBaseCompany: mockIsBaseCompany })
+})
+const enabledFeatures = ref('')
+mockNuxtImport('useConnectLaunchDarkly', () => () => ({ getFeatureFlag: () => enabledFeatures }))
 mockNuxtImport('logBlockedSubmission', async () => (await import('#test-mocks/filing-store')).mockLogBlockedSubmission)
 
 const filingType = FilingType.ANNUAL_REPORT
@@ -73,6 +87,8 @@ describe('useAnnualReportStore', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     resetFilingStoreMocks()
+    enabledFeatures.value = ''
+    mockIsBaseCompany.mockReturnValue(true)
     setUrl()
     setMockBusiness({ nextAnnualReport })
 
@@ -89,7 +105,7 @@ describe('useAnnualReportStore', () => {
   it('initializes with the correct default state', () => {
     expect(store.initializing).toBe(false)
     expect(store.arYear).toBeUndefined()
-    expect(store.formState.authorization).toEqual({ isAuthorized: false })
+    expect(store.formState.authorization).toEqual({ isAuthorized: false, completingParty: '' })
     expect(store.formState.folio).toEqual({ folioNumber: '' })
     expect(store.formState.staffPayment).toBeUndefined()
   })
@@ -124,6 +140,27 @@ describe('useAnnualReportStore', () => {
       })
     })
 
+    it('should show the not allowed modal and skip loading for a non corp', async () => {
+      mockIsBaseCompany.mockReturnValue(false)
+      const parties = [{ new: { id: 'party-1' } }] as unknown as TableBusinessState<PartySchema>[]
+      mockInitFiling.mockResolvedValue({ draftFiling: undefined, parties })
+
+      await store.init(identifier)
+
+      expect(mockOpenFilingNotAllowedErrorModal).toHaveBeenCalledOnce()
+      expect(store.initializing).toBe(false)
+      expect(store.directors).toEqual([])
+      expect(store.arYear).toBeUndefined()
+    })
+
+    it('should not show the not allowed modal for a corp', async () => {
+      mockInitFiling.mockResolvedValue({ draftFiling: undefined })
+
+      await store.init(identifier)
+
+      expect(mockOpenFilingNotAllowedErrorModal).not.toHaveBeenCalled()
+    })
+
     it('should set the as of date to the date part of nextAnnualReport', async () => {
       mockInitFiling.mockResolvedValue({ draftFiling: undefined })
 
@@ -141,6 +178,17 @@ describe('useAnnualReportStore', () => {
 
       expect(store.directors).toEqual(parties)
       expect(store.offices).toEqual(addresses)
+    })
+
+    it('should show the registered office before the records office', async () => {
+      const records = { new: { type: OfficeType.RECORDS } }
+      const registered = { new: { type: OfficeType.REGISTERED } }
+      const addresses = [records, registered] as unknown as TableBusinessState<OfficesSchema>[]
+      mockInitFiling.mockResolvedValue({ draftFiling: undefined, addresses })
+
+      await store.init(identifier)
+
+      expect(store.offices).toEqual([registered, records])
     })
 
     it('should set the initial form state for change detection', async () => {
@@ -244,6 +292,46 @@ describe('useAnnualReportStore', () => {
       expect(filing.header.ARFilingYear).toBe(Number(filing.annualReport.annualReportDate.slice(0, 4)))
     })
 
+    it('should send the staff completing party as the certifier', async () => {
+      mockIsStaff.value = true
+      await initAndAuthorize()
+      store.formState.authorization!.completingParty = '  Jane Staff  '
+
+      await store.submit(true)
+
+      expect(getBlockedPayload().filing.header.certifiedBy).toBe('Jane Staff')
+    })
+
+    it('should not send a certifier for a non staff user', async () => {
+      await initAndAuthorize()
+      store.formState.authorization!.completingParty = 'Jane Client'
+
+      await store.submit(true)
+
+      expect(getBlockedPayload().filing.header.certifiedBy).toBeUndefined()
+    })
+
+    it('should post the filing when the migrated-annual-report feature is on', async () => {
+      enabledFeatures.value = 'migrated-court-order, migrated-annual-report'
+      await initAndAuthorize()
+
+      await store.submit(true)
+
+      expect(mockLogBlockedSubmission).not.toHaveBeenCalled()
+      expect(mockPostFiling).toHaveBeenCalledWith(identifier, expect.any(Object))
+      expect(mockPostFiling.mock.calls[0]![1].filing.header.name).toBe(FilingType.ANNUAL_REPORT)
+    })
+
+    it('should stay blocked when only a similar feature is on', async () => {
+      enabledFeatures.value = 'migrated-annual-report-coop'
+      await initAndAuthorize()
+
+      await store.submit(true)
+
+      expect(mockPostFiling).not.toHaveBeenCalled()
+      expect(mockLogBlockedSubmission).toHaveBeenCalledOnce()
+    })
+
     it('should do nothing when saving - there is no draft to write', async () => {
       await initAndAuthorize()
 
@@ -267,7 +355,7 @@ describe('useAnnualReportStore', () => {
       store.$reset()
 
       expect(store.formState.folio).toEqual({ folioNumber: '' })
-      expect(store.formState.authorization).toEqual({ isAuthorized: false })
+      expect(store.formState.authorization).toEqual({ isAuthorized: false, completingParty: '' })
       expect(store.arYear).toBeUndefined()
       expect(store.directors).toEqual([])
       expect(store.offices).toEqual([])

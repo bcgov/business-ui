@@ -13,7 +13,7 @@ describe('getAnnualReportSchema', () => {
 
       expect(result.success).toBe(true)
       expect(result.data).toEqual({
-        authorization: { isAuthorized: false },
+        authorization: { isAuthorized: false, completingParty: '' },
         folio: { folioNumber: '' }
       })
     })
@@ -65,7 +65,7 @@ describe('getAnnualReportSchema', () => {
 
       expect(result.success).toBe(true)
       expect(result.data).toEqual({
-        authorization: { isAuthorized: false },
+        authorization: { isAuthorized: false, completingParty: '' },
         staffPayment: {
           option: StaffPaymentOption.NONE,
           bcolAccountNumber: '',

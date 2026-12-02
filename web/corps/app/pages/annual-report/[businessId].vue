@@ -46,20 +46,40 @@ const { filingText, onError, submitFiling } = useFilingPage({
     >
       <div class="space-y-4">
         <h1>{{ filingText.h1 }}</h1>
-        <p>{{ $t('page.annualReport.desc') }}</p>
+        <ConnectI18nHelper as="p" translation-path="page.annualReport.desc" />
       </div>
       <AlertDraftRebase />
 
-      <!-- FUTURE: port the ArDate display (AR date + filing date) and the readonly directors/offices -->
-      <ConnectPageSection
-        :heading="{ label: `1. ${$t('page.annualReport.arDate')}` }"
-        ui-body="px-4 py-4 sm:px-6"
+      <section
+        class="flex flex-col gap-2 sm:flex-row sm:gap-6 bg-white rounded shadow-xs padding-xy-default"
+        aria-labelledby="ar-date-heading"
         data-testid="ar-date-section"
       >
+        <h2 id="ar-date-heading" class="text-base leading-6 sm:basis-1/4">
+          {{ $t('page.annualReport.arDate') }}
+        </h2>
         <p data-testid="ar-date-value">
           {{ store.asOfDate ? toReadableDate(store.asOfDate) : '' }}
         </p>
-      </ConnectPageSection>
+      </section>
+
+      <!-- the offices and directors are the business's current ones (as of today) - read only -->
+      <ManageOffices
+        variant="readonly"
+        data-testid="office-addresses-section"
+        :loading="initializing"
+        :empty-text="$t('label.noOffices')"
+        :table-title="$t('label.officeAddresses')"
+      />
+
+      <ManageParties
+        variant="readonly"
+        data-testid="directors-section"
+        :loading="initializing"
+        :empty-text="$t('label.noDirectors')"
+        :table-title="$t('label.directors')"
+        :columns-to-display="['name', 'mailing', 'delivery', 'effectiveDates']"
+      />
 
       <FormFolio
         v-if="!store.isStaff && store.formState.folio"
@@ -67,7 +87,6 @@ const { filingText, onError, submitFiling } = useFilingPage({
         data-testid="form-section-folio-number"
         :disabled="initializing"
         name="folio"
-        :order="2"
       />
 
       <FormConfirmAuthorization
@@ -76,14 +95,13 @@ const { filingText, onError, submitFiling } = useFilingPage({
         data-testid="form-section-authorization"
         :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
         name="authorization"
-        :order="store.isStaff ? 2 : 3"
+        :show-completing-party="store.isStaff"
       />
 
       <StaffPaymentFieldset
         v-if="store.isStaff && store.formState.staffPayment"
         ref="staff-pay-ref"
         v-model="store.formState.staffPayment"
-        :order="3"
         :initializing
       />
     </UForm>

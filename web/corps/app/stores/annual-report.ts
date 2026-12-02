@@ -1,3 +1,7 @@
+const AR_OFFICE_ORDER = [OfficeType.REGISTERED, OfficeType.RECORDS]
+// enable-new-feature value - also switches the business dashboard "File Now" route to this page
+const AR_FEATURE = 'migrated-annual-report'
+
 export const useAnnualReportStore = defineStore('annual-report-store', () => {
   const { tableState: tableDirectors } = useManageParties()
   const { tableState: tableOffices } = useManageOffices()
@@ -8,8 +12,15 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
   } = useFiling()
 
   const businessStore = useBusinessStore()
+  const modal = useFilingModals()
 
   const isStaff = useIsStaff()
+
+  const { getFeatureFlag } = useConnectLaunchDarkly()
+  const enabledFeatures = getFeatureFlag<string>(LDFlag.EnableNewFeature, '')
+  const isSubmitEnabled = computed(() =>
+    (enabledFeatures.value ?? '').split(',').some(feature => feature.trim() === AR_FEATURE)
+  )
 
   const { formState, initialFormState, initializing, snapshotInitialState, resetFormState } = useFilingFormState(
     () => getAnnualReportSchema(isStaff.value).parse({}) as AnnualReportFormSchema
@@ -35,15 +46,25 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
     const { parties, addresses } = await initFiling<ARFiling>(
       businessId,
       FilingType.ANNUAL_REPORT,
-      { parties: { roleType: RoleType.DIRECTOR }, offices: [OfficeType.REGISTERED, OfficeType.RECORDS] }
+      { parties: { roleType: RoleType.DIRECTOR }, offices: AR_OFFICE_ORDER }
     )
+
+    // coops and firms keep filing their annual report in the legacy filings UI
+    if (businessStore.business && !businessStore.isBaseCompany()) {
+      initializing.value = false
+      await modal.openFilingNotAllowedErrorModal()
+      return
+    }
 
     if (parties) {
       tableDirectors.value = parties
     }
 
     if (addresses) {
-      tableOffices.value = addresses
+      // the api returns the offices in key order - show the registered office first, as in the design
+      tableOffices.value = [...addresses].sort(
+        (a, b) => AR_OFFICE_ORDER.indexOf(a.new.type) - AR_OFFICE_ORDER.indexOf(b.new.type)
+      )
     }
 
     // undefined when the business has no next annual report due
@@ -79,10 +100,17 @@ export const useAnnualReportStore = defineStore('annual-report-store', () => {
       headerPayload
     )
 
-    applyAuthorizationCertify(filingPayload.filing.header as Record<string, unknown>, true)
+    const header = filingPayload.filing.header as Record<string, unknown>
+    applyAuthorizationCertify(header, true)
 
-    // FUTURE: submissions are disabled until the filing form is completed - drop this gate to file
-    if (isSubmission) {
+    // staff file on behalf of the business - the completing party they entered is the certifier
+    const completingParty = formState.authorization?.completingParty?.trim()
+    if (isStaff.value && completingParty) {
+      header.certifiedBy = completingParty
+    }
+
+    // submissions stay blocked until the migrated-annual-report feature is turned on
+    if (isSubmission && !isSubmitEnabled.value) {
       logBlockedSubmission(filingPayload)
       return
     }
