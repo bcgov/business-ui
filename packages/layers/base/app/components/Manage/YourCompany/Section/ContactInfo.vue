@@ -34,13 +34,13 @@ const formattedContactInfo = computed(() => {
     </span>
 
     <div class="grid grid-cols-2 gap-4 sm:gap-6 flex-1">
-      <div class="flex flex-col gap-1">
+      <div class="flex flex-col gap-1 min-w-0">
         <span class="text-sm font-bold text-neutral-highlighted">{{ $t('label.emailAddress') }}</span>
         <USkeleton v-if="loading" class="h-6 w-3/4 sm:w-1/2" />
-        <span v-else>{{ formattedContactInfo.email || $t('label.notEntered') }}</span>
+        <span v-else class="break-all">{{ formattedContactInfo.email || $t('label.notEntered') }}</span>
       </div>
 
-      <div class="flex flex-col gap-1">
+      <div class="flex flex-col gap-1 min-w-0">
         <span class="text-sm font-bold text-neutral-highlighted">{{ $t('label.phoneNumber') }}</span>
         <USkeleton v-if="loading" class="h-6 w-3/4 sm:w-1/2" />
         <span v-else>{{ formattedContactInfo.phone }}</span>
