@@ -6,6 +6,8 @@ import {
   getBusinessLedgerMock,
   getBusinessMock,
   getBusinessSettingsMock,
+  getCommentsMock,
+  getDocumentsMock,
   getNameRequestMock,
   getPartiesMock,
   getPermissionsMock,
@@ -25,6 +27,8 @@ export interface DashboardSetup {
   /** default: registered and records offices */
   addresses?: ApiEntityOfficeAddress
   businessOverrides?: BusinessOverride[]
+  /** default: the change of address documents */
+  documents?: BusinessFilingDocumentUrls
   identifier?: string
   /** default: empty ledger */
   ledgerItems?: LedgerMockItem[]
@@ -32,12 +36,16 @@ export interface DashboardSetup {
   navigate?: boolean
   /** default: three directors */
   parties?: OrgPerson[]
+  /** default: no tasks */
+  tasks?: TaskItem[]
 }
 
 export interface TempDashboardSetup {
   accountType?: AccountType
   /** business identifier written into the filing (the filer sets the real one on completion) */
   filingBusinessIdentifier?: string
+  /** default: incorporationApplication */
+  filingType?: string
   nameRequestOverrides?: NameRequestOverride[]
   navigate?: boolean
   status?: string
@@ -65,6 +73,32 @@ async function mockAccount(page: Page, accountType: AccountType) {
   })
 }
 
+/** Mocks what an opened ledger item fetches: its document list, each document and its comments. */
+async function mockFilingDetails(page: Page, documents: BusinessFilingDocumentUrls) {
+  await page.route('**/api/v2/businesses/**/filings/*/documents**', async (route) => {
+    if (route.request().url().endsWith('/documents')) {
+      await route.fulfill({ json: { documents } })
+    } else {
+      await route.fulfill({ body: 'document content', contentType: 'application/pdf' })
+    }
+  })
+  await page.route('**/api/v2/businesses/**/filings/*/comments', async (route) => {
+    await route.fulfill({ json: getCommentsMock() })
+  })
+}
+
+/** A task for a filing that is paid but not processed by the filer yet. */
+export function getPendingPaidTask(name: string, filingId = 9001, identifier = DEFAULT_IDENTIFIER): TaskItem {
+  const header = {
+    ...getBootstrapMock().filing.header,
+    filingId,
+    name: name as FilingType,
+    paymentStatusCode: 'COMPLETED' as PaymentStatus,
+    status: 'PENDING' as FilingStatus
+  }
+  return { enabled: true, order: 1, task: { filing: { business: { identifier }, header, [name]: {} } } }
+}
+
 /** The default parties, all holding the given role (optionally ceased). */
 export function getPartiesWithRole(roleType: string, count = 3, cessationDate: string | null = null) {
   const parties = getPartiesMock().parties.slice(0, count)
@@ -85,10 +119,12 @@ export async function setupDashboard(page: Page, setup: DashboardSetup = {}) {
     accountType = 'PREMIUM',
     addresses = getBusinessAddressesMock(),
     businessOverrides = [],
+    documents = (getDocumentsMock() as unknown as { documents: BusinessFilingDocumentUrls }).documents,
     identifier = DEFAULT_IDENTIFIER,
     ledgerItems = [],
     navigate = true,
-    parties = getPartiesMock().parties
+    parties = getPartiesMock().parties,
+    tasks = []
   } = setup
   const overrides = [
     { key: 'identifier', value: identifier },
@@ -116,17 +152,27 @@ export async function setupDashboard(page: Page, setup: DashboardSetup = {}) {
   await page.route(`${businessUrl(identifier)}/filings`, async (route) => {
     await route.fulfill({ json: getBusinessLedgerMock(ledgerItems) })
   })
+  await page.route(`${businessUrl(identifier)}/tasks`, async (route) => {
+    await route.fulfill({ json: { tasks } })
+  })
+  await mockFilingDetails(page, documents)
 
   if (navigate) {
     await navigateToDashboard(page, identifier)
   }
 }
 
-/** The incorporation application behind the temp dashboard, in the given status. */
-export function getTempFilingMock(status = 'DRAFT', businessIdentifier = TEMP_IDENTIFIER) {
+/** The filing behind the temp dashboard, in the given status: an incorporation application unless given a type. */
+export function getTempFilingMock(status = 'DRAFT', businessIdentifier = TEMP_IDENTIFIER, filingType?: string) {
   const mock = getBootstrapMock()
   mock.filing.business.identifier = businessIdentifier
   mock.filing.header.status = status as FilingStatus
+  if (filingType) {
+    const filing = mock.filing as unknown as Record<string, unknown>
+    filing[filingType] = filing.incorporationApplication
+    delete filing.incorporationApplication
+    mock.filing.header.name = filingType as FilingType
+  }
   return mock
 }
 
@@ -135,11 +181,12 @@ export async function setupTempDashboard(page: Page, setup: TempDashboardSetup =
   const {
     accountType = 'PREMIUM',
     filingBusinessIdentifier = TEMP_IDENTIFIER,
+    filingType,
     nameRequestOverrides = [],
     navigate = true,
     status = 'DRAFT'
   } = setup
-  const filing = getTempFilingMock(status, filingBusinessIdentifier)
+  const filing = getTempFilingMock(status, filingBusinessIdentifier, filingType)
 
   await mockAccount(page, accountType)
   await page.route(tempFilingsUrl, async (route) => {

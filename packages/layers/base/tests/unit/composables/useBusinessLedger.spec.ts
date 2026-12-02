@@ -59,3 +59,35 @@ describe('useBusinessLedger - filing detail comments', () => {
     expect(detailComments.value.map(c => c.comment)).toEqual(['legacy comment'])
   })
 })
+
+describe('useBusinessLedger - comments the user may not read', () => {
+  const buildFilingWithLink = (filingId: number) =>
+    ({ filingId, commentsCount: 2, commentsLink: 'comments-url' } as unknown as BusinessLedgerItem)
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test('marks the comments as denied after a 403 and does not fetch them again', async () => {
+    mockBusinessService.getFilingComments.mockRejectedValue({ response: { status: 403 } })
+    const { commentsDenied, comments, loadComments } = useBusinessLedger(buildFilingWithLink(2001))
+
+    await loadComments()
+    await loadComments()
+
+    expect(commentsDenied.value).toBe(true)
+    expect(comments.value).toEqual([])
+    expect(mockBusinessService.getFilingComments).toHaveBeenCalledTimes(1)
+  })
+
+  test('keeps trying after any other failure', async () => {
+    mockBusinessService.getFilingComments.mockRejectedValue({ response: { status: 500 } })
+    const { commentsDenied, loadComments } = useBusinessLedger(buildFilingWithLink(2002))
+
+    await loadComments()
+    await loadComments()
+
+    expect(commentsDenied.value).toBe(false)
+    expect(mockBusinessService.getFilingComments).toHaveBeenCalledTimes(2)
+  })
+})

@@ -12,6 +12,7 @@ provide<BusinessLedgerItem>('filing', props.filing)
 const overrideGetFilingDocumentsFn = inject<OverrideGetFilingDocumentUrlsFn>('overrideGetFilingDocumentsFn')
 
 const {
+  commentsDenied,
   filingDetailComments,
   isFilingStatus,
   isFilingType,
@@ -28,7 +29,9 @@ const showBody = ref(false)
 const loadingDetails = ref(false)
 
 // the Details count shows staff comments only; the filing's own comments are shown separately
-const detailCommentsCount = computed(() => props.filing.commentsCount - filingDetailComments.value.length)
+const detailCommentsCount = computed(() =>
+  commentsDenied.value ? 0 : props.filing.commentsCount - filingDetailComments.value.length
+)
 
 const toggleDetails = async () => {
   loadingDetails.value = true
@@ -83,6 +86,7 @@ onMounted(() => {
             v-else-if="isFutureEffective && !isFilingType(FilingType.CHANGE_OF_ADDRESS)"
           />
           <BusinessLedgerItemSubtitlePending v-else-if="isFilingStatus(FilingStatus.PAID)" />
+          <BusinessLedgerItemSubtitlePaymentCompleted v-else-if="isFilingStatus(FilingStatus.PENDING)" />
           <BusinessLedgerItemSubtitleWithdrawn v-else-if="isFilingStatus(FilingStatus.WITHDRAWN)" />
           <BusinessLedgerItemSubtitleRejected v-else-if="isFilingStatus(FilingStatus.REJECTED)" />
           <BusinessLedgerItemSubtitle v-else />

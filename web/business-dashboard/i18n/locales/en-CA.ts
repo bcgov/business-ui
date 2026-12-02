@@ -16,6 +16,8 @@ export default {
     }
   },
   badge: {
+    authorizedToAmalgamateOut: 'AUTHORIZED TO AMALGAMATE OUT',
+    authorizedToContinueOut: 'AUTHORIZED TO CONTINUE OUT',
     historical: 'HISTORICAL',
     limitedRestoration: 'LIMITED RESTORATION',
     pending: 'PENDING'
@@ -27,9 +29,12 @@ export default {
     custodianOfRecords: 'Custodian of Records',
     doingBusinessAs: 'Doing Business As',
     exit: 'Exit',
+    hideDetails: 'Hide Details',
     nameRequest: 'Name Request',
     officeAddresses: 'Office Addresses',
     partners: 'Partners',
+    pending: 'Pending',
+    pendingStaffReview: 'PENDING STAFF REVIEW',
     proprietor: 'Proprietor',
     refresh: 'Refresh',
     retry: 'Retry'
@@ -74,7 +79,11 @@ export default {
   },
   text: {
     completeYourFiling: 'Complete your filing to display',
-    noDirectors: 'There are currently no directors.'
+    continuationInReview: 'BC Registries will review your documents and contact you with the results within 5 business days.',
+    noDirectors: 'There are currently no directors.',
+    nrApproved: 'Name Request APPROVED - {expiry}',
+    nrExpired: 'Expired',
+    nrExpires: 'Expires today | Expires tomorrow | Expires in {days} days'
   },
   toast: {
     outdatedData: 'Details on this page have been updated. Refresh to view the latest information.'

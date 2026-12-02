@@ -11,6 +11,8 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
   })
 
   const ledgerItem = useState<BusinessLedgerItem>(`businessLedgerItem-${filing.filingId}`, createFilingState)
+  // the user may not read this filing's comments (403): not fetched again
+  const commentsDenied = useState<boolean>(`businessLedgerItem-${filing.filingId}-commentsDenied`, () => false)
 
   const isFilingType = (
     filingType?: FilingType,
@@ -176,11 +178,17 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
 
   const loadComments = async (): Promise<void> => {
     try {
-      if (ledgerItem.value.commentsCount && ledgerItem.value.commentsLink && !comments.value.length) {
+      if (
+        ledgerItem.value.commentsCount
+        && ledgerItem.value.commentsLink
+        && !comments.value.length
+        && !commentsDenied.value
+      ) {
         ledgerItem.value.comments = await getFilingComments(ledgerItem.value.commentsLink)
       }
     } catch (error) {
       ledgerItem.value.comments = []
+      commentsDenied.value = getErrorStatus(error) === 403
       console.info('loadComments() error =', error)
     }
   }
@@ -198,6 +206,7 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
 
   return {
     comments,
+    commentsDenied,
     detailComments,
     filingDetailComments,
     documents,
