@@ -167,9 +167,6 @@ describe('Correction Schema', () => {
     })
   })
 
-    })
-  })
-
   describe('Staff payment validation', () => {
     it('should default staff payment option to NONE', () => {
       const schema = getCorrectionSchema(true)

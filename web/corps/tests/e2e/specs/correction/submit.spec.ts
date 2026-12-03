@@ -200,7 +200,6 @@ test.describe('Correction - Filing Submit', () => {
       // Document delivery section should be visible
       await expect(page.getByTestId('document-delivery-section')).toBeVisible()
 
-
       // Certify section should be visible for client corrections
       await expect(page.getByTestId('certify-section')).toBeVisible()
 
