@@ -71,12 +71,31 @@ export async function navigateToDashboard(page: Page, identifier = DEFAULT_IDENT
   await expect(page.getByTestId('business-dashboard')).toBeVisible()
 }
 
+const KEYCLOAK_FRAME = (script: string) => ({ body: `<script>${script}</script>`, contentType: 'text/html' })
+
+/**
+ * Answers the Keycloak adapter's start-up checks, so no test waits on the real login server.
+ * - third-party cookies: supported
+ * - session: unchanged (not logged in; the playwright runtime flag stands in for the login)
+ */
+async function mockKeycloak(page: Page) {
+  await page.route('**/protocol/openid-connect/3p-cookies/step1.html', async (route) => {
+    await route.fulfill(KEYCLOAK_FRAME('parent.postMessage(\'supported\', \'*\')'))
+  })
+  await page.route('**/protocol/openid-connect/login-status-iframe.html', async (route) => {
+    await route.fulfill(KEYCLOAK_FRAME(
+      'addEventListener(\'message\', event => event.source.postMessage(\'unchanged\', event.origin))'
+    ))
+  })
+}
+
 async function mockAccount(
   page: Page,
   accountType: AccountType,
   flags: FlagOverrides = {},
   permissions: string[] = getPermissionsMock().authorizedPermissions
 ) {
+  await mockKeycloak(page)
   await mockLdarkly(page)
   if (Object.keys(flags).length) {
     const overrides = Object.fromEntries(Object.entries(flags).map(([key, value]) => [key, { value, version: 1 }]))
