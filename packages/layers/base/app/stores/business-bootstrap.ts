@@ -92,7 +92,7 @@ export const useBusinessBootstrapStore = defineStore('business-bootstrap-store',
   const init = async (tempRegId: string, force = false) => {
     const bootstrapCached = bootstrapIdentifier.value === tempRegId
     if (!bootstrapCached || force) {
-      bootstrapFiling.value = await getBootstrapFiling(tempRegId)
+      bootstrapFiling.value = await getBootstrapFiling(tempRegId, force)
       if (bootstrapNrNumber.value && (isPending.value || isTodo.value)) {
         await loadLinkedNameRequest(bootstrapNrNumber.value)
       }
@@ -202,8 +202,17 @@ export const useBusinessBootstrapStore = defineStore('business-bootstrap-store',
 
   return {
     bootstrapFiling,
+    bootstrapFilingStatus,
+    bootstrapFilingType,
     bootstrapIdentifier,
+    bootstrapLegalType,
     bootstrapName,
+    bootstrapNrNumber,
+    isPending,
+    isTodo,
+    linkedNr,
+    linkedNrInvalid,
+    linkedNrInvalidType,
     getBootstrapLedgerItems,
     init,
     $reset

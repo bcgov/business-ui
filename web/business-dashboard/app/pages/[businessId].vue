@@ -5,36 +5,27 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const route = useRoute()
-const businessStore = useBusinessStore()
-const { tombstone } = useConnectTombstone()
-
-const businessId = route.params.businessId as string
-const loading = ref(true)
+const { isTempReg, load, loading } = useDashboardLoad()
+const { alerts } = useDashboardAlerts()
 
 useHead({ title: t('page.dashboard.title') })
 useDashboardBreadcrumbs()
+useDashboardTombstone(loading)
 
-// FUTURE: replaced by useDashboardLoad + useDashboardTombstone (temp registrations, load errors)
-async function loadBusiness() {
-  tombstone.value.loading = true
-  try {
-    if (!isTempRegIdentifier(businessId)) {
-      await businessStore.init(businessId, true)
-    }
-  } catch (error) {
-    console.error('Failed to load the business', error)
-  }
-  tombstone.value.title = { as: 'h1', text: businessStore.businessName || businessId }
-  tombstone.value.loading = false
-  loading.value = false
-}
-
-onMounted(loadBusiness)
+onMounted(() => load())
 </script>
 
 <template>
   <div data-testid="business-dashboard" class="py-6 sm:py-10">
     <ConnectSpinner v-if="loading" fullscreen />
+    <div v-else class="flex flex-col gap-6 md:flex-row">
+      <div class="flex min-w-0 flex-col gap-6 md:w-9/12" data-testid="dashboard-main">
+        <BusinessAlerts v-if="alerts.length" :alerts="alerts" />
+      </div>
+      <aside class="flex flex-col gap-6 md:w-3/12" data-testid="dashboard-side">
+        <SideBootstrap v-if="isTempReg" />
+        <SideBusiness v-else />
+      </aside>
+    </div>
   </div>
 </template>

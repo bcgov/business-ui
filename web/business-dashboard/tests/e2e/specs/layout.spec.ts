@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { DEFAULT_BUSINESS_NAME, DEFAULT_IDENTIFIER, scanA11y, setupDashboard } from '../test-utils'
+import { businessUrl, DEFAULT_BUSINESS_NAME, DEFAULT_IDENTIFIER, scanA11y, setupDashboard } from '../test-utils'
 
 test.describe('Dashboard layout', () => {
   test('renders the header, breadcrumb, tombstone and footer', async ({ page }) => {
@@ -19,7 +19,7 @@ test.describe('Dashboard layout', () => {
     const businessHeld = new Promise<void>((resolve) => {
       releaseBusiness = resolve
     })
-    await page.route(`**/api/v2/businesses/${DEFAULT_IDENTIFIER}?slim=true`, async (route) => {
+    await page.route(businessUrl(), async (route) => {
       await businessHeld
       await route.fallback()
     })
@@ -56,6 +56,7 @@ test.describe('Dashboard layout', () => {
     // known upstream layer gaps, not app markup
     // - account options button: aria-label does not contain the visible account name
     // - region rule: system banner and tombstone sit outside a landmark in ConnectLayout
-    await scanA11y(page, ['#account-options-button'], ['region'])
+    // - business alerts: the view details button is nested in the accordion trigger (layer BusinessAlerts)
+    await scanA11y(page, ['#account-options-button', '[data-testid="business-alerts"]'], ['region'])
   })
 })

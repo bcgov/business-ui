@@ -24,6 +24,10 @@ export default {
       content: 'If you have any questions, please contact BC Registry Services:',
       label: 'This corporation is part of an amalgamation and is scheduled to become historical on {date}'
     },
+    compliance: {
+      content: 'To resolve this issue, you MUST contact BC Registry Services:',
+      label: 'This business is not in compliance'
+    },
     disabled: {
       content: 'This business is disabled.',
       contentExtra: {
@@ -52,7 +56,7 @@ export default {
       label: 'This business is frozen'
     },
     goodstanding: {
-      content: 'The most common reason a business is not in good standing is an overdue annual report. Any outstanding annual reports must filed to bring the business back into good standing.',
+      content: 'The most common reason a business is not in good standing is an overdue annual report. Any outstanding annual reports must be filed to bring the business back into good standing.',
       standingDueToLiquidation: 'Any outstanding Liquidation Reports must be filed to bring the business back into good standing.',
       contentExtra: {
         default: 'If further action is required, please contact BC Registry Services:'
@@ -72,6 +76,13 @@ export default {
         default: 'If further action is required, please contact BC Registry Services:'
       },
       label: 'Missing Information'
+    },
+    receivership: {
+      content: 'A Receiver or Receiver Manager has been appointed and filed against this company.',
+      contentExtra: {
+        default: 'For assistance, please contact BC Registry Services:'
+      },
+      label: 'Receiver/Receiver Manager filed against this company'
     },
     transitionrequired: {
       content: 'A new {italicStart}Business Corporations Act{italicEnd} came into effect while this business was dissolved. To restore good standing, transition this business so that it operates under this new legislation.',

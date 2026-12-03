@@ -2,6 +2,7 @@
 export const useDashboardBreadcrumbs = () => {
   const route = useRoute()
   const businessStore = useBusinessStore()
+  const bootstrapStore = useBusinessBootstrapStore()
   const { breadcrumbs: filingBreadcrumbs } = useFilingNavigation()
 
   const businessId = route.params.businessId as string
@@ -9,7 +10,7 @@ export const useDashboardBreadcrumbs = () => {
   watchEffect(() => {
     setBreadcrumbs([
       ...filingBreadcrumbs.value.slice(0, 2),
-      { label: businessStore.businessName || businessId }
+      { label: businessStore.businessName || bootstrapStore.bootstrapName || businessId }
     ])
   })
 }
