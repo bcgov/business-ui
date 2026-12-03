@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
 const { filings, getFilingDocuments, isPending } = useDashboardLedger()
-const { addDetail, getItemActions } = useLedgerItemActions()
+const { addDetail, canAddDetail, getItemActions } = useLedgerItemActions()
 const refresh = useDashboardRefresh()
 
 const businessId = route.params.businessId as string
@@ -32,7 +32,7 @@ const businessId = route.params.businessId as string
     </div>
     <BusinessLedger
       v-else
-      :add-detail-fn="addDetail"
+      :add-detail-fn="canAddDetail ? addDetail : undefined"
       :business-identifier="businessId"
       :filings="filings"
       :get-item-actions-fn="getItemActions"

@@ -91,6 +91,7 @@ const getConsentedOutAction = (
 /**
  * The drop-down actions for a filing in the history.
  * - managed in COLIN: none
+ * - temporary registration: no Add Detail
  * - every action disabled: none
  */
 export const getLedgerItemActions = (
@@ -103,7 +104,9 @@ export const getLedgerItemActions = (
   const consentedOut = getConsentedOutAction(filing, ctx)
   const actions: LedgerItemActionState[] = [
     { action: 'correction', disabled: isCorrectionDisabled(filing, ctx) },
-    { action: 'detail', disabled: !(ctx.hasBusiness && ctx.isAuthorized(AuthorizedAction.DETAIL_COMMENTS)) },
+    ...(ctx.hasBusiness
+      ? [{ action: 'detail' as const, disabled: !ctx.isAuthorized(AuthorizedAction.DETAIL_COMMENTS) }]
+      : []),
     { action: 'withdrawal', disabled: isWithdrawalDisabled(filing, ctx) },
     ...(consentedOut ? [consentedOut] : [])
   ]

@@ -105,5 +105,8 @@ export const useLedgerItemActions = () => {
       }
     }))
 
-  return { addDetail, getItemActions }
+  /** Details are added to a business's filings, unless it is managed in COLIN. */
+  const canAddDetail = computed(() => !!businessStore.businessIdentifier && !isManagedInColin.value)
+
+  return { addDetail, canAddDetail, getItemActions }
 }

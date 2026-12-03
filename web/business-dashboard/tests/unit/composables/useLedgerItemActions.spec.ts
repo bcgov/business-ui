@@ -159,10 +159,13 @@ describe('useLedgerItemActions', () => {
       expect(menuItem(items, 'ledger-action-correction').disabled).toBe(disabled)
     })
 
-    it('add detail is disabled on a temporary registration', async () => {
-      const { getItemActions } = await setup()
+    it('no add detail on a temporary registration', async () => {
+      const { canAddDetail, getItemActions } = await setup()
 
-      expect(menuItem(getItemActions(futureEffective()), 'ledger-action-detail').disabled).toBe(true)
+      const items = getItemActions(futureEffective())
+      expect(items.length).toBeGreaterThan(0)
+      expect(items.find(item => item['data-testid'] === 'ledger-action-detail')).toBeUndefined()
+      expect(canAddDetail.value).toBe(false)
     })
 
     it('withdrawal needs its flag', async () => {
@@ -257,6 +260,14 @@ describe('useLedgerItemActions', () => {
   })
 
   describe('add detail', () => {
+    it('offered for a business, not for one managed in COLIN', async () => {
+      const { canAddDetail } = await setup(CorpTypeCd.BENEFIT_COMPANY)
+      expect(canAddDetail.value).toBe(true)
+
+      mockIsManagedInColin.value = true
+      expect(canAddDetail.value).toBe(false)
+    })
+
     const comments = [
       { comment: 'later detail', timestamp: '2026-02-01T00:00:00+00:00' },
       { comment: 'earlier detail', timestamp: '2026-01-01T00:00:00+00:00' }

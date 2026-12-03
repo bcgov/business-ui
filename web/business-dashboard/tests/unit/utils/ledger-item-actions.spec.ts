@@ -181,13 +181,18 @@ describe('ledger item actions', () => {
         .filter(({ disabled }) => !disabled)).toEqual([{ action: 'detail', disabled: false }])
     })
 
-    it.each<[string, Partial<LedgerItemActionContext>]>([
-      ['there is no business (temporary registration)', { hasBusiness: false }],
-      ['the user may not add detail comments', { isAuthorized: action => action !== AuthorizedAction.DETAIL_COMMENTS }]
-    ])('add detail is disabled when %s', (_case, ctx) => {
-      const actions = getLedgerItemActions(filing(), context(ctx))
+    it('add detail is disabled when the user may not add detail comments', () => {
+      const isAuthorized = (action: AuthorizedAction) => action !== AuthorizedAction.DETAIL_COMMENTS
 
-      expect(actions.find(({ action }) => action === 'detail')).toEqual({ action: 'detail', disabled: true })
+      expect(getLedgerItemActions(filing(), context({ isAuthorized })).find(({ action }) => action === 'detail'))
+        .toEqual({ action: 'detail', disabled: true })
+    })
+
+    it('no add detail when there is no business (temporary registration)', () => {
+      const actions = getLedgerItemActions(filing(), context({ hasBusiness: false }))
+
+      expect(actions.length).toBeGreaterThan(0)
+      expect(actions.find(({ action }) => action === 'detail')).toBeUndefined()
     })
 
     it.each([

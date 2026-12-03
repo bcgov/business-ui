@@ -54,14 +54,18 @@ test.describe('Ledger item actions', () => {
     await expect(ledgerItemActionsButton(ledgerItems(page).first())).not.toBeAttached()
   })
 
-  test('no drop-down for a business managed in COLIN', async ({ page }) => {
+  test('no drop-down or Add Detail button for a business managed in COLIN', async ({ page }) => {
     await setupDashboard(page, {
       flags: { 'businesses-to-manage-in-colin': 'BC1234567' },
-      ledgerItems: [ledgerItem('changeOfDirectors')]
+      ledgerItems: [ledgerItem('changeOfAddress')]
     })
 
     await expect(ledgerItems(page)).toHaveCount(1)
-    await expect(ledgerItemActionsButton(ledgerItems(page).first())).not.toBeAttached()
+    const item = ledgerItems(page).first()
+    await expect(ledgerItemActionsButton(item)).not.toBeAttached()
+    await openLedgerItem(item)
+    await expect(item.getByTestId('ledger-comment')).toBeVisible()
+    await expect(item.getByTestId('ledger-add-detail-btn')).not.toBeAttached()
   })
 
   test.describe('File a Correction', () => {
