@@ -193,19 +193,29 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
     }
   }
 
+  /** Adds a comment saved for the filing, so it shows without fetching the comments again. */
+  const addComment = (comment: BusinessComment) => {
+    ledgerItem.value.comments = [...comments.value, comment]
+    ledgerItem.value.commentsCount = (ledgerItem.value.commentsCount || 0) + 1
+  }
+
   const comments = computed(() => ledgerItem.value.comments || [])
+  const commentsCount = computed(() => ledgerItem.value.commentsCount || 0)
   // comments that are part of the filing
   const filingDetailComments = computed(() =>
     comments.value.filter(comment => comment.commentType === CommentType.FILING)
   )
-  // comments added by staff
-  const detailComments = computed(() =>
-    comments.value.filter(comment => comment.commentType !== CommentType.FILING)
+  // comments added by staff, newest first
+  const detailComments = computed(() => comments.value
+    .filter(comment => comment.commentType !== CommentType.FILING)
+    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
   )
   const documents = computed(() => ledgerItem.value.documents || [])
 
   return {
+    addComment,
     comments,
+    commentsCount,
     commentsDenied,
     detailComments,
     filingDetailComments,

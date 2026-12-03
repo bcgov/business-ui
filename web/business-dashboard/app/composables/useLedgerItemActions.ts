@@ -18,7 +18,6 @@ export const useLedgerItemActions = () => {
   const { can, isManagedInColin, isVisible } = useDashboardActions()
   const { getFlag, isFlagListed, isFlagOn } = useDashboardFlags()
   const { goToFiling } = useFilingRoutes()
-  const refresh = useDashboardRefresh()
   const overlay = useOverlay()
   const commentModal = overlay.create(ModalComment)
   const correctionModal = overlay.create(ModalCorrection)
@@ -62,21 +61,19 @@ export const useLedgerItemActions = () => {
     await goToFiling('correction', { filingId: draftId, isMigrated })
   }
 
-  /** Opens the comment panel for the filing; a saved comment reloads the dashboard so the item shows it. */
+  /** Opens the comment panel for the filing; a saved comment is added to the item, with no reload. */
   async function addDetail(filing: BusinessLedgerItem) {
     const businessId = businessStore.businessIdentifier
     if (!businessId) {
       return
     }
-    const { detailComments, loadComments } = useBusinessLedger(filing)
+    const { addComment, detailComments, loadComments } = useBusinessLedger(filing)
     await loadComments()
-    const saved = await commentModal.open({
+    await commentModal.open({
       comments: detailComments.value,
-      save: comment => service.postFilingComment(businessId, filing.filingId, comment)
+      overLedger: true,
+      save: async comment => addComment((await service.postFilingComment(businessId, filing.filingId, comment)).comment)
     })
-    if (saved) {
-      await refresh()
-    }
   }
 
   function goToWithdrawal(filing: BusinessLedgerItem) {

@@ -152,7 +152,7 @@ test.describe('Ledger item actions', () => {
   })
 
   test.describe('Add Detail', () => {
-    test('saves a detail comment on the filing and reloads the history', async ({ page }) => {
+    test('saves a detail comment on the filing and shows it without reloading', async ({ page }) => {
       await setupDashboard(page, { ledgerItems: [ledgerItem('changeOfDirectors')] })
       const posted: unknown[] = []
       await page.route('**/api/v2/businesses/BC1234567/filings/*/comments', async (route) => {
@@ -160,22 +160,37 @@ test.describe('Ledger item actions', () => {
           return route.fallback()
         }
         posted.push(route.request().postDataJSON())
-        await route.fulfill({ json: { comment: { comment: 'a new detail' } }, status: 201 })
+        await route.fulfill({
+          json: {
+            comment: { comment: 'a new detail', submitterDisplayName: 'Staff', timestamp: new Date().toISOString() }
+          },
+          status: 201
+        })
       })
 
       await openActions(page)
       await action(page, 'detail').click()
       const modal = page.getByTestId('comment-modal')
       await expect(modal.getByTestId('comment-list')).toBeAttached()
+      // over the filing history, from its left edge
+      const mainLeft = (await page.getByTestId('dashboard-main').boundingBox())!.x
+      await expect.poll(async () => (await modal.boundingBox())!.x).toBeCloseTo(mainLeft, 0)
       await modal.getByTestId('comment-textarea').fill('a new detail')
-      const ledgerReload = page.waitForRequest(request =>
-        request.method() === 'GET' && request.url().endsWith('/businesses/BC1234567/filings'))
+      const ledgerReloads: string[] = []
+      page.on('request', (request) => {
+        if (request.method() === 'GET' && request.url().endsWith('/businesses/BC1234567/filings')) {
+          ledgerReloads.push(request.url())
+        }
+      })
       await modal.getByTestId('comment-save-btn').click()
 
       await expect(modal).not.toBeAttached()
       expect(posted).toEqual([{ comment: { comment: 'a new detail', filingId: DIRECTOR_CHANGE_ID } }])
-      await ledgerReload
-      await expect(ledgerItems(page)).toHaveCount(1)
+      const detailsButton = ledgerItems(page).getByTestId('business-ledger-item-header-details-btn')
+      await expect(detailsButton).toHaveText('Details (1)')
+      await detailsButton.click()
+      await expect(ledgerItems(page).getByTestId('ledger-comment')).toContainText('a new detail')
+      expect(ledgerReloads).toEqual([])
     })
 
     test('the comment panel can be closed without saving', async ({ page }) => {

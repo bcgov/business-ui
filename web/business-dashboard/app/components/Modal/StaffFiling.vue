@@ -55,6 +55,7 @@ async function submit() {
     :dismissible="false"
     open
     :title
+    :ui="BRAND_HEADER_MODAL_UI"
     @update:open="emit('close')"
   >
     <template #body>
@@ -83,23 +84,21 @@ async function submit() {
           name="notation"
           :ui="{ help: 'text-right' }"
         >
-          <UTextarea
+          <ConnectTextarea
+            id="staff-filing-notation"
             v-model="state.notation"
-            :aria-label="placeholder"
-            class="w-full"
-            data-testid="staff-filing-notation"
+            :label="placeholder"
             :maxlength="maxLength"
-            :placeholder
+            :rows="4"
+            :ui="{ base: 'resize-y' }"
           />
         </UFormField>
         <p>{{ $t('modal.staffFiling.courtOrderHint') }}</p>
         <UFormField name="courtOrderNumber">
-          <UInput
+          <ConnectInput
+            id="staff-filing-court-order-number"
             v-model="state.courtOrderNumber"
-            :aria-label="$t('label.courtOrderNumber')"
-            class="w-full"
-            data-testid="staff-filing-court-order-number"
-            :placeholder="$t('label.courtOrderNumber')"
+            :label="$t('label.courtOrderNumber')"
           />
         </UFormField>
         <UFormField name="isPlanOfArrangement">

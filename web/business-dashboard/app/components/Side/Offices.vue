@@ -14,7 +14,7 @@ const items = computed(() => (['registeredOffice', 'recordsOffice'] as const)
 </script>
 
 <template>
-  <div :class="{ 'bg-warning/10': pending }" data-testid="side-offices">
+  <div :class="{ 'bg-[#ffeb3b1a]': pending }" data-testid="side-offices">
     <SideAddress
       v-if="offices?.businessOffice"
       :address="offices.businessOffice"

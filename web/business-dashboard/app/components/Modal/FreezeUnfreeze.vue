@@ -31,6 +31,7 @@ async function submit() {
     :close="{ disabled: isSubmitting }"
     open
     :title="$t(isFrozen ? 'staffFiling.menu.adminUnfreeze' : 'staffFiling.menu.adminFreeze')"
+    :ui="BRAND_HEADER_MODAL_UI"
     @update:open="emit('close')"
   >
     <template #body>

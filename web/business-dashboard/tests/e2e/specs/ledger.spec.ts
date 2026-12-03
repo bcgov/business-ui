@@ -83,6 +83,22 @@ test.describe('Filing history', () => {
     await expect(item.getByTestId('ledger-comment')).toContainText('Testing')
   })
 
+  for (const [name, overrides] of [
+    ['registrarsNotation', [{ key: 'name', value: 'registrarsNotation' }]],
+    ['registrarsOrder', [{ key: 'name', value: 'registrarsOrder' }]],
+    ['putBackOn', []]
+  ] as const) {
+    test(`${name}: the staff details have no court order label`, async ({ page }) => {
+      await setupDashboard(page, { ledgerItems: [ledgerItem('putBackOn', [...overrides])] })
+
+      const item = ledgerItems(page).first()
+      await openLedgerItem(item)
+      const details = item.getByTestId('business-ledger-item-court-order-detail')
+      await expect(details).toHaveText('back on')
+      await expect(item.getByTestId('business-ledger-item-body-text')).not.toContainText('Court Order Detail')
+    })
+  }
+
   test.describe('court order', () => {
     const courtOrder = ledgerItem('courtOrder', [{ key: 'filingId', value: COURT_ORDER_ID }])
 

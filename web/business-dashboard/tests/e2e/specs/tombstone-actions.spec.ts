@@ -133,12 +133,15 @@ test.describe('Tombstone links', () => {
   })
 
   test.describe('Staff comments', () => {
-    test('staff see the count, and save a comment', async ({ page }) => {
+    test('staff see the count, and a saved comment is listed first without a refetch', async ({ page }) => {
+      const saved = { comment: 'Test comment', submitterDisplayName: 'Staff', timestamp: new Date().toISOString() }
+      let fetches = 0
       await setupDashboard(page, { navigate: false })
       await page.route(`${businessUrl()}/comments`, async (route) => {
         await route.fulfill(route.request().method() === 'POST'
-          ? { json: getCommentsMock().comments[0] }
+          ? { json: { comment: saved } }
           : { json: getCommentsMock() })
+        fetches += route.request().method() === 'POST' ? 0 : 1
       })
       await page.goto('./en-CA/BC1234567')
 
@@ -154,6 +157,10 @@ test.describe('Tombstone links', () => {
 
       expect((await post).postDataJSON()).toEqual({ comment: { businessId: 'BC1234567', comment: 'Test comment' } })
       await expect(page.getByTestId('comment-modal')).not.toBeAttached()
+      await expect(link(page, 'comments-btn')).toHaveText('Comments (2)')
+      await link(page, 'comments-btn').click()
+      await expect(page.getByTestId('comment-list').getByRole('listitem').first()).toContainText('Test comment')
+      expect(fetches).toBe(1)
     })
 
     test('no button, and no comments request, without STAFF_COMMENTS', async ({ page }) => {
@@ -293,6 +300,7 @@ test.describe('Tombstone More Actions', () => {
         await openMenu(page)
         await expect(menuItem(page, 'voluntaryDissolution')).toHaveText('Dissolve this Business')
         await menuItem(page, 'voluntaryDissolution').click()
+        await expect(page.getByTestId('dissolution-modal-icon')).toBeVisible()
         await expect(page.getByTestId('dissolution-modal-title')).toHaveText(title)
         await expect(page.getByTestId('dissolution-modal-description')).toContainText('TEST DASHBOARD LTD.')
 
@@ -345,6 +353,7 @@ test.describe('Tombstone More Actions', () => {
     await openMenu(page)
     await expect(menuItem(page, 'amalgamation')).toHaveText('Amalgamate')
     await menuItem(page, 'amalgamation').click()
+    await expect(page.getByTestId('amalgamation-modal-icon')).toBeVisible()
     await expect(page.getByTestId('amalgamation-modal-title')).toHaveText('Amalgamation')
     const description = page.getByTestId('amalgamation-modal-description')
     await expect(description)

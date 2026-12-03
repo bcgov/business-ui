@@ -9,11 +9,15 @@ const mockBusinessService = {
 mockNuxtImport('useBusinessService', () => () => mockBusinessService)
 
 /** Builds a comment of the given type. */
-const buildComment = (commentType: CommentType | undefined, comment = 'text') => ({
+const buildComment = (
+  commentType: CommentType | undefined,
+  comment = 'text',
+  timestamp = '2025-10-14T14:11:20.310185+00:00'
+) => ({
   comment,
   commentType,
   submitterDisplayName: 'BC Registries Staff',
-  timestamp: '2025-10-14T14:11:20.310185+00:00'
+  timestamp
 })
 
 /** Builds a minimal ledger item; each test uses a unique filingId to keep them separate. */
@@ -57,6 +61,35 @@ describe('useBusinessLedger - filing detail comments', () => {
 
     expect(filingDetailComments.value).toHaveLength(0)
     expect(detailComments.value.map(c => c.comment)).toEqual(['legacy comment'])
+  })
+})
+
+describe('useBusinessLedger - adding a saved comment', () => {
+  test('lists the detail comments newest first, the filing\'s own in the order given', () => {
+    const filing = buildFiling(1005, [
+      buildComment(CommentType.FILING, 'corrected on', '2025-01-01T00:00:00+00:00'),
+      buildComment(CommentType.STAFF, 'older note', '2025-02-01T00:00:00+00:00'),
+      buildComment(CommentType.FILING, 'reason', '2025-01-02T00:00:00+00:00'),
+      buildComment(CommentType.STAFF, 'newer note', '2025-03-01T00:00:00+00:00')
+    ])
+
+    const { detailComments, filingDetailComments } = useBusinessLedger(filing)
+
+    expect(detailComments.value.map(c => c.comment)).toEqual(['newer note', 'older note'])
+    expect(filingDetailComments.value.map(c => c.comment)).toEqual(['corrected on', 'reason'])
+  })
+
+  test('adds the saved comment first and counts it, without fetching', () => {
+    const filing = { ...buildFiling(1004, [buildComment(CommentType.STAFF, 'staff note')]), commentsCount: 1 }
+
+    const { addComment, commentsCount, detailComments } = useBusinessLedger(filing)
+    addComment(buildComment(CommentType.STAFF, 'new note', '2025-11-01T00:00:00+00:00'))
+
+    expect(detailComments.value.map(c => c.comment)).toEqual(['new note', 'staff note'])
+    expect(commentsCount.value).toBe(2)
+    // shared with the other users of the same ledger item
+    expect(useBusinessLedger(filing).commentsCount.value).toBe(2)
+    expect(mockBusinessService.getFilingComments).not.toHaveBeenCalled()
   })
 })
 

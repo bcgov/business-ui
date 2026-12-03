@@ -43,13 +43,17 @@ export const useTombstoneActions = () => {
 
   async function openComments() {
     const id = businessId.value
-    const saved = await commentModal.open({
+    await commentModal.open({
       comments: comments.value || [],
-      save: comment => dashboardService.postBusinessComment(id, comment)
+      // the saved comment is added to the list: no refetch
+      save: async (comment) => {
+        const saved = await dashboardService.postBusinessComment(id, comment)
+        queryCache.setQueryData(
+          dashboardQuery.keys.businessComments(id),
+          (current: BusinessComment[] = []) => [saved.comment, ...current]
+        )
+      }
     }).result
-    if (saved) {
-      await queryCache.invalidateQueries({ key: dashboardQuery.keys.businessComments(id) })
-    }
   }
 
   function goToBusinessInfo() {

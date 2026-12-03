@@ -175,6 +175,7 @@ test.describe('Freeze / unfreeze', () => {
 
     await expect(dialog(page)).toContainText('Freeze Business')
     await expect(page.getByTestId('freeze-modal')).toContainText('This filing will not appear in Filing History.')
+    await expect(page.getByRole('dialog').locator('div').first()).toHaveCSS('background-color', 'rgb(0, 51, 102)')
     await page.getByTestId('freeze-cancel').click()
 
     await expect(dialog(page)).not.toBeAttached()

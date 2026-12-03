@@ -11,7 +11,11 @@ const offices = {
   businessOffice: { deliveryAddress: { streetAddress: 'business' } },
   registeredOffice: { deliveryAddress: { streetAddress: 'registered' } }
 }
-const comments = [{ comment: { comment: 'first', submitterDisplayName: 'Staff', timestamp: '2026-01-01' } }]
+const comments = [
+  { comment: { comment: 'first', submitterDisplayName: 'Staff', timestamp: '2026-01-01T00:00:00+00:00' } },
+  { comment: { comment: 'second', submitterDisplayName: 'Staff', timestamp: '2026-02-01T00:00:00+00:00' } }
+]
+const savedComment = { comment: 'new comment', submitterDisplayName: 'Staff', timestamp: '2026-03-01T00:00:00+00:00' }
 
 const mockFlags = ref<Record<string, unknown>>({})
 mockNuxtImport('useConnectLaunchDarkly', () => () => ({
@@ -45,7 +49,7 @@ function mockApi({ couldFile = [] as ActionFiling[], failSummary = false } = {})
       return Promise.resolve({ couldFile: { filing: { filingTypes: couldFile } } })
     }
     if (url === `businesses/${identifier}/comments`) {
-      return Promise.resolve(options?.method === 'POST' ? comments[0] : { comments })
+      return Promise.resolve(options?.method === 'POST' ? { comment: savedComment } : { comments })
     }
     if (url === `businesses/${identifier}/addresses`) {
       return Promise.resolve(offices)
@@ -103,11 +107,11 @@ describe('useTombstoneActions', () => {
   })
 
   describe('staff comments', () => {
-    it('fetches and offers the comments to staff', async () => {
+    it('fetches and offers the comments to staff, newest first', async () => {
       const actions = await setup()
 
       expect(actions.hasComments.value).toBe(true)
-      expect(actions.comments.value).toEqual([comments[0]!.comment])
+      expect(actions.comments.value).toEqual([comments[1]!.comment, comments[0]!.comment])
     })
 
     it('never calls /comments without STAFF_COMMENTS', async () => {
@@ -117,7 +121,7 @@ describe('useTombstoneActions', () => {
       expect(apiCalls(`businesses/${identifier}/comments`)).toHaveLength(0)
     })
 
-    it('saves through the business comments endpoint, then refetches them', async () => {
+    it('saves through the business comments endpoint and lists the saved comment first, with no refetch', async () => {
       const actions = await setup()
       await actions.openComments()
       await flushPromises()
@@ -127,7 +131,8 @@ describe('useTombstoneActions', () => {
 
       expect(apiCalls(`businesses/${identifier}/comments`, 'POST')[0]?.[1])
         .toMatchObject({ body: { comment: { businessId: identifier, comment: 'new comment' } } })
-      expect(apiCalls(`businesses/${identifier}/comments`)).toHaveLength(2)
+      expect(apiCalls(`businesses/${identifier}/comments`)).toHaveLength(1)
+      expect(actions.comments.value?.map(item => item.comment)).toEqual(['new comment', 'second', 'first'])
     })
   })
 

@@ -49,9 +49,14 @@ const dialogAttrs: Record<string, string> = { 'data-testid': 'dissolution-modal'
   >
     <template #content>
       <div class="flex flex-col gap-6 p-10">
+        <UIcon
+          class="size-9 shrink-0 self-center text-error"
+          data-testid="dissolution-modal-icon"
+          name="i-mdi-information-outline"
+        />
         <h2
           aria-hidden="true"
-          class="text-2xl font-semibold text-neutral-highlighted"
+          class="text-center text-2xl font-semibold text-neutral-highlighted"
           data-testid="dissolution-modal-title"
         >
           {{ title }}

@@ -19,6 +19,7 @@ const dropdownItems = computed(() => {
 })
 
 const {
+  commentsCount,
   commentsDenied,
   filingDetailComments,
   isFilingStatus,
@@ -37,7 +38,7 @@ const loadingDetails = ref(false)
 
 // the Details count shows staff comments only; the filing's own comments are shown separately
 const detailCommentsCount = computed(() =>
-  commentsDenied.value ? 0 : props.filing.commentsCount - filingDetailComments.value.length
+  commentsDenied.value ? 0 : commentsCount.value - filingDetailComments.value.length
 )
 
 const toggleDetails = async () => {

@@ -3,6 +3,8 @@ const MAX_LENGTH = 2000
 
 const props = defineProps<{
   comments: BusinessComment[]
+  /** medium screens and up: the panel starts at the filing history's left edge, not the window's */
+  overLedger?: boolean
   /** saves the comment; the panel closes once it resolves */
   save: (comment: string) => Promise<unknown>
 }>()
@@ -57,15 +59,15 @@ const dialogAttrs: Record<string, string> = { 'data-testid': 'comment-modal' }
     :close="{ onClick: () => emit('close', false) }"
     :content="dialogAttrs"
     side="left"
+    :ui="overLedger ? { content: 'md:left-(--dashboard-main-left,0px)' } : undefined"
     :title="$t('modal.comment.title', { count: comments.length }, comments.length)"
   >
     <template #body>
       <UFormField :error="error" :help="String(remaining)">
-        <UTextarea
+        <ConnectTextarea
+          id="comment-textarea"
           v-model="comment"
-          :aria-label="$t('modal.comment.label')"
-          class="w-full"
-          data-testid="comment-textarea"
+          :label="$t('modal.comment.label')"
           :maxrows="8"
           :rows="5"
         />

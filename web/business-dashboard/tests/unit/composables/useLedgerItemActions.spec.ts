@@ -32,12 +32,11 @@ mockNuxtImport('useDashboardService', () => () => ({
 const mockGoToFiling = vi.fn()
 mockNuxtImport('useFilingRoutes', () => () => ({ goToFiling: mockGoToFiling }))
 
-const mockRefresh = vi.fn()
-mockNuxtImport('useDashboardRefresh', () => () => mockRefresh)
-
 const mockDetailComments = ref<BusinessComment[]>([])
 const mockLoadComments = vi.fn()
+const mockAddComment = vi.fn()
 mockNuxtImport('useBusinessLedger', () => () => ({
+  addComment: mockAddComment,
   detailComments: mockDetailComments,
   loadComments: mockLoadComments
 }))
@@ -104,7 +103,7 @@ describe('useLedgerItemActions', () => {
     mockIsVisible.mockReturnValue(true)
     mockIsManagedInColin.value = false
     mockCreateDraftFiling.mockResolvedValue(draftId)
-    mockPostFilingComment.mockResolvedValue({})
+    mockPostFilingComment.mockResolvedValue({ comment: { comment: 'new detail' } })
     mockDetailComments.value = []
     useBusinessPermissionsStore().authorizedActions = Object.values(AuthorizedAction)
   })
@@ -258,7 +257,10 @@ describe('useLedgerItemActions', () => {
   })
 
   describe('add detail', () => {
-    const comments = [{ comment: 'earlier detail' }] as BusinessComment[]
+    const comments = [
+      { comment: 'later detail', timestamp: '2026-02-01T00:00:00+00:00' },
+      { comment: 'earlier detail', timestamp: '2026-01-01T00:00:00+00:00' }
+    ] as BusinessComment[]
 
     const openComment = async () => {
       mockDetailComments.value = comments
@@ -269,25 +271,25 @@ describe('useLedgerItemActions', () => {
       return { component, done, props: props as { comments: BusinessComment[], save: (c: string) => Promise<unknown> } }
     }
 
-    it('opens the comment panel with the filing\'s detail comments, saving to the filing', async () => {
-      mockOpenModal.mockResolvedValue(true)
+    it('opens the comment panel with the filing\'s detail comments', async () => {
+      mockOpenModal.mockResolvedValue(false)
       const { component, done, props } = await openComment()
 
       expect(mockLoadComments).toHaveBeenCalled()
       expect(component).toBe(ModalComment)
-      expect(props.comments).toEqual(comments)
-      await props.save('new detail')
-      expect(mockPostFilingComment).toHaveBeenCalledWith(identifier, 112985, 'new detail')
+      expect(props.comments.map(item => item.comment)).toEqual(['later detail', 'earlier detail'])
       await done
-      expect(mockRefresh).toHaveBeenCalled()
+      expect(mockAddComment).not.toHaveBeenCalled()
     })
 
-    it('no reload when the panel is closed without saving', async () => {
-      mockOpenModal.mockResolvedValue(false)
-      const { done } = await openComment()
+    it('saves to the filing and adds the saved comment to the item', async () => {
+      mockOpenModal.mockResolvedValue(true)
+      const { done, props } = await openComment()
 
+      await props.save('new detail')
+      expect(mockPostFilingComment).toHaveBeenCalledWith(identifier, 112985, 'new detail')
+      expect(mockAddComment).toHaveBeenCalledWith({ comment: 'new detail' })
       await done
-      expect(mockRefresh).not.toHaveBeenCalled()
     })
 
     it('the drop-down item opens the same panel', async () => {

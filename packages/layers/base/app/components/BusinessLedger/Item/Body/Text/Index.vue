@@ -9,7 +9,8 @@ const {
   isFilingStatus,
   isFilingType,
   isFutureEffective,
-  isFutureEffectiveAndPending
+  isFutureEffectiveAndPending,
+  isStaffFiling
 } = useBusinessLedger(filing)
 
 const { businessIdentifier } = useBusinessStore()
@@ -43,6 +44,12 @@ const hasCompletedText = (
 )
 
 const orderDetails = filing.data?.order?.orderDetails?.split('\n')
+// the details are what staff entered on the filing, not a court order's
+const hasStaffDetails = (
+  isStaffFiling
+  || isFilingType(FilingType.DISSOLUTION)
+  || isFilingType(FilingType.PUT_BACK_OFF)
+)
 
 const courtOrderNumber = filing.data?.order?.fileNumber
 
@@ -133,7 +140,7 @@ const componentIsNotEmpty = (
 
     <div v-if="orderDetails && orderDetails.length" data-testid="business-ledger-item-court-order-detail">
       <p v-for="order, i of orderDetails" :key="`order-${i}`">
-        <strong v-if="i === 0">{{ $t('label.courtOrderDetail') }}:</strong> {{ order }}
+        <strong v-if="i === 0 && !hasStaffDetails">{{ $t('label.courtOrderDetail') }}:</strong> {{ order }}
       </p>
     </div>
 

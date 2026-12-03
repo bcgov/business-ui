@@ -86,7 +86,11 @@ test.describe('Office addresses', () => {
 
     const badge = page.getByTestId('side-offices-pending-badge')
     await expect(badge).toHaveText('PENDING')
+    await expect(badge).toHaveCSS('background-color', 'rgb(255, 235, 59)')
+    await expect(page.getByTestId('side-offices')).toHaveCSS('background-color', 'rgba(255, 235, 59, 0.1)')
     await badge.hover()
+    // well inside the library's 700ms default
+    await expect(page.getByRole('tooltip')).toBeVisible({ timeout: 450 })
     await expect(page.getByRole('tooltip'))
       .toContainText('The updated office addresses will be legally effective on January 11, 2031 at ')
   })

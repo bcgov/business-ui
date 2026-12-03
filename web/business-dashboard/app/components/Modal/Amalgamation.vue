@@ -25,13 +25,17 @@ const dialogAttrs: Record<string, string> = { 'data-testid': 'amalgamation-modal
     :description="description"
     overlay
     :title="$t('modal.amalgamation.title')"
-    :ui="{ content: 'sm:max-w-xl' }"
   >
     <template #content>
       <div class="flex flex-col gap-6 p-10">
+        <UIcon
+          class="size-9 shrink-0 self-center text-error"
+          data-testid="amalgamation-modal-icon"
+          name="i-mdi-information-outline"
+        />
         <h2
           aria-hidden="true"
-          class="text-2xl font-semibold text-neutral-highlighted"
+          class="text-center text-2xl font-semibold text-neutral-highlighted"
           data-testid="amalgamation-modal-title"
         >
           {{ $t('modal.amalgamation.title') }}

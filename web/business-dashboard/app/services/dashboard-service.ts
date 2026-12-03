@@ -20,7 +20,7 @@ export const useDashboardService = () => {
 
   const getBusinessComments = async (businessId: string): Promise<BusinessComment[]> => {
     const response = await $businessApi<{ comments: CommentResponse[] }>(`businesses/${businessId}/comments`)
-    return response.comments.map(item => item.comment)
+    return sortNewestFirst(response.comments.map(item => item.comment))
   }
 
   const postBusinessComment = (businessId: string, comment: string) =>

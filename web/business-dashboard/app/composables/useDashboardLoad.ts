@@ -64,9 +64,16 @@ export const useDashboardLoad = () => {
     const latestAt = toDate(latest.lastModified)
     if (loadedAt && latestAt && latestAt > loadedAt) {
       toast.add({
-        actions: [{ label: t('label.refresh'), onClick: () => load(true) }],
+        actions: [{
+          class: 'bg-default hover:bg-default active:bg-default',
+          color: 'primary',
+          label: t('label.refresh'),
+          variant: 'outline',
+          onClick: () => load(true)
+        }],
         duration: 0,
         id: OUTDATED_TOAST_ID,
+        orientation: 'horizontal',
         title: t('toast.outdatedData')
       })
     }
