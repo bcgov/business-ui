@@ -178,20 +178,12 @@ function onError(event: FormErrorEvent) {
       :registered-office-email="businessStore.businessContact?.email"
     />
 
-    <!-- Section 4 (client): Completing Party -->
-    <FormCompletingParty
-      v-if="!store.isStaffCorrectionType && store.formState.completingParty"
-      v-model="store.formState.completingParty"
-      order="4"
-      name="completingParty"
-    />
-
-    <!-- Section 5 (client): Certify -->
+    <!-- Section 4 (client): Certify -->
     <FormCertify
       v-if="!store.isStaffCorrectionType && store.formState.certify"
       v-model="store.formState.certify"
       :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
-      order="5"
+      order="4"
       name="certify"
     />
 
@@ -199,7 +191,7 @@ function onError(event: FormErrorEvent) {
       v-if="requiresAuthorization && store.formState.authorization"
       v-model="store.formState.authorization"
       :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
-      :order="store.isStaffCorrectionType ? 4 : 6"
+      :order="store.isStaffCorrectionType ? 4 : 5"
       name="authorization"
     />
 
@@ -208,7 +200,7 @@ function onError(event: FormErrorEvent) {
       v-if="store.formState.staffPayment"
       ref="staff-pay-ref"
       v-model="store.formState.staffPayment"
-      :order="store.isStaffCorrectionType ? 5 : 7"
+      :order="store.isStaffCorrectionType ? 5 : 6"
       :initializing="store.initializing"
     />
   </UForm>

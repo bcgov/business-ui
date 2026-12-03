@@ -4,20 +4,6 @@ export const CORRECTION_DETAIL_COMMENT_MAX_LENGTH = 1932
 
 function getClientCorrectionSchema() {
   return z.object({
-    completingParty: getCompletingPartySchema().default(() => ({
-      firstName: '',
-      middleName: '',
-      lastName: '',
-      mailingAddress: {
-        street: '',
-        streetAdditional: '',
-        city: '',
-        region: '',
-        postalCode: '',
-        country: 'CA',
-        locationDescription: ''
-      }
-    })),
     certify: getCertifySchema().default(() => ({
       isCertified: false
     })),

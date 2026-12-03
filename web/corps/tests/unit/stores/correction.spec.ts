@@ -86,11 +86,6 @@ describe('Correction Schema', () => {
         certify: { isCertified: false },
         staffPayment: {
           option: StaffPaymentOption.NONE
-        },
-        completingParty: {
-          firstName: '',
-          middleName: '',
-          lastName: ''
         }
       })
     })
@@ -172,31 +167,6 @@ describe('Correction Schema', () => {
     })
   })
 
-  describe('Completing party validation (client)', () => {
-    it('should include completingParty with defaults for client schema', () => {
-      const schema = getCorrectionSchema(false)
-      const result = schema.safeParse({})
-
-      expect(result.success).toBe(true)
-      expect((result.data! as CorrectionFormSchema).completingParty).toMatchObject({
-        firstName: '',
-        middleName: '',
-        lastName: ''
-      })
-    })
-
-    it('should include mailing address defaults for completing party', () => {
-      const schema = getCorrectionSchema(false)
-      const result = schema.safeParse({})
-
-      expect(result.success).toBe(true)
-      expect((result.data! as CorrectionFormSchema).completingParty!.mailingAddress).toMatchObject({
-        street: '',
-        city: '',
-        region: '',
-        postalCode: '',
-        country: 'CA'
-      })
     })
   })
 
