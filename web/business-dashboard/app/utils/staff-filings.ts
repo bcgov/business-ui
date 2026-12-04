@@ -173,7 +173,7 @@ export function getStaffFilingSchema(filingType: StaffFormType) {
     if (form.isPlanOfArrangement && !form.courtOrderNumber) {
       ctx.addIssue({ code: 'custom', message: t('validation.courtOrderNumberRequired'), path: ['courtOrderNumber'] })
     }
-    if (!form.notation) {
+    if (!form.notation.trim()) {
       const message = isDetailForm(filingType)
         ? t('staffFiling.validation.enterDetail')
         : t('staffFiling.validation.enterFiling', { filing: t(`filingName.${filingType}`) })

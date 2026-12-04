@@ -22,6 +22,7 @@ describe('getStaffFilingSchema', () => {
     [FilingType.PUT_BACK_ON, 'Enter a detailed comment']
   ] as Array<[StaffFormType, string]>)('%s: requires the notation', (filingType, message) => {
     expect(errors(filingType, { notation: '' })).toEqual([['notation', message]])
+    expect(errors(filingType, { notation: ' \n ' })).toEqual([['notation', message]])
   })
 
   it('limits the notation to 2000 characters', () => {

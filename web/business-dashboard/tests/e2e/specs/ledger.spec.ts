@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { getPermissionsMock } from '#test-mocks'
 import {
-  businessUrl, getPendingPaidTask, ledgerItem, ledgerItems, navigateToDashboard, openLedgerItem, setupDashboard,
-  setupTempDashboard
+  businessUrl, getPendingPaidTask, getTempFilingMock, ledgerItem, ledgerItems, navigateToDashboard, openLedgerItem,
+  setupDashboard, setupTempDashboard, TEMP_IDENTIFIER, tempFilingsUrl
 } from '../test-utils'
 
 const COURT_ORDER_ID = 150124
@@ -212,6 +212,36 @@ test.describe('Temporary registration history', () => {
     await expect(ledgerItems(page).first().getByTestId('business-ledger-item-header-title'))
       .toContainText('BC Benefit Company Incorporation Application')
     await expect(subtitle(ledgerItems(page).first())).toContainText('FILED AND PENDING')
+  })
+
+  test.describe('Retrieve Business Information is only for a completed filing', () => {
+    const retrieveLink = (page: Page) => page.getByRole('link', { name: 'Retrieve Business Information' })
+
+    test('withdrawn', async ({ page }) => {
+      await setupTempDashboard(page, { status: 'WITHDRAWN' })
+
+      const item = ledgerItems(page).first()
+      await expect(subtitle(item)).toContainText('WITHDRAWN')
+      await openLedgerItem(item)
+      await expect(item).not.toContainText('Incorporation Complete')
+      await expect(retrieveLink(page)).not.toBeAttached()
+    })
+
+    test('future effective', async ({ page }) => {
+      await setupTempDashboard(page, { navigate: false, status: 'PAID' })
+      const filing = getTempFilingMock('PAID')
+      filing.isFutureEffective = true
+      filing.filing.header.effectiveDate = '2099-01-01T08:00:00+00:00'
+      await page.route(tempFilingsUrl, async (route) => {
+        await route.fulfill({ json: filing })
+      })
+      await navigateToDashboard(page, TEMP_IDENTIFIER)
+
+      const item = ledgerItems(page).first()
+      await openLedgerItem(item)
+      await expect(item).toContainText('Future Effective Date')
+      await expect(retrieveLink(page)).not.toBeAttached()
+    })
   })
 
   test('continuation in awaiting review is listed as pending, with its details open', async ({ page }) => {

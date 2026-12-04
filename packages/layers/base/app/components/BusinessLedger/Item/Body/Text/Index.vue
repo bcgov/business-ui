@@ -14,7 +14,7 @@ const {
 } = useBusinessLedger(filing)
 
 const { businessIdentifier } = useBusinessStore()
-const { bootstrapIdentifier } = useBusinessBootstrapStore()
+const { bootstrapFilingType, bootstrapIdentifier } = useBusinessBootstrapStore()
 
 const isFilingRejected = isFilingStatus(FilingStatus.REJECTED)
 const isFilingPaidOrApproved = isFilingStatus(FilingStatus.PAID) || isFilingStatus(FilingStatus.APPROVED)
@@ -30,8 +30,13 @@ const isLimitedRestorationWithBodyText = (
   || isFilingType(undefined, FilingSubType.LIMITED_RESTORATION_EXTENSION)
 )
 
-// It is a bootstrap filing and business is not loaded (page context is before business exists)
-const showBootstrapDisplay = !!bootstrapIdentifier && !businessIdentifier
+// It is the completed bootstrap filing and business is not loaded (page context is before business exists)
+const showBootstrapDisplay = (
+  !!bootstrapIdentifier
+  && !businessIdentifier
+  && isFilingStatus(FilingStatus.COMPLETED)
+  && isFilingType(bootstrapFilingType)
+)
 
 const hasCompletedText = (
   hasExpiry
