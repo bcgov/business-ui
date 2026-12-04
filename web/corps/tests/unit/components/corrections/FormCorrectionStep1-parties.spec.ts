@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { setActivePinia, createPinia } from 'pinia'
 import { FormCorrectionStep1 } from '#components'
+import { DateTime } from 'luxon'
 
 mockNuxtImport('useCorrectionHelper', () => () => ({
   hasActiveSubForm: ref(false)
@@ -118,5 +119,26 @@ describe('FormCorrectionStep1 - ManageParties', () => {
 
     expect(store.formState.activeParty).toBeDefined()
     expect(wrapper.text()).toContain('required')
+  })
+
+  it('should not allow an active director\'s appointment date to be corrected to a future date', async () => {
+    const { wrapper, findButton } = await mountSection(
+      CorrectionSection.DIRECTORS,
+      'manage-directors',
+      RoleTypeUi.DIRECTOR
+    )
+    const store = useCorrectionStore()
+    const tomorrow = toDateStr(DateTime.now().setZone('America/Vancouver').plus({ days: 1 }).toJSDate())
+
+    // the date field keeps its own input state, so enter the date through the date picker
+    wrapper.findComponent({ name: 'ConnectInputDatePicker' }).vm.$emit('update:modelValue', tomorrow)
+    await flushPromises()
+    await findButton('Done').trigger('click')
+    await flushPromises()
+
+    expect(store.formState.activeParty).toBeDefined()
+    expect(wrapper.text()).toContain('Appointment date cannot be in the future.')
+    const row = useManageParties('manage-directors').tableState.value[0]!
+    expect(row.new.roles[0]!.appointmentDate).toBe('2020-01-01')
   })
 })
