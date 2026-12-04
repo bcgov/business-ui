@@ -151,7 +151,7 @@ test.describe('Correction - Page init', () => {
       await expect(page.getByTestId('review-custodians-section')).not.toBeVisible()
     })
 
-    test('should show completing party on step 2 for client corrections', async ({ page }) => {
+    test('should show certify but not completing party on step 2 for client corrections', async ({ page }) => {
       await setupCorrectionPage(page, identifier, filingId, CRCTN, 'STAFF', 'CLIENT')
       await navigateToCorrectionPage(page, identifier, filingId)
       await page.waitForLoadState('networkidle')
@@ -163,9 +163,8 @@ test.describe('Correction - Page init', () => {
 
       await page.getByRole('button', { name: 'Review and Confirm' }).click()
 
-      // Completing party and certify should be visible for client corrections
-      await expect(page.getByTestId('completing-party-section')).toBeVisible({ timeout: 10000 })
-      await expect(page.getByTestId('certify-section')).toBeVisible()
+      // Certify should be visible for client corrections; completing party is not collected
+      await expect(page.getByTestId('certify-section')).toBeVisible({ timeout: 10000 })
       // Confirm authorization should be visible for corp legal types
       await expect(page.getByTestId('confirm-authorization-section')).toBeVisible()
       // Staff payment is always present
