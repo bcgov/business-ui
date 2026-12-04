@@ -25,17 +25,18 @@ const sectionError = computed<FormError | undefined>(() => {
 const supportingDocsError = computed(() => formRef.value?.getErrors('hasSupportingDocs')[0]?.message)
 const courtOrderFileError = computed(() => formRef.value?.getErrors('files')[0]?.message)
 
-// retrigger validation on the order details and files when one changes
+// revalidates only the fields already showing an error, so a change never raises a new one
 watch(
   () => [model.value.orderDetails, model.value.files, model.value.hasSupportingDocs],
   () => {
-    if (!formRef.value?.getErrors()?.length) {
+    const namesWithErrors = (['orderDetails', 'files', 'hasSupportingDocs'] as const)
+      .filter(name => formRef.value?.getErrors(name).length)
+    if (!namesWithErrors.length) {
       return
     }
-    // the checkbox rule only revalidates once shown: checking the box to add documents must not raise it
-    formRef.value.validate({
+    formRef.value?.validate({
       // @ts-expect-error - field names not being inferred correctly
-      name: supportingDocsError.value ? ['orderDetails', 'files', 'hasSupportingDocs'] : ['orderDetails', 'files'],
+      name: namesWithErrors,
       silent: true
     })
   },
@@ -67,7 +68,6 @@ watch(
           :filing-id="filingId"
           :identifier
           :entity-type="entityType"
-          @poa-change="formRef?.clear()"
         />
       </div>
     </fieldset>
