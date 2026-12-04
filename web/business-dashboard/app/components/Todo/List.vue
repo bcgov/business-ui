@@ -35,7 +35,7 @@ const expandedKey = ref<string>()
       />
     </div>
     <template v-else>
-      <TodoLegalObligations class="mb-4" />
+      <TodoLegalObligations class="mx-24 mb-4" />
       <div class="rounded-sm bg-shade-inverted px-6 py-5 text-center" data-testid="todo-list-empty">
         <p class="font-bold">
           {{ $t('todo.empty.title') }}
