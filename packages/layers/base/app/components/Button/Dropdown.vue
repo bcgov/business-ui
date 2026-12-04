@@ -30,6 +30,7 @@ defineProps<{
       v-bind="dropdownAttrs"
     >
       <UButton
+        :aria-label="$t('label.moreActions')"
         :class="{ 'rounded-l-none': !hideSeparator }"
         icon="i-mdi-chevron-down"
         variant="ghost"

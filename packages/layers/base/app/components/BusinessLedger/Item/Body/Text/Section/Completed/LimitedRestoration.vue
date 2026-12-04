@@ -27,7 +27,7 @@ const textPath = isFilingType(undefined, FilingSubType.LIMITED_RESTORATION)
       <ConnectI18nHelper
         :translation-path="textPath"
         :date="expiryDate"
-        :name="businessName || $t('test.thisCompany')"
+        :name="businessName || $t('text.thisCompany')"
       />
     </p>
   </div>

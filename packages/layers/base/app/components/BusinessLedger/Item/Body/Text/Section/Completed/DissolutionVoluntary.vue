@@ -4,7 +4,7 @@ const { t, te } = useI18n()
 const filing = inject<BusinessLedgerItem>('filing')!
 
 const { business, businessName, isBaseCompany, isFirm } = useBusinessStore()
-const companyName = businessName || t('test.thisCompany')
+const companyName = businessName || t('text.thisCompany')
 const isEntityFirm = isFirm()
 
 const unknownStr = `[${t('text.unknown')}]`

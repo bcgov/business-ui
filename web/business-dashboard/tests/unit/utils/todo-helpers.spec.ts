@@ -117,7 +117,10 @@ describe('legal obligations', () => {
     [CorpTypeCd.SOLE_PROP, 'firm'],
     [CorpTypeCd.PARTNERSHIP, 'firm'],
     [CorpTypeCd.COOP, undefined],
-    [CorpTypeCd.CONTINUE_IN, undefined],
+    [CorpTypeCd.CONTINUE_IN, 'corp'],
+    [CorpTypeCd.BEN_CONTINUE_IN, 'corp'],
+    [CorpTypeCd.CCC_CONTINUE_IN, 'corp'],
+    [CorpTypeCd.ULC_CONTINUE_IN, 'corp'],
     [undefined, undefined]
   ])('wording for %s', (legalType, group) => {
     expect(getObligationsWording(legalType)?.group).toBe(group)

@@ -114,6 +114,19 @@ test.describe('Filing history', () => {
       await expect(documents(item)).toHaveText(['Court Order', 'Supporting Document 1', 'Receipt', 'Download All'])
     })
 
+    test('pursuant to a plan of arrangement sits between the number and the detail', async ({ page }) => {
+      const order = { effectOfOrder: 'planOfArrangement', fileNumber: '12345', orderDetails: 'TEST' }
+      await setupDashboard(page, {
+        ledgerItems: [ledgerItem('courtOrder', [{ key: 'data', value: { order } }])]
+      })
+
+      const item = ledgerItems(page).first()
+      await openLedgerItem(item)
+      await expect(item.getByTestId('business-ledger-item-body-text')).toHaveText(
+        /Court Order Number: 12345\s*Pursuant to a Plan of Arrangement\s*Court Order Detail: TEST/
+      )
+    })
+
     test('no supporting documents for a user who cannot file court orders', async ({ page }) => {
       await setupDashboard(page, { documents: courtOrderDocuments, ledgerItems: [courtOrder], navigate: false })
       await mockPublicPermissions(page)
@@ -214,6 +227,38 @@ test.describe('Temporary registration history', () => {
     await expect(subtitle(ledgerItems(page).first())).toContainText('FILED AND PENDING')
   })
 
+  test('a rejected continuation in is in the history with the reasons', async ({ page }) => {
+    await setupTempDashboard(page, {
+      filingType: 'continuationIn',
+      headerOverrides: { latestReviewComment: 'The certificate is out of date.' },
+      status: 'REJECTED'
+    })
+
+    const item = ledgerItems(page).first()
+    await expect(page.getByTestId('ledger-history-title')).toHaveText('History (1)')
+    await expect(subtitle(item)).toContainText('REJECTED')
+    await openLedgerItem(item)
+    await expect(item).toContainText('Review the reasons your filing was rejected below')
+    await expect(item).toContainText('The certificate is out of date.')
+    await expect(page.getByTestId('todo-list-title')).toHaveText('To Do (0)')
+  })
+
+  test('continuation in awaiting review is listed as pending, with its details open', async ({ page }) => {
+    await setupTempDashboard(page, { filingType: 'continuationIn', status: 'AWAITING_REVIEW' })
+
+    const pending = page.getByTestId('ledger-pending')
+    await expect(pending.getByTestId('ledger-pending-title')).toHaveText('Pending (1)')
+    await expect(pending.getByTestId('ledger-pending-item-subtitle')).toContainText('PENDING STAFF REVIEW')
+    await expect(pending.getByTestId('ledger-pending-item-subtitle')).toContainText('Submitted by')
+    await expect(pending.getByTestId('ledger-pending-item-subtitle')).toContainText('Name Request APPROVED')
+    await expect(pending.getByTestId('ledger-pending-item-body')).toContainText('within 5 business days')
+    await expect(page.getByTestId('ledger-history-title')).toHaveText('History (0)')
+
+    await pending.getByTestId('ledger-pending-item-toggle').click()
+    await expect(pending.getByTestId('ledger-pending-item-body')).not.toBeVisible()
+    await expect(pending.getByTestId('ledger-pending-item-toggle')).toHaveText('View Details')
+  })
+
   test.describe('Retrieve Business Information is only for a completed filing', () => {
     const retrieveLink = (page: Page) => page.getByRole('link', { name: 'Retrieve Business Information' })
 
@@ -242,21 +287,5 @@ test.describe('Temporary registration history', () => {
       await expect(item).toContainText('Future Effective Date')
       await expect(retrieveLink(page)).not.toBeAttached()
     })
-  })
-
-  test('continuation in awaiting review is listed as pending, with its details open', async ({ page }) => {
-    await setupTempDashboard(page, { filingType: 'continuationIn', status: 'AWAITING_REVIEW' })
-
-    const pending = page.getByTestId('ledger-pending')
-    await expect(pending.getByTestId('ledger-pending-title')).toHaveText('Pending (1)')
-    await expect(pending.getByTestId('ledger-pending-item-subtitle')).toContainText('PENDING STAFF REVIEW')
-    await expect(pending.getByTestId('ledger-pending-item-subtitle')).toContainText('Submitted by')
-    await expect(pending.getByTestId('ledger-pending-item-subtitle')).toContainText('Name Request APPROVED')
-    await expect(pending.getByTestId('ledger-pending-item-body')).toContainText('within 5 business days')
-    await expect(page.getByTestId('ledger-history-title')).toHaveText('History (0)')
-
-    await pending.getByTestId('ledger-pending-item-toggle').click()
-    await expect(pending.getByTestId('ledger-pending-item-body')).not.toBeVisible()
-    await expect(pending.getByTestId('ledger-pending-item-toggle')).toHaveText('View Details')
   })
 })

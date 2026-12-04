@@ -30,13 +30,16 @@ export const useDashboardTodos = () => {
     { enabled: () => !!businessIdentifier.value }
   )
 
-  // a temp registration has no tasks: its own filing is the to-do
+  // a temp registration has no tasks: its own filing is the to-do, or once filed, a withdrawal started on it
   const tasks = computed<TaskItem[]>(() => {
     if (businessIdentifier.value) {
       return taskData.value?.tasks || []
     }
-    const filing = bootstrapStore.bootstrapFiling?.filing as TaskTodo | undefined
-    return bootstrapStore.isTodo && filing ? [{ enabled: true, order: 0, task: { filing } }] : []
+    const bootstrapFiling = bootstrapStore.bootstrapFiling?.filing
+    const filing = bootstrapStore.isTodo
+      ? bootstrapFiling as TaskTodo | undefined
+      : getUnfiledWithdrawal(bootstrapFiling)
+    return filing ? [{ enabled: true, order: 0, task: { filing } }] : []
   })
 
   const payErrorCodes = computed(() => getPayErrorCodes(tasks.value))

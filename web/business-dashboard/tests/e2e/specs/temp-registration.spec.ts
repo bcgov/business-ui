@@ -31,6 +31,13 @@ test.describe('Temporary registration dashboard', () => {
     await expect(page.getByTestId('tombstone-side-details')).toContainText(COMPLETED_IDENTIFIER)
   })
 
+  test('completed filing that still carries its temporary number stays on the temp dashboard', async ({ page }) => {
+    await setupTempDashboard(page, { status: 'COMPLETED' })
+
+    await expect(page).toHaveURL(new RegExp(`/en-CA/${TEMP_IDENTIFIER}$`))
+    await expect(page.getByTestId('ledger-history-title')).toHaveText('History (1)')
+  })
+
   test.describe('affiliation lag', () => {
     test('retries a 401 on the temp filing fetch', async ({ page }) => {
       await setupTempDashboard(page, { navigate: false, status: 'PAID' })

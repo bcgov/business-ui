@@ -442,6 +442,24 @@ describe('hasReviewImportedDataTodo', () => {
   })
 })
 
+describe('getUnfiledWithdrawal', () => {
+  const withStatus = (status: FilingStatus) =>
+    ({ noticeOfWithdrawal: filingTask(FilingType.NOTICE_OF_WITHDRAWAL, { status }).task })
+
+  it.each([FilingStatus.DRAFT, FilingStatus.PENDING])('%s: the withdrawal is the to-do', (status) => {
+    expect(getUnfiledWithdrawal(withStatus(status))?.header.name).toBe(FilingType.NOTICE_OF_WITHDRAWAL)
+  })
+
+  it.each([FilingStatus.PAID, FilingStatus.COMPLETED])('%s: left to the history', (status) => {
+    expect(getUnfiledWithdrawal(withStatus(status))).toBeUndefined()
+  })
+
+  it('no withdrawal', () => {
+    expect(getUnfiledWithdrawal({})).toBeUndefined()
+    expect(getUnfiledWithdrawal()).toBeUndefined()
+  })
+})
+
 describe('buildAffiliationTodo', () => {
   it('names the requesting account', () => {
     const todo = buildAffiliationTodo({

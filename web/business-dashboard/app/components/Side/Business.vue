@@ -3,15 +3,12 @@ const { t } = useI18n()
 const { baseModal } = useModal()
 const businessStore = useBusinessStore()
 const { business } = storeToRefs(businessStore)
-const { isFlagListed } = useDashboardFlags()
+const { can, isManagedInColin } = useDashboardActions()
 const { addressChangeUrl, partyChangeUrl } = useFilingRoutes()
 const { isPending: isPartiesPending, withRole } = useDashboardParties()
 const { isPending: isOfficesPending, offices, pendingCoa, pendingCoaEffective } = useDashboardOffices()
 
 const isHistorical = computed(() => business.value?.state === EntityState.HISTORICAL)
-const isManagedInColin = computed(() =>
-  isFlagListed(LDFlag.BusinessesToManageInColin, business.value?.identifier)
-)
 
 const custodians = computed(() => isHistorical.value ? withRole(RoleType.CUSTODIAN) : [])
 const directors = computed(() => withRole(RoleType.DIRECTOR))
@@ -30,26 +27,21 @@ const firmPartiesTitle = computed(() =>
   businessStore.isLegalType([CorpTypeCd.SOLE_PROP]) ? t('label.proprietor') : t('label.partners')
 )
 
-// firms change their addresses and parties in one filing
-const isAllowed = (filingType: FilingType) =>
-  !!(business.value as BusinessData | undefined)?.allowedActions
-  && businessStore.isAllowedFiling(businessStore.isFirm() ? FilingType.CHANGE_OF_REGISTRATION : filingType)
-
-const changeAction = (filingType: FilingType, isAdd = false) => ({
-  disabled: !isAllowed(filingType),
+const changeAction = (action: EntityAction, isAdd = false) => ({
+  disabled: !can(action),
   icon: isAdd ? 'i-mdi-plus' : 'i-mdi-pencil',
   label: isAdd ? t('label.add') : t('label.change')
 })
 
 const officesAction = computed(() =>
-  isHistorical.value || isManagedInColin.value ? undefined : changeAction(FilingType.CHANGE_OF_ADDRESS)
+  isHistorical.value || isManagedInColin.value ? undefined : changeAction('changeAddress')
 )
 const directorsAction = computed(() => isPartiesPending.value || isHistorical.value || isManagedInColin.value
   ? undefined
-  : changeAction(FilingType.CHANGE_OF_DIRECTORS, !directors.value.length)
+  : changeAction('changeDirectors', !directors.value.length)
 )
 const firmPartiesAction = computed(() =>
-  isHistorical.value ? undefined : changeAction(FilingType.CHANGE_OF_DIRECTORS)
+  isHistorical.value ? undefined : changeAction('changeDirectors')
 )
 
 const goTo = (url: string) => navigateTo(url, { external: true })

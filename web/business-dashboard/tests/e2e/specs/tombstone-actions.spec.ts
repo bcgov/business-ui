@@ -157,6 +157,31 @@ test.describe('Tombstone links', () => {
       expect(fetches).toBe(1)
     })
 
+    test('an empty or too long comment is not saved, and the panel closes with its X', async ({ page }) => {
+      const posts: string[] = []
+      page.on('request', (request) => {
+        if (request.method() === 'POST' && request.url().endsWith('/businesses/BC1234567/comments')) {
+          posts.push(request.url())
+        }
+      })
+      await setupDashboard(page)
+      await link(page, 'comments-btn').click()
+      const panel = page.getByTestId('comment-modal')
+
+      await page.getByTestId('comment-save-btn').click()
+      await expect(panel).toContainText('Enter a comment.')
+
+      await page.getByTestId('comment-textarea').fill('a'.repeat(2002))
+      await expect(panel).not.toContainText('Enter a comment.')
+      await expect(panel).toContainText('2 characters over the limit')
+      await page.getByTestId('comment-save-btn').click()
+      await expect(panel).toBeVisible()
+      expect(posts).toEqual([])
+
+      await panel.getByRole('button', { name: 'Close' }).click()
+      await expect(panel).not.toBeAttached()
+    })
+
     test('no button, and no comments request, without STAFF_COMMENTS', async ({ page }) => {
       const commentRequests: string[] = []
       page.on('request', (request) => {

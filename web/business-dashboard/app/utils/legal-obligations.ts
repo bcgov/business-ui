@@ -18,7 +18,11 @@ const WORDING: Partial<Record<CorpTypeCd, ObligationsWording>> = {
   [CorpTypeCd.BC_CCC]: CORP,
   [CorpTypeCd.BC_COMPANY]: CORP,
   [CorpTypeCd.BC_ULC_COMPANY]: CORP,
+  [CorpTypeCd.BEN_CONTINUE_IN]: CORP,
   [CorpTypeCd.BENEFIT_COMPANY]: CORP,
+  [CorpTypeCd.CCC_CONTINUE_IN]: CORP,
+  [CorpTypeCd.CONTINUE_IN]: CORP,
+  [CorpTypeCd.ULC_CONTINUE_IN]: CORP,
   [CorpTypeCd.PARTNERSHIP]: FIRM,
   [CorpTypeCd.SOLE_PROP]: FIRM
 }

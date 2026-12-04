@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import type { BusinessOverride } from '#test-mocks'
 import {
   businessUrl, getBusinessOfficeMock, getPartiesWithRole, mockFilingApp, navigateToDashboard, setupDashboard,
-  setupTempDashboard
+  setupTempDashboard, withoutPermissions
 } from '../test-utils'
 
 const historical: BusinessOverride[] = [{ key: 'state', value: 'HISTORICAL' }]
@@ -130,6 +130,13 @@ test.describe('Office addresses', () => {
 
     await expect(page.getByTestId('side-panel-offices-action')).toBeDisabled()
   })
+
+  test('change is disabled for a user who may not file an address change', async ({ page }) => {
+    await setupDashboard(page, { permissions: withoutPermissions('ADDRESS_CHANGE_FILING') })
+
+    await expect(page.getByTestId('side-panel-offices-action')).toBeDisabled()
+    await expect(page.getByTestId('side-panel-directors-action')).toBeEnabled()
+  })
 })
 
 test.describe('Directors, partners and proprietor', () => {
@@ -192,6 +199,13 @@ test.describe('Directors, partners and proprietor', () => {
     await setupDashboard(page, { businessOverrides: nothingAllowed })
 
     await expect(page.getByTestId('side-panel-directors-action')).toBeDisabled()
+  })
+
+  test('change is disabled for a user who may not file a director change', async ({ page }) => {
+    await setupDashboard(page, { permissions: withoutPermissions('DIRECTOR_CHANGE_FILING') })
+
+    await expect(page.getByTestId('side-panel-directors-action')).toBeDisabled()
+    await expect(page.getByTestId('side-panel-offices-action')).toBeEnabled()
   })
 })
 

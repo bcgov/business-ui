@@ -6,7 +6,7 @@ const { businessName } = useBusinessStore()
 const fromLegalType = getCorpFullDescription(filing.data?.alteration?.fromLegalType as CorpTypeCd)
 const toLegalType = getCorpFullDescription(filing.data?.alteration?.toLegalType as CorpTypeCd)
 
-const companyName = businessName || t('test.ThisCompany')
+const companyName = businessName || t('text.ThisCompany')
 </script>
 
 <template>

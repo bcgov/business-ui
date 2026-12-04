@@ -153,6 +153,16 @@ test.describe('To Do list', () => {
       await expect(page).toHaveURL(/BC1234567\/conversion/)
     })
 
+    test('a draft keeps the details of what is missing', async ({ page }) => {
+      await setupDashboard(page, {
+        accountType: 'STAFF', businessOverrides: firm, tasks: [getFilingTask('conversion')]
+      })
+
+      await toggle(page).click()
+      await expect(page.getByTestId('todo-expansion-conversion')).toContainText('A start date is required.')
+      await expect(button(page)).toHaveText('Resume')
+    })
+
     test('other users do not', async ({ page }) => {
       await setupDashboard(page, {
         businessOverrides: firm,
@@ -600,6 +610,40 @@ test.describe('To Do list of a temp registration', () => {
     await deleted
 
     await expect(page).not.toHaveURL(new RegExp(TEMP_IDENTIFIER))
+  })
+
+  test('a filed registration has no legal obligations notice', async ({ page }) => {
+    await setupTempDashboard(page, { status: 'PAID' })
+
+    await expect(page.getByTestId('ledger-history-title')).toHaveText('History (1)')
+    await expect(page.getByTestId('todo-list-empty')).toBeVisible()
+    await expect(page.getByTestId('legal-obligations')).not.toBeAttached()
+  })
+
+  test('a draft notice of withdrawal on a filed registration is deleted in place', async ({ page }) => {
+    await setupTempDashboard(page, { status: 'PAID', withdrawalStatus: 'DRAFT' })
+    await mockFilingChange(page, 'DELETE', 200, TEMP_IDENTIFIER)
+
+    await expect(title(page)).toHaveText('To Do (1)')
+    await expect(item(page, 'noticeOfWithdrawal').getByTestId('todo-item-title')).toHaveText('Notice of Withdrawal')
+    await expect(page.getByTestId('ledger-history-title')).toHaveText('History (1)')
+    await expect(button(page)).toHaveText('Delete draft')
+
+    await button(page).click()
+    const deleted = page.waitForRequest(request => isFilingRequest(request, 'DELETE', TEMP_IDENTIFIER))
+    const reloaded = page.waitForResponse(`**/api/v2/businesses/${TEMP_IDENTIFIER}/filings`)
+    await page.getByTestId('deleteDraft-modal-confirm-btn').click()
+    await deleted
+    await reloaded
+
+    await expect(page).toHaveURL(new RegExp(TEMP_IDENTIFIER))
+  })
+
+  test('a filed notice of withdrawal is not a to-do', async ({ page }) => {
+    await setupTempDashboard(page, { status: 'PAID', withdrawalStatus: 'PAID' })
+
+    await expect(title(page)).toHaveText('To Do (0)')
+    await expect(page.getByTestId('ledger-history-title')).toHaveText('History (2)')
   })
 
   test('a continuation authorization with changes requested shows the request', async ({ page }) => {

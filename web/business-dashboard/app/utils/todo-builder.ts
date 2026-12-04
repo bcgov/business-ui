@@ -461,6 +461,13 @@ export const hasReviewImportedDataTodo = (
     && isAuthorized(AuthorizedAction.REVIEW_IMPORTED_DATA_FILING)
 )
 
+/** The notice of withdrawal started on a filed temp registration, until it is filed: a draft, or waiting on payment. */
+export const getUnfiledWithdrawal = (bootstrapFiling?: { noticeOfWithdrawal?: unknown }): TaskTodo | undefined => {
+  const withdrawal = (bootstrapFiling?.noticeOfWithdrawal as FilingTask | undefined)?.filing
+  const status = withdrawal?.header.status
+  return status === FilingStatus.DRAFT || status === FilingStatus.PENDING ? withdrawal : undefined
+}
+
 /**
  * The To Do rows for the tasks, in task order.
  * - paid filings waiting on the filer: left out (the history lists them)

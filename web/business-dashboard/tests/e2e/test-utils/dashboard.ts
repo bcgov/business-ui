@@ -69,6 +69,8 @@ export interface TempDashboardSetup {
   nameRequestOverrides?: NameRequestOverride[]
   navigate?: boolean
   status?: string
+  /** adds a notice of withdrawal in this status to the filing */
+  withdrawalStatus?: string
 }
 
 export const businessUrl = (identifier = DEFAULT_IDENTIFIER) => `**/api/v2/businesses/${identifier}`
@@ -159,9 +161,10 @@ export function getFilingTask(
   name: string,
   headerOverrides: Record<string, unknown> = {},
   data: Record<string, unknown> = {},
-  enabled = true
+  enabled = true,
+  identifier = DEFAULT_IDENTIFIER
 ): TaskItem {
-  const business = { identifier: DEFAULT_IDENTIFIER }
+  const business = { identifier }
   return { enabled, order: 1, task: { filing: { business, header: taskHeader(name, headerOverrides), [name]: data } } }
 }
 
@@ -298,10 +301,16 @@ export async function setupTempDashboard(page: Page, setup: TempDashboardSetup =
     headerOverrides = {},
     nameRequestOverrides = [],
     navigate = true,
-    status = 'DRAFT'
+    status = 'DRAFT',
+    withdrawalStatus
   } = setup
   const filing = getTempFilingMock(status, filingBusinessIdentifier, filingType)
   Object.assign(filing.filing.header, headerOverrides)
+  if (withdrawalStatus) {
+    filing.filing.noticeOfWithdrawal = getFilingTask(
+      'noticeOfWithdrawal', { status: withdrawalStatus }, {}, true, TEMP_IDENTIFIER
+    ).task
+  }
   if (filingData) {
     (filing.filing as unknown as Record<string, unknown>)[filing.filing.header.name] = filingData
   }
