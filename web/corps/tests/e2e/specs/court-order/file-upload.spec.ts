@@ -116,6 +116,41 @@ test.describe('Court Order - File Upload', () => {
     await expect(page.getByText(courtOrderFileError)).not.toBeVisible()
   })
 
+  test('checking add supporting documents does not validate the other fields', async ({ page }) => {
+    await gotoCourtOrderPage(page, identifier, filingId)
+    const section = page.getByTestId('form-section-court-order')
+
+    // an error already showing on another field
+    await page.getByTestId('court-order-number-input').fill('12')
+    await page.getByTestId('court-order-number-input').blur()
+    await expect(section.getByText('Minimum 5 characters')).toBeVisible()
+
+    await page.getByRole('checkbox', { name: supportingDocsCheckboxName }).check()
+    await expect(page.getByRole('button', { name: 'Upload Documents' })).toBeVisible()
+
+    await expect(section.getByText('Minimum 5 characters')).toBeVisible()
+    await expect(section.getByText('This field is required')).not.toBeVisible()
+    await expect(page.getByText(courtOrderFileError)).not.toBeVisible()
+    await expect(page.getByText(supportingDocsError)).not.toBeVisible()
+  })
+
+  test('changing plan of arrangement keeps the validation errors', async ({ page }) => {
+    await gotoCourtOrderPage(page, identifier, filingId)
+    const section = page.getByTestId('form-section-court-order')
+
+    await page.getByRole('button', { name: 'Review and Confirm' }).click()
+    await expect(section.getByText('This field is required')).toBeVisible()
+    await expect(page.getByText(courtOrderFileError)).toBeVisible()
+
+    const poa = page.getByRole('checkbox', { name: 'This filing is pursuant to a Plan of Arrangement' })
+    for (const action of ['check', 'uncheck'] as const) {
+      await poa[action]()
+      await expect(section.getByText('Minimum 5 characters')).toBeVisible()
+      await expect(section.getByText('This field is required')).toBeVisible()
+      await expect(page.getByText(courtOrderFileError)).toBeVisible()
+    }
+  })
+
   test('errors when add supporting documents is checked without an upload, clears on uncheck', async ({ page }) => {
     await gotoCourtOrderPage(page, identifier, filingId)
 
