@@ -2,10 +2,12 @@ export enum LDFlag {
   BannerText = 'banner-text',
   BusinessesToManageInColin = 'businesses-to-manage-in-colin',
   EnabledBusinessSummaryEntities = 'enabled-business-summary-entities',
+  EnableAnnualReportReminders = 'enable-annual-report-reminders',
   EnableDigitalCredentials = 'enable-digital-credentials',
   EnableDocumentRecords = 'enable-document-records',
   EnableNewFeature = 'enable-new-feature',
   EnableStaffDraftFilingBypass = 'enable-staff-draft-filing-bypass',
+  EnableViewAccess = 'enable-view-access',
   EnableWithdrawalAction = 'enable-withdrawal-action',
   SpecialResolutionUIEnabled = 'special-resolution-ui-enabled',
   SupportedAgmExtensionEntities = 'supported-agm-extension-entities',
@@ -19,6 +21,7 @@ export enum LDFlag {
   SupportedContinuationOutEntities = 'supported-continuation-out-entities',
   SupportedCorrectionEntities = 'supported-correction-entities',
   SupportedDissolutionEntities = 'supported-dissolution-entities',
+  SupportedFilingsConfig = 'supported-filings-config',
   SupportedRestorationEntities = 'supported-restoration-entities',
   SupportedPutBackOnEntities = 'supported-put-back-on-entities'
 }

@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
-import type { Page } from '@playwright/test'
 import type { BusinessOverride } from '#test-mocks'
 import {
-  businessUrl, getBusinessOfficeMock, getPartiesWithRole, navigateToDashboard, setupDashboard, setupTempDashboard
+  businessUrl, getBusinessOfficeMock, getPartiesWithRole, mockFilingApp, navigateToDashboard, setupDashboard,
+  setupTempDashboard
 } from '../test-utils'
 
 const historical: BusinessOverride[] = [{ key: 'state', value: 'HISTORICAL' }]
@@ -13,13 +13,6 @@ const firm = (legalType: 'GP' | 'SP'): BusinessOverride[] => [
   // @ts-expect-error the override type does not cover nested objects
   { key: 'allowedActions', value: { filing: { filingTypes: [{ name: 'changeOfRegistration' }] } } }
 ]
-
-/** Stands in for the other filing apps, so a change button's navigation can be asserted. */
-async function mockFilingApp(page: Page, path: RegExp) {
-  await page.route(path, async (route) => {
-    await route.fulfill({ body: '<html><body>filing app</body></html>', contentType: 'text/html' })
-  })
-}
 
 test.describe('Loading', () => {
   test('panels show skeletons until their request returns', async ({ page }) => {
@@ -93,7 +86,11 @@ test.describe('Office addresses', () => {
 
     const badge = page.getByTestId('side-offices-pending-badge')
     await expect(badge).toHaveText('PENDING')
+    await expect(badge).toHaveCSS('background-color', 'rgb(255, 235, 59)')
+    await expect(page.getByTestId('side-offices')).toHaveCSS('background-color', 'rgba(255, 235, 59, 0.1)')
     await badge.hover()
+    // well inside the library's 700ms default
+    await expect(page.getByRole('tooltip')).toBeVisible({ timeout: 450 })
     await expect(page.getByRole('tooltip'))
       .toContainText('The updated office addresses will be legally effective on January 11, 2031 at ')
   })

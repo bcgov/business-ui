@@ -14,6 +14,9 @@ const accountStore = useConnectAccountStore()
     </template>
     <template #bottomHeaders>
       <ConnectTombstone>
+        <template #buttons>
+          <TombstoneLinks />
+        </template>
         <template #sideDetails>
           <TombstoneSideDetails />
         </template>

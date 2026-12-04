@@ -3,13 +3,14 @@ defineProps<{ loading: boolean }>()
 const showDocumentRecords = inject<Ref<boolean>>('showDocumentRecords')
 
 const filing = inject<BusinessLedgerItem>('filing')!
-const { detailComments, filingDetailComments } = useBusinessLedger(filing)
+const { commentsCount, detailComments, filingDetailComments } = useBusinessLedger(filing)
 const drsStore = useDocumentRecordServiceStore()
 const documentId = ref<string | undefined>(undefined)
 
-const hasExtraDocsOrDetails = !filing.availableOnPaperOnly
+const hasExtraDocsOrDetails = computed(() => !filing.availableOnPaperOnly
   || !!documentId.value
-  || filing.commentsCount
+  || !!commentsCount.value
+)
 
 onMounted(async () => {
   if (showDocumentRecords?.value && drsStore.enableDocumentRecords) {

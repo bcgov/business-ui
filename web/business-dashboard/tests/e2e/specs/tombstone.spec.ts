@@ -96,9 +96,19 @@ test.describe('Business tombstone', () => {
     await page.goto('./en-CA/BC1234567')
     await firstLoad
 
-    await expect(page.getByText(
+    const message = page.getByText(
       'Details on this page have been updated. Refresh to view the latest information.', { exact: true }
-    )).toBeVisible()
+    )
+    await expect(message).toBeVisible()
+    // on one line, beside the button
+    expect((await message.boundingBox())!.height).toBeLessThan(30)
+    // its right edge on the main column's
+    const toast = page.locator('li').filter({ has: message })
+    const toastBox = (await toast.boundingBox())!
+    const mainBox = (await page.getByTestId('dashboard-main').boundingBox())!
+    expect(Math.abs((toastBox.x + toastBox.width) - (mainBox.x + mainBox.width))).toBeLessThan(2)
+    await page.getByRole('button', { name: 'Refresh' }).hover()
+    await expect(page.getByRole('button', { name: 'Refresh' })).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     const reload = businessLoaded()
     await page.getByRole('button', { name: 'Refresh' }).click()
     await reload

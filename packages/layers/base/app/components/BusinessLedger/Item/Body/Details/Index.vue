@@ -1,19 +1,13 @@
 <script setup lang="ts">
 import { toPacificDateTime } from '#imports'
 
-const isCommentOpen = ref(false)
-
 const filing = inject<BusinessLedgerItem>('filing')!
+const addDetailFn = inject<LedgerAddDetailFn | undefined>('addDetailFn', undefined)
 
 const { detailComments } = useBusinessLedger(filing)
+const permissionsStore = useBusinessPermissionsStore()
 
-// FUTURE: add in staff add comment ability
-const isDisableNonBenCorps = () => false
-const isAuthorizedDetailComments = false
-
-const showCommentDialog = (show: boolean) => {
-  isCommentOpen.value = show
-}
+const isAuthorizedDetailComments = computed(() => permissionsStore.isAuthorized(AuthorizedAction.DETAIL_COMMENTS))
 </script>
 
 <template>
@@ -33,10 +27,11 @@ const showCommentDialog = (show: boolean) => {
       </div>
       <div class="ml-auto">
         <UButton
-          v-if="!isDisableNonBenCorps() && isAuthorizedDetailComments"
+          v-if="addDetailFn && isAuthorizedDetailComments"
           class="rounded-sm px-3 py-2"
+          data-testid="ledger-add-detail-btn"
           :disabled="!filing.filingId"
-          @click="showCommentDialog(true)"
+          @click="addDetailFn(filing)"
         >
           <span>{{ $t('label.addDetail') }}</span>
         </UButton>

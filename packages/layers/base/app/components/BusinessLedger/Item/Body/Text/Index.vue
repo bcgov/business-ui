@@ -9,14 +9,17 @@ const {
   isFilingStatus,
   isFilingType,
   isFutureEffective,
-  isFutureEffectiveAndPending
+  isFutureEffectiveAndPending,
+  isStaffFiling
 } = useBusinessLedger(filing)
 
 const { businessIdentifier } = useBusinessStore()
-const { bootstrapIdentifier } = useBusinessBootstrapStore()
+const { bootstrapFilingType, bootstrapIdentifier } = useBusinessBootstrapStore()
 
 const isFilingRejected = isFilingStatus(FilingStatus.REJECTED)
-const isFilingPaidOrApproved = isFilingStatus(FilingStatus.PAID || FilingStatus.APPROVED)
+const isFilingPaidOrApproved = isFilingStatus(FilingStatus.PAID) || isFilingStatus(FilingStatus.APPROVED)
+// payment completed, the filing is not processed yet
+const isFilingPending = isFilingStatus(FilingStatus.PENDING)
 
 const hasExpiry = !!filing.data?.consentAmalgamationOut?.expiry || !!filing.data?.consentContinuationOut?.expiry
 
@@ -27,8 +30,13 @@ const isLimitedRestorationWithBodyText = (
   || isFilingType(undefined, FilingSubType.LIMITED_RESTORATION_EXTENSION)
 )
 
-// It is a bootstrap filing and business is not loaded (page context is before business exists)
-const showBootstrapDisplay = !!bootstrapIdentifier && !businessIdentifier
+// It is the completed bootstrap filing and business is not loaded (page context is before business exists)
+const showBootstrapDisplay = (
+  !!bootstrapIdentifier
+  && !businessIdentifier
+  && isFilingStatus(FilingStatus.COMPLETED)
+  && isFilingType(bootstrapFilingType)
+)
 
 const hasCompletedText = (
   hasExpiry
@@ -41,6 +49,12 @@ const hasCompletedText = (
 )
 
 const orderDetails = filing.data?.order?.orderDetails?.split('\n')
+// the details are what staff entered on the filing, not a court order's
+const hasStaffDetails = (
+  isStaffFiling
+  || isFilingType(FilingType.DISSOLUTION)
+  || isFilingType(FilingType.PUT_BACK_OFF)
+)
 
 const courtOrderNumber = filing.data?.order?.fileNumber
 
@@ -50,6 +64,7 @@ const showBcregContact = filing.availableOnPaperOnly
   || isFutureEffective
   || isFutureEffectiveAndPending
   || isFilingPaidOrApproved
+  || isFilingPending
   || isFilingType(undefined, FilingSubType.LIMITED_RESTORATION)
   || isFilingType(undefined, FilingSubType.LIMITED_RESTORATION_EXTENSION)
 
@@ -59,6 +74,7 @@ const componentIsNotEmpty = (
   || isFutureEffective
   || isFutureEffectiveAndPending
   || isFilingPaidOrApproved
+  || isFilingPending
   || hasCompletedText
   || (orderDetails && orderDetails.length)
   || courtOrderNumber
@@ -83,6 +99,13 @@ const componentIsNotEmpty = (
 
     <div v-else-if="isFutureEffective || isFutureEffectiveAndPending">
       <BusinessLedgerItemBodyTextSectionFutureEffective />
+    </div>
+
+    <div v-else-if="isFilingPending">
+      <p>
+        {{ $t('text.paidButStillBeingProcessed', { name: filing.displayName || t('text.filing') }) }}
+      </p>
+      <p>{{ $t('text.ifThisIssueContinues') }}</p>
     </div>
 
     <div v-else-if="isFilingPaidOrApproved">
@@ -112,19 +135,19 @@ const componentIsNotEmpty = (
       />
     </div>
 
-    <div v-if="orderDetails && orderDetails.length">
-      <p v-for="order, i of orderDetails" :key="`order-${i}`">
-        {{ order }}
-      </p>
-    </div>
-
-    <p v-if="courtOrderNumber">
-      {{ $t('label.courtOrderNumber') }}: {{ courtOrderNumber }}
+    <p v-if="courtOrderNumber" data-testid="business-ledger-item-court-order-number">
+      <strong>{{ $t('label.courtOrderNumber') }}:</strong> {{ courtOrderNumber }}
     </p>
 
     <p v-if="hasEffectOfOrder">
       {{ $t('label.pursuantToPlanOfArrangement') }}
     </p>
+
+    <div v-if="orderDetails && orderDetails.length" data-testid="business-ledger-item-court-order-detail">
+      <p v-for="order, i of orderDetails" :key="`order-${i}`">
+        <strong v-if="i === 0 && !hasStaffDetails">{{ $t('label.courtOrderDetail') }}:</strong> {{ order }}
+      </p>
+    </div>
 
     <BusinessHelpContact v-if="showBcregContact" />
   </div>
