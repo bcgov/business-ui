@@ -8,6 +8,7 @@ const { t } = useI18n()
 const { isTempReg, load, loading } = useDashboardLoad()
 const { alerts } = useDashboardAlerts()
 const { isPending: isPendingReview } = storeToRefs(useBusinessBootstrapStore())
+const { isCompetentAuthority } = useCompetentAuthority()
 
 useHead({ title: t('page.dashboard.title') })
 useDashboardBreadcrumbs()
@@ -47,6 +48,7 @@ onMounted(() => load())
         data-testid="dashboard-main"
       >
         <BusinessAlerts v-if="alerts.length" :alerts="alerts" />
+        <TodoList v-if="!isCompetentAuthority" />
         <LedgerPending v-if="isPendingReview" />
         <LedgerHistory />
       </div>

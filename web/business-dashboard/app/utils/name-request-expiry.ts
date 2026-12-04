@@ -12,3 +12,13 @@ export const getNrExpiryDays = (expirationDate?: string, now = new Date()): numb
   const days = Math.round(expiry.startOf('day').diff(today, 'days').days)
   return days < 0 ? undefined : days
 }
+
+/** "Name Request APPROVED - Expires in N days" (or "Expired"). */
+export const getNrApprovedText = (
+  expirationDate: string | undefined,
+  t: (key: string, named?: Record<string, unknown>, plural?: number) => string
+): string => {
+  const days = getNrExpiryDays(expirationDate)
+  const expiry = days === undefined ? t('text.nrExpired') : t('text.nrExpires', { days }, days)
+  return t('text.nrApproved', { expiry })
+}

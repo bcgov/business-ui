@@ -1,22 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
+import { futureEffectiveFiling as futureEffective, ledgerFiling as filing } from '../test-utils'
 
 const NOW = new Date('2026-06-01T12:00:00Z')
-const FUTURE = 'Wed, 01 Jul 2026 07:00:00 GMT'
 const PAST = 'Fri, 01 May 2026 07:00:00 GMT'
-
-const filing = (overrides: Partial<BusinessLedgerItem> = {}) => ({
-  effectiveDate: PAST,
-  filingId: 123,
-  isFutureEffective: false,
-  name: FilingType.CHANGE_OF_DIRECTORS,
-  status: FilingStatus.COMPLETED,
-  withdrawalPending: false,
-  ...overrides
-}) as BusinessLedgerItem
-
-const futureEffective = (overrides: Partial<BusinessLedgerItem> = {}) =>
-  filing({ effectiveDate: FUTURE, isFutureEffective: true, status: FilingStatus.PAID, ...overrides })
 
 const context = (overrides: Partial<LedgerItemActionContext> = {}): LedgerItemActionContext => ({
   can: () => true,
@@ -142,7 +129,7 @@ describe('ledger item actions', () => {
       ['the flag is off', futureEffective(), { isWithdrawalEnabled: false }],
       ['the user may not file it', futureEffective(), { isAuthorized: () => false }],
       ['the filing is not future effective', filing(), {}],
-      ['the filing is already effective', futureEffective(), { now: new Date('2026-08-01T00:00:00Z') }],
+      ['the filing is already effective', futureEffective(), { now: new Date('2100-02-01T00:00:00Z') }],
       ['a withdrawal is pending', futureEffective({ withdrawalPending: true }), {}]
     ])('disabled when %s', (_case, item, ctx) => {
       expect(isWithdrawalDisabled(item, context(ctx))).toBe(true)

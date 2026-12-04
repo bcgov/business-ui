@@ -4,7 +4,7 @@ defineProps<{ alerts: BusinessAlertItem[] }>()
 
 <template>
   <div data-testid="business-alerts">
-    <h2>
+    <h2 class="flex min-h-12 items-center pb-2">
       {{ $t('label.alerts') }} ({{ alerts.length }})
     </h2>
     <UAccordion class="bg-shade-inverted rounded *:px-3" :items="alerts">

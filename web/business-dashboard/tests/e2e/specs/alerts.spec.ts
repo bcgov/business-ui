@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test'
 import type { BusinessOverride } from '#test-mocks'
-import { getPartiesWithRole, setupDashboard } from '../test-utils'
+import { getPermissionsMock } from '#test-mocks'
+import type { DashboardSetup } from '../test-utils'
+import { getNewTask, getPartiesWithRole, setupDashboard, withoutPermissions } from '../test-utils'
+
+const reviewPermissions = [...getPermissionsMock().authorizedPermissions, 'REVIEW_IMPORTED_DATA_FILING']
 
 // the default business mock is not in good standing and in dissolution
 const noAlerts: BusinessOverride[] = [
@@ -141,8 +145,36 @@ test.describe('Alerts', () => {
     await setupDashboard(page, { businessOverrides: missingInfo({}) })
     await expect(page.getByTestId('business-alerts')).toContainText('Missing Information')
 
-    await setupDashboard(page, { businessOverrides: missingInfo({ officeType: 'registeredOffice' }) })
-    await expect(page.getByTestId('side-business')).toHaveAttribute('aria-busy', 'false')
+    await setupDashboard(page, {
+      businessOverrides: missingInfo({ officeType: 'registeredOffice' }),
+      permissions: reviewPermissions,
+      tasks: [getNewTask('reviewImportedData')]
+    })
+    await expect(page.getByTestId('todo-item-reviewImportedData')).toBeVisible()
     await expect(page.getByTestId('business-alerts')).not.toBeAttached()
+  })
+
+  test.describe('missing information the review to-do would cover, without the to-do', () => {
+    const setup: DashboardSetup = {
+      businessOverrides: withAlerts({
+        key: 'warnings',
+        value: [warning('MISSING_REQUIRED_BUSINESS_INFO', 'NO_BUSINESS_OFFICE', { officeType: 'registeredOffice' })]
+      }),
+      permissions: reviewPermissions,
+      tasks: [getNewTask('reviewImportedData')]
+    }
+
+    for (const [name, overrides] of [
+      ['a Competent Authority account', { isCompetentAuthority: true }],
+      ['a user who may not file the review', { permissions: withoutPermissions('REVIEW_IMPORTED_DATA_FILING') }],
+      ['a business with no review task', { tasks: [] }]
+    ] as [string, DashboardSetup][]) {
+      test(name, async ({ page }) => {
+        await setupDashboard(page, { ...setup, ...overrides })
+
+        await expect(page.getByTestId('business-alerts')).toContainText('Missing Information')
+        await expect(page.getByTestId('todo-item-reviewImportedData')).not.toBeAttached()
+      })
+    }
   })
 })

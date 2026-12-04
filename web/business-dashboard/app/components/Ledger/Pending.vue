@@ -8,21 +8,16 @@ const expanded = ref(true)
 const header = computed(() => bootstrapFiling.value?.filing.header)
 const submittedDate = computed(() => toDate(header.value?.date || ''))
 
-const nameRequestText = computed(() => {
-  if (!linkedNr.value) {
-    return undefined
-  }
-  const days = getNrExpiryDays(linkedNr.value.expirationDate)
-  const expiry = days === undefined ? t('text.nrExpired') : t('text.nrExpires', { days }, days)
-  return t('text.nrApproved', { expiry })
-})
+const nameRequestText = computed(() =>
+  linkedNr.value ? getNrApprovedText(linkedNr.value.expirationDate, t) : undefined
+)
 </script>
 
 <template>
   <section data-testid="ledger-pending">
-    <h2 data-testid="ledger-pending-title">
+    <SectionHeader data-testid="ledger-pending-title">
       {{ $t('label.pending') }} (1)
-    </h2>
+    </SectionHeader>
     <div class="rounded-sm bg-shade-inverted px-6 py-3" data-testid="ledger-pending-item">
       <div class="flex flex-wrap items-center gap-x-2">
         <strong data-testid="ledger-pending-item-title">{{ bootstrapDescription }}</strong>

@@ -3,19 +3,13 @@ import type { Page } from '@playwright/test'
 import { getBusinessAddressesMock, getCommentsMock, getPermissionsMock } from '#test-mocks'
 import type { BusinessOverride } from '#test-mocks'
 import {
-  businessUrl, getBusinessOfficeMock, mockFilingApp, mockFilingPost, setupDashboard, waitForFilingPost
+  allowedActions, businessUrl, getBusinessOfficeMock, mockFilingApp, mockFilingPost, setupDashboard,
+  waitForFilingPost, withoutPermissions
 } from '../test-utils'
 
 const staffPermissions = getPermissionsMock().authorizedPermissions
-const withoutPermissions = (...removed: string[]) =>
-  staffPermissions.filter(permission => !removed.includes(permission))
 
 /** The business's allowed actions: the filings it may file now, plus any other allowed action. */
-const allowedActions = (filingTypes: ActionFiling[], extra: Partial<AllowedActions> = {}) => ({
-  key: 'allowedActions',
-  value: { digitalBusinessCard: false, filing: { filingSubmissionLink: '', filingTypes }, viewAll: false, ...extra }
-}) as unknown as BusinessOverride
-
 const voluntaryDissolution: ActionFiling = { name: 'dissolution', type: 'voluntary' }
 const goodStanding: BusinessOverride = { key: 'goodStanding', value: true }
 

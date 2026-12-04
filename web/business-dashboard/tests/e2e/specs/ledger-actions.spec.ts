@@ -1,10 +1,8 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { getPermissionsMock } from '#test-mocks'
-import type { BusinessOverride } from '#test-mocks'
 import {
-  DRAFT_FILING_ID, ledgerItem, ledgerItemActionsButton, ledgerItems, mockFilingApp, mockFilingPost, openLedgerItem,
-  setupDashboard, waitForFilingPost
+  allowedActions, DRAFT_FILING_ID, ledgerItem, ledgerItemActionsButton, ledgerItems, mockFilingApp, mockFilingPost,
+  openLedgerItem, setupDashboard, waitForFilingPost, withoutPermissions
 } from '../test-utils'
 
 const DIRECTOR_CHANGE_ID = 112985
@@ -20,9 +18,7 @@ const modernVoluntaryDissolution = {
   'supported-filings-config': { dissolution: { voluntary: { correction: 'modern', filing: 'legacy' } } }
 }
 const administrativeDissolution = ledgerItem('dissolution', [{ key: 'filingSubType', value: 'administrative' }])
-const allowedFilings = (...names: string[]): BusinessOverride[] =>
-  // @ts-expect-error the override type does not cover nested objects
-  [{ key: 'allowedActions', value: { filing: { filingTypes: names.map(name => ({ name })) } } }]
+const allowedFilings = (...names: string[]) => [allowedActions(names.map(name => ({ name })))]
 
 const action = (page: Page, name: string) => page.getByTestId(`ledger-action-${name}`)
 
@@ -45,9 +41,9 @@ test.describe('Ledger item actions', () => {
   })
 
   test('no drop-down for a user who can do none of them', async ({ page }) => {
-    const permissions = getPermissionsMock().authorizedPermissions.filter(permission => ![
+    const permissions = withoutPermissions(
       'CORRECTION_FILING', 'DETAIL_COMMENTS', 'NOTICE_WITHDRAWAL_FILING', 'STAFF_FILINGS'
-    ].includes(permission))
+    )
     await setupDashboard(page, { ledgerItems: [ledgerItem('changeOfDirectors')], permissions })
 
     await expect(ledgerItems(page)).toHaveCount(1)
