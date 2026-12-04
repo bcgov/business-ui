@@ -105,6 +105,50 @@ test.describe('Alerts', () => {
     await expect(content).toContainText('For assistance, please contact BC Registry Services')
   })
 
+  test.describe('amalgamation', () => {
+    const amalgamating = (data: object = {}) => withAlerts({
+      key: 'warnings',
+      value: [warning('FUTURE_EFFECTIVE_AMALGAMATION', 'AMALGAMATING_BUSINESS', {
+        amalgamatingBusinesses: [
+          { identifier: 'BC1234567', name: 'THIS ONE LTD.', role: 'amalgamating' },
+          { identifier: 'BC7654321', name: 'THE OTHER LTD.', role: 'amalgamating' },
+          { foreignJurisdiction: { country: 'CA', region: 'AB' }, identifier: 'A0012345', legalName: 'FOREIGN INC.' }
+        ],
+        amalgamationDate: '2099-01-02T08:00:00+00:00',
+        ...data
+      })]
+    })
+
+    test('names the resulting company and the businesses involved', async ({ page }) => {
+      await setupDashboard(page, { businessOverrides: amalgamating({ resultingBusinessName: 'MERGED LTD.' }) })
+
+      const alerts = page.getByTestId('business-alerts')
+      await alerts.getByRole('button', { name: /part of an amalgamation/ }).click()
+      const content = page.getByTestId('business-alerts-amalgamation-content')
+      await expect(content.getByTestId('business-alerts-amalgamation-into'))
+        .toHaveText('This business is amalgamating into MERGED LTD.')
+      await expect(content.getByTestId('business-alerts-amalgamation-businesses').getByRole('listitem')).toHaveText([
+        'BC1234567 - THIS ONE LTD. (This company)',
+        'BC7654321 - THE OTHER LTD.',
+        'A0012345 - FOREIGN INC.'
+      ])
+      await expect(content.getByTestId('business-alerts-amalgamation-into').getByRole('link')).toHaveCount(0)
+      await expect(content).toContainText('Email')
+    })
+
+    test('staff get the filing id, linked to the numbered company\'s registration', async ({ page }) => {
+      await setupDashboard(page, {
+        accountType: 'STAFF',
+        businessOverrides: amalgamating({ filingId: 4321, resultingBusinessIdentifier: 'T7654321ab' })
+      })
+
+      await page.getByTestId('business-alerts').getByRole('button', { name: /part of an amalgamation/ }).click()
+      const into = page.getByTestId('business-alerts-amalgamation-into')
+      await expect(into).toHaveText('This business is amalgamating into a numbered company with the filing ID 4321')
+      await expect(into.getByRole('link', { name: '4321' })).toHaveAttribute('href', /T7654321ab\?accountid=/)
+    })
+  })
+
   test('compliance', async ({ page }) => {
     await setupDashboard(page, {
       businessOverrides: withAlerts({ key: 'warnings', value: [warning('COMPLIANCE')] })

@@ -99,6 +99,18 @@ test.describe('Filing history', () => {
     })
   }
 
+  test('a firm\'s voluntary dissolution gives its dissolution date without a time', async ({ page }) => {
+    await setupDashboard(page, {
+      businessOverrides: [{ key: 'legalType', value: 'SP' }, { key: 'state', value: 'HISTORICAL' }],
+      ledgerItems: [ledgerItem('dissolution')]
+    })
+
+    const item = ledgerItems(page).first()
+    await openLedgerItem(item)
+    await expect(item.getByTestId('business-ledger-item-body-text'))
+      .toContainText('with dissolution date of December 12, 2024.')
+  })
+
   test.describe('court order', () => {
     const courtOrder = ledgerItem('courtOrder', [{ key: 'filingId', value: COURT_ORDER_ID }])
 
@@ -237,6 +249,7 @@ test.describe('Temporary registration history', () => {
     const item = ledgerItems(page).first()
     await expect(page.getByTestId('ledger-history-title')).toHaveText('History (1)')
     await expect(subtitle(item)).toContainText('REJECTED')
+    await expect(subtitle(item)).not.toContainText('EFFECTIVE')
     await openLedgerItem(item)
     await expect(item).toContainText('Review the reasons your filing was rejected below')
     await expect(item).toContainText('The certificate is out of date.')

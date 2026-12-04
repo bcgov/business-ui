@@ -21,7 +21,12 @@ export default {
   businessAlert: {
     /* Alert text based on BusinessAlert enum */
     amalgamation: {
+      businesses: 'The businesses involved in this amalgamation are:',
       content: 'If you have any questions, please contact BC Registry Services:',
+      intoNamed: 'This business is amalgamating into {name}',
+      intoNamedStaff: 'This business is amalgamating into {name} with the filing ID {filing}',
+      intoNumbered: 'This business is amalgamating into a numbered company.',
+      intoNumberedStaff: 'This business is amalgamating into a numbered company with the filing ID {filing}',
       label: 'This corporation is part of an amalgamation and is scheduled to become historical on {date}'
     },
     compliance: {

@@ -156,8 +156,19 @@ export const useBusinessStore = defineStore('business-store', () => {
         ? new Date(amalgWarning.data.amalgamationDate)
         : undefined
       const displayDate = amalDate ? toFormattedDateStr(amalDate, DateTime.DATE_FULL) : unknownText
+      const amalgData = amalgWarning.data || {}
       alertList.push({
         alertType: BusinessAlert.AMALGAMATION,
+        amalgamation: {
+          businesses: (amalgData.amalgamatingBusinesses || []).map(({ identifier, legalName, name }) => ({
+            identifier,
+            isCurrent: identifier === business.value?.identifier,
+            name: name || legalName
+          })),
+          filingId: amalgData.filingId,
+          resultingIdentifier: amalgData.resultingBusinessIdentifier,
+          resultingName: amalgData.resultingBusinessName
+        },
         contentExtra: [],
         icon: 'i-mdi-alert',
         label: t(`businessAlert.${BusinessAlert.AMALGAMATION}.label`, { date: displayDate }),
