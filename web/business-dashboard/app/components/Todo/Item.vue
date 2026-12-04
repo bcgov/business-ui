@@ -72,7 +72,7 @@ const menuItems = computed<DropdownMenuItem[]>(() => {
             data-testid="todo-item-checkbox"
             :disabled="todo.checkbox.disabled"
             :label="todo.checkbox.label"
-            :ui="{ label: 'text-sm' }"
+            :ui="{ container: 'pt-px', label: 'text-sm' }"
           />
         </template>
         <div
