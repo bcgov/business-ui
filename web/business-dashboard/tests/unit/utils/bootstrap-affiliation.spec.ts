@@ -3,28 +3,29 @@ import { describe, expect, it, vi } from 'vitest'
 
 const unauthorized = { response: { status: 401 } }
 
-describe('retryUnauthorized', () => {
+describe('retryRefused', () => {
   it('returns the first successful response without retrying', async () => {
     const request = vi.fn().mockResolvedValue('ok')
 
-    await expect(retryUnauthorized(request, 3, 0)).resolves.toBe('ok')
+    await expect(retryRefused(request, 3, 0)).resolves.toBe('ok')
     expect(request).toHaveBeenCalledTimes(1)
   })
 
-  it('retries a 401 until the request succeeds', async () => {
+  it.each([401, 403])('retries a %i until the request succeeds', async (status) => {
+    const refused = { response: { status } }
     const request = vi.fn()
-      .mockRejectedValueOnce(unauthorized)
-      .mockRejectedValueOnce(unauthorized)
+      .mockRejectedValueOnce(refused)
+      .mockRejectedValueOnce(refused)
       .mockResolvedValue('ok')
 
-    await expect(retryUnauthorized(request, 3, 0)).resolves.toBe('ok')
+    await expect(retryRefused(request, 3, 0)).resolves.toBe('ok')
     expect(request).toHaveBeenCalledTimes(3)
   })
 
   it('gives up after the retries are used', async () => {
     const request = vi.fn().mockRejectedValue(unauthorized)
 
-    await expect(retryUnauthorized(request, 3, 0)).rejects.toBe(unauthorized)
+    await expect(retryRefused(request, 3, 0)).rejects.toBe(unauthorized)
     expect(request).toHaveBeenCalledTimes(4)
   })
 
@@ -32,7 +33,7 @@ describe('retryUnauthorized', () => {
     const notFound = { response: { status: 404 } }
     const request = vi.fn().mockRejectedValue(notFound)
 
-    await expect(retryUnauthorized(request, 3, 0)).rejects.toBe(notFound)
+    await expect(retryRefused(request, 3, 0)).rejects.toBe(notFound)
     expect(request).toHaveBeenCalledTimes(1)
   })
 })

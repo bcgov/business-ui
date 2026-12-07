@@ -46,6 +46,10 @@ const menuItems = computed<DropdownMenuItem[]>(() => {
             name="i-mdi-alert"
           />
           <strong data-testid="todo-item-title">{{ todo.title }}</strong>
+          <template v-if="todo.dueDate">
+            <span aria-hidden="true" class="mx-1 h-5 border-l border-line-muted" />
+            <span data-testid="todo-item-due-date">{{ $t('todo.due', { date: todo.dueDate }) }}</span>
+          </template>
           <UButton
             v-if="todo.expansion"
             :aria-expanded="expanded"
@@ -100,6 +104,9 @@ const menuItems = computed<DropdownMenuItem[]>(() => {
               </span>
             </Divide>
           </div>
+          <p v-if="todo.description" data-testid="todo-item-description">
+            {{ todo.description }}
+          </p>
           <p v-if="todo.nameRequestLine">
             {{ todo.nameRequestLine }}
           </p>
@@ -138,13 +145,6 @@ const menuItems = computed<DropdownMenuItem[]>(() => {
         class="flex shrink-0 flex-col items-end gap-3"
         data-testid="todo-item-actions"
       >
-        <p
-          v-if="todo.dueDate"
-          class="text-sm"
-          data-testid="todo-item-due-date"
-        >
-          {{ $t('todo.due', { date: todo.dueDate }) }}
-        </p>
         <UFieldGroup v-if="todo.button">
           <UButton
             class="min-w-32 justify-center"

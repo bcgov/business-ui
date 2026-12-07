@@ -1,5 +1,3 @@
-import { DateTime } from 'luxon'
-
 export const ONLINE_BANKING = 'ONLINE_BANKING'
 
 export interface TodoContext extends TodoTextContext {
@@ -122,6 +120,8 @@ interface NewTodoInput {
   ctx: TodoContext
   header: TodoHeader
   task: TaskItem
+  /** every task of the business */
+  tasks: TaskItem[]
   todo: DashboardTodo
 }
 
@@ -131,25 +131,33 @@ const fileButton = (labelKey: string, disabled: boolean, { ctx, header, todo }: 
   }
 }
 
+/** Year of the closest earlier annual report still to file. */
+const getPreviousArYear = (year: number, tasks: TaskItem[]): number | undefined => {
+  const years = tasks
+    .map(item => (item.task as Partial<TodoTask>).todo?.header as TodoHeader | undefined)
+    .filter(header => header?.name === FilingType.ANNUAL_REPORT)
+    .map(header => header?.ARFilingYear || 0)
+    .filter(earlier => earlier && earlier < year)
+  return years.length ? Math.max(...years) : undefined
+}
+
 function addAnnualReport(input: NewTodoInput) {
-  const { ctx, header, task, todo } = input
+  const { ctx, header, task, tasks, todo } = input
   const enabled = task.enabled && !ctx.isManagedInColin
-  const canFile = ctx.can('annualReport')
   todo.enabled = enabled
   todo.arFilingYear = header.ARFilingYear
   if (enabled && !ctx.isBaseCompany) {
     todo.statusParts = [ctx.t('todo.annualReport.subtitle')]
   }
-  // a company confirms its offices and directors before filing
-  if (enabled && ctx.isBaseCompany && (header.status || FilingStatus.NEW) === FilingStatus.NEW) {
-    todo.checkbox = {
-      disabled: !canFile,
-      label: ctx.t('todo.annualReport.checkbox'),
-      textPath: 'todo.annualReport.verify'
+  // a company sees when each report is due, and why a later one has to wait
+  if (ctx.isBaseCompany && (header.status || FilingStatus.NEW) === FilingStatus.NEW) {
+    todo.dueDate = header.arDueDate ? toReadableDate(header.arDueDate) : undefined
+    const previousYear = task.enabled ? undefined : getPreviousArYear(header.ARFilingYear || 0, tasks)
+    if (previousYear) {
+      todo.description = ctx.t('todo.annualReport.availableAfter', { year: previousYear })
     }
-    todo.dueDate = header.arMaxDate ? toReadableDate(header.arMaxDate, DateTime.DATE_MED) : undefined
   }
-  fileButton('todo.button.fileAnnualReport', !enabled || !canFile, input)
+  fileButton('todo.button.fileAnnualReport', !enabled || !ctx.can('annualReport'), input)
 }
 
 function addConversion(input: NewTodoInput) {
@@ -186,7 +194,7 @@ const NEW_TODOS: Partial<Record<FilingType, { add: (input: NewTodoInput) => void
 }
 
 /** A filing the business has to make: shown only to users who may file it. */
-function buildNewTodo(task: TaskItem, ctx: TodoContext): DashboardTodo | undefined {
+function buildNewTodo(task: TaskItem, ctx: TodoContext, tasks: TaskItem[]): DashboardTodo | undefined {
   const { header } = (task.task as TodoTask).todo
   const rule = header ? NEW_TODOS[header.name] : undefined
   if (!rule || !ctx.isAuthorized(rule.authAction)) {
@@ -202,7 +210,7 @@ function buildNewTodo(task: TaskItem, ctx: TodoContext): DashboardTodo | undefin
     statusParts: [],
     title: getTodoTitle({ ctx, header, isAlteringToBen: false, name })
   }
-  rule.add({ ctx, header, task, todo })
+  rule.add({ ctx, header, task, tasks, todo })
   return todo
 }
 
@@ -477,7 +485,7 @@ export const buildTodos = (tasks: TaskItem[], ctx: TodoContext): DashboardTodo[]
   [...tasks]
     .sort((a, b) => a.order - b.order)
     .filter(task => !isPendingPaidTask(task))
-    .map(task => 'filing' in task.task ? buildFilingTodo(task, ctx) : buildNewTodo(task, ctx))
+    .map(task => 'filing' in task.task ? buildFilingTodo(task, ctx) : buildNewTodo(task, ctx, tasks))
     .filter((todo): todo is DashboardTodo => !!todo)
 
 export const buildAffiliationTodo = (invitation: AffiliationInvitation, t: Translate): DashboardTodo => ({

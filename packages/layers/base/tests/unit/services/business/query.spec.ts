@@ -206,7 +206,7 @@ describe('useBusinessQuery', () => {
     options.query({} as any)
     expect(mockBusinessApi).toHaveBeenCalledWith(
       `businesses/${tempId}/filings`,
-      { retry: 3, retryDelay: 1500, retryStatusCodes: [401] }
+      { retry: 3, retryDelay: 1500, retryStatusCodes: [401, 403] }
     )
     expect(mockKeys.bootstrapFiling).toHaveBeenCalledWith(tempId)
     expect(options.staleTime).toBe(DEFAULT_STALE_TIME)

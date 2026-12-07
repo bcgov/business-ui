@@ -100,43 +100,64 @@ describe('new filing to-dos', () => {
   })
 
   describe('annual report', () => {
-    const task = newTask(FilingType.ANNUAL_REPORT, { ARFilingYear: 2025, arMaxDate: '2025-04-09' })
+    const task = newTask(FilingType.ANNUAL_REPORT, { ARFilingYear: 2025, arDueDate: '2025-04-09' })
+    const laterTask = newTask(FilingType.ANNUAL_REPORT, { ARFilingYear: 2026, arDueDate: '2026-04-09' }, false)
 
-    it('a company confirms its offices and directors and sees the due date', () => {
+    it('a company sees the due date and files without a checkbox', () => {
       const todo = build(task)
 
       expect(todo.title).toBe('todo.title.annualReport')
-      expect(todo.checkbox).toMatchObject({ disabled: false, textPath: 'todo.annualReport.verify' })
-      expect(todo.dueDate).toBe('Apr 9, 2025')
+      expect(todo.checkbox).toBeUndefined()
+      expect(todo.description).toBeUndefined()
+      expect(todo.dueDate).toBe('April 9, 2025')
       expect(todo.statusParts).toEqual([])
       expect(todo.button).toEqual({ action: 'file', disabled: false, label: 'todo.button.fileAnnualReport' })
       expect(todo.arFilingYear).toBe(2025)
     })
 
+    it('no due date when the api does not give one', () => {
+      expect(build(newTask(FilingType.ANNUAL_REPORT, { ARFilingYear: 2025 })).dueDate).toBeUndefined()
+    })
+
+    it('a later report is disabled, with its due date and the report it waits for', () => {
+      const earliest = newTask(FilingType.ANNUAL_REPORT, { ARFilingYear: 2024, arDueDate: '2024-04-09' })
+      const [, , later] = buildTodos([earliest, task, laterTask], context())
+
+      expect(later!.enabled).toBe(false)
+      expect(later!.button?.disabled).toBe(true)
+      expect(later!.dueDate).toBe('April 9, 2026')
+      expect(later!.description).toBe('todo.annualReport.availableAfter')
+    })
+
+    it('names the closest earlier report', () => {
+      const translate: Translate = (key, named) => `${key}:${named?.year}`
+      const earliest = newTask(FilingType.ANNUAL_REPORT, { ARFilingYear: 2024 })
+      const [, , later] = buildTodos([earliest, task, laterTask], context({ t: translate }))
+
+      expect(later!.description).toBe('todo.annualReport.availableAfter:2025')
+    })
+
+    it('a disabled report with no earlier one has no explanation', () => {
+      expect(build(laterTask).description).toBeUndefined()
+    })
+
     it('other legal types get the subtitle instead', () => {
       const todo = build(task, { isBaseCompany: false })
 
-      expect(todo.checkbox).toBeUndefined()
       expect(todo.dueDate).toBeUndefined()
       expect(todo.statusParts).toEqual(['todo.annualReport.subtitle'])
+      expect(buildTodos([task, laterTask], context({ isBaseCompany: false }))[1]!.description).toBeUndefined()
     })
 
     it.each([
       ['the task is disabled', { ...task, enabled: false }, {}],
-      ['the business is managed in COLIN', task, { isManagedInColin: true }]
-    ])('disabled with no checkbox when %s', (_case, item, overrides) => {
+      ['the business is managed in COLIN', task, { isManagedInColin: true }],
+      ['the business may not file it', task, { can: () => false }]
+    ])('disabled when %s', (_case, item, overrides) => {
       const todo = build(item, overrides)
 
-      expect(todo.enabled).toBe(false)
-      expect(todo.checkbox).toBeUndefined()
       expect(todo.button?.disabled).toBe(true)
-    })
-
-    it('disabled when the business may not file it', () => {
-      const todo = build(task, { can: () => false })
-
-      expect(todo.checkbox?.disabled).toBe(true)
-      expect(todo.button?.disabled).toBe(true)
+      expect(todo.dueDate).toBe('April 9, 2025')
     })
   })
 

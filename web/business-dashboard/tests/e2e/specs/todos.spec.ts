@@ -72,23 +72,20 @@ test.describe('To Do list', () => {
   })
 
   test.describe('annual report', () => {
-    const task = getNewTask('annualReport', { ARFilingYear: 2025, arMaxDate: '2025-04-09' })
+    const task = getNewTask('annualReport', { ARFilingYear: 2025, arDueDate: '2025-04-09' })
 
-    test('a company confirms its offices and directors, then files', async ({ page }) => {
+    test('a company sees the due date beside the title and files straight away', async ({ page }) => {
       await mockFilingApp(page, /BC1234567\/annual-report\?/)
       await setupDashboard(page, { businessOverrides: company('annualReport'), tasks: [task] })
 
       await expect(title(page)).toHaveText('To Do (1)')
       const todo = item(page, 'annualReport')
       await expect(todo.getByTestId('todo-item-title')).toHaveText('File 2025 Annual Report')
-      await expect(todo).toContainText(
-        'Verify your Office Address and Current Directors before filing your Annual Report.'
-      )
-      await expect(todo.getByTestId('todo-item-due-date')).toHaveText('Due: Apr 9, 2025')
+      await expect(todo.getByTestId('todo-item-due-date')).toHaveText('Due: April 9, 2025')
+      await expect(todo.getByTestId('todo-item-checkbox')).not.toBeAttached()
+      await expect(todo.getByTestId('todo-item-description')).not.toBeAttached()
       await expect(button(page)).toHaveText('File Annual Report')
-      await expect(button(page)).toBeDisabled()
 
-      await todo.getByTestId('todo-item-checkbox').click()
       await button(page).click()
 
       await expect(page).toHaveURL(/BC1234567\/annual-report\?.*arFilingYear=2025/)
@@ -103,20 +100,35 @@ test.describe('To Do list', () => {
         tasks: [task]
       })
 
-      await item(page, 'annualReport').getByTestId('todo-item-checkbox').click()
       await button(page).click()
 
       await expect(page).toHaveURL(/annual-report\/BC1234567/)
     })
 
-    test('a coop has no checkbox', async ({ page }) => {
+    test('a later report is disabled until the earlier one is filed, and says so', async ({ page }) => {
+      const laterTask = getNewTask('annualReport', { ARFilingYear: 2026, arDueDate: '2026-04-09' }, false)
+      await setupDashboard(page, { businessOverrides: company('annualReport'), tasks: [task, laterTask] })
+
+      await expect(title(page)).toHaveText('To Do (2)')
+      const [first, later] = [item(page, 'annualReport').first(), item(page, 'annualReport').last()]
+      await expect(first.getByTestId('todo-item-description')).not.toBeAttached()
+      await expect(first.getByTestId('todo-item-btn')).toBeEnabled()
+      await expect(later.getByTestId('todo-item-title')).toHaveText('File 2026 Annual Report')
+      await expect(later.getByTestId('todo-item-due-date')).toHaveText('Due: April 9, 2026')
+      await expect(later.getByTestId('todo-item-description')).toHaveText(
+        'Available after your 2025 Annual Report is filed.'
+      )
+      await expect(later.getByTestId('todo-item-btn')).toBeDisabled()
+    })
+
+    test('a coop has the subtitle and no due date', async ({ page }) => {
       await setupDashboard(page, {
         businessOverrides: [...company('annualReport'), { key: 'legalType', value: 'CP' }],
         tasks: [task]
       })
 
       await expect(status(page)).toHaveText('(including Address and/or Director Change)')
-      await expect(page.getByTestId('todo-item-checkbox')).not.toBeAttached()
+      await expect(page.getByTestId('todo-item-due-date')).not.toBeAttached()
       await expect(button(page)).toBeEnabled()
     })
 
@@ -124,7 +136,6 @@ test.describe('To Do list', () => {
       await setupDashboard(page, { businessOverrides: company(), tasks: [task] })
 
       await expect(button(page)).toBeDisabled()
-      await expect(page.getByTestId('todo-item-checkbox')).toBeDisabled()
     })
   })
 

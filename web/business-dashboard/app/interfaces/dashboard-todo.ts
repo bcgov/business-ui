@@ -44,6 +44,8 @@ export interface DashboardTodo {
   content?: TodoContent
   correctedFilingSubType?: FilingSubType
   correctedFilingType?: FilingType
+  /** why the to-do cannot be started yet */
+  description?: string
   /** the filing's name, for the texts that mention it */
   displayName: string
   dueDate?: string

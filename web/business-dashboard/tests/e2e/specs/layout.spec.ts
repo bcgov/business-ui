@@ -71,7 +71,7 @@ test.describe('Dashboard layout', () => {
       accountType: 'STAFF',
       ledgerItems: [ledgerItem('changeOfAddress'), ledgerItem('annualReport')],
       tasks: [
-        getNewTask('annualReport', { ARFilingYear: 2025, arMaxDate: '2025-04-09' }),
+        getNewTask('annualReport', { ARFilingYear: 2025, arDueDate: '2025-04-09' }),
         getFilingTask('changeOfAddress', { status: 'PENDING' })
       ]
     })

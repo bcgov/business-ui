@@ -268,9 +268,8 @@ export default {
       requestorMessage: 'Requestor message:'
     },
     annualReport: {
-      checkbox: 'All information about the Office Addresses and Current Directors is correct.',
-      subtitle: '(including Address and/or Director Change)',
-      verify: 'Verify your Office Address and Current Directors before filing your Annual Report.'
+      availableAfter: 'Available after your {year} Annual Report is filed.',
+      subtitle: '(including Address and/or Director Change)'
     },
     button: {
       amalgamationApplication: 'Fill out Amalgamation Application',

@@ -40,7 +40,7 @@ export const useDashboardLoad = () => {
         ...(bootstrapStore.linkedNrInvalidType ? { invalidNrType: bootstrapStore.linkedNrInvalidType } : {})
       })
     }
-    // filing completed, the business exists: go to it (the marker makes its load retry a 401)
+    // filing completed, the business exists: go to it (the marker makes its load retry a 401 or 403)
     const identifier = bootstrapStore.bootstrapIdentifier
     if (
       bootstrapStore.bootstrapFilingStatus === FilingStatus.COMPLETED
@@ -53,7 +53,7 @@ export const useDashboardLoad = () => {
 
   async function loadBusiness(force: boolean): Promise<undefined> {
     const init = () => businessStore.init(businessId, false, false, force, true)
-    await (route.query[BOOTSTRAP_QUERY] ? retryUnauthorized(init) : init())
+    await (route.query[BOOTSTRAP_QUERY] ? retryRefused(init) : init())
     // auth-web's business profile page reads the identifier from here
     sessionStorage.setItem('BUSINESS_ID', businessId)
   }

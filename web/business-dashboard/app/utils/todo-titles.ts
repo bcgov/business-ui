@@ -3,6 +3,7 @@ export type Translate = (key: string, named?: Record<string, unknown>, plural?: 
 /** Task header fields the layer's header type does not declare. */
 export type TodoHeader = FilingHeaderResponse & {
   ARFilingYear?: number
+  arDueDate?: string
   arMaxDate?: string
   correctedFilingSubType?: FilingSubType
   correctedFilingType?: FilingType
