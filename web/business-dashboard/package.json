@@ -27,8 +27,10 @@
     "typecheck": "npx nuxt typecheck"
   },
   "dependencies": {
+    "@gtm-support/vue-gtm": "3.2.0",
     "@sbc-connect/nuxt-business-base": "workspace:*",
     "nuxt": "catalog:",
+    "nuxt-gtag": "5.1.0",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },
