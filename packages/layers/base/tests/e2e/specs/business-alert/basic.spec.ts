@@ -65,6 +65,7 @@ test.describe('Business Alerts Tests - Basic', () => {
     await expect(alerts).toBeVisible()
     await expect(alerts.getByRole('heading')).toHaveText('Alerts (3)')
     await expect(alerts.getByRole('button', { name: 'This business is frozen' })).toBeVisible()
+    await expect(alerts.getByText('This business is frozen')).toHaveCSS('font-size', '16px')
     await expect(alerts.getByRole('button', { name: 'This business is not in good standing' })).toBeVisible()
     await expect(alerts.getByRole(
       'button', { name: 'Urgent - this business is in the process of being dissolved' })).toBeVisible()

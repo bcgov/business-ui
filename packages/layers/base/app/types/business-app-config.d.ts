@@ -1,4 +1,4 @@
-type BusinessHelpContactNumbers = 'general' | 'registries'
+type BusinessHelpContactNumbers = 'maximus' | 'registries'
 
 declare module 'nuxt/schema' {
   interface AppConfigInput {

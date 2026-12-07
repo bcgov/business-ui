@@ -125,7 +125,7 @@ test.describe('Business Ledger Tests (future effective)', () => {
       await expect(bodyText.getByText(expectedDisplay.bodyText2[i]!)).toBeVisible()
       await expect(bodyText.getByText(
         // eslint-disable-next-line max-len
-        'BC Registries Contact InformationMonday to Friday, 8:30am - 4:30pm Pacific Time Toll Free: 1-877-370-1033 Victoria Office: 1-250-370-1033 Email: BCRegistries@gov.bc.ca'
+        'BC Registries Contact InformationMonday to Friday, 9:00am - 4:00pm Pacific Time Canada and U.S. Toll Free: 1-877-526-1526 Victoria Office: 250-387-7848 Email: BCRegistries@gov.bc.ca'
       )).toBeVisible()
     }
   })

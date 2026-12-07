@@ -2,7 +2,7 @@
 defineProps<{ hideHeader?: boolean }>()
 
 const { t } = useI18n()
-const numbers = useAppConfig().businessHelpContact === 'registries' ? 'contactInfo.registries' : 'contactInfo'
+const numbers = useAppConfig().businessHelpContact === 'maximus' ? 'contactInfo.maximus' : 'contactInfo'
 
 const contact: ConnectContactItem[] = [
   {

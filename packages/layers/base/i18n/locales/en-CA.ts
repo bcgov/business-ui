@@ -128,14 +128,14 @@ export default {
   /* Common translations only */
   contactInfo: {
     tollFree: {
-      href: 'tel:+1-877-370-1033',
-      title: 'Toll Free:',
-      value: '1-877-370-1033'
+      href: 'tel:+1-877-526-1526',
+      title: 'Canada and U.S. Toll Free:',
+      value: '1-877-526-1526'
     },
     victoriaOffice: {
-      href: 'tel:+1-250-370-1033',
+      href: 'tel:+1-250-387-7848',
       title: 'Victoria Office:',
-      value: '1-250-370-1033'
+      value: '250-387-7848'
     },
     email: {
       href: "mailto:bcregistries{'@'}gov.bc.ca",
@@ -144,20 +144,20 @@ export default {
     },
     hours: {
       title: 'Hours of Operation:',
-      value: 'Monday to Friday, 8:30am - 4:30pm Pacific Time'
+      value: 'Monday to Friday, 9:00am - 4:00pm Pacific Time'
     },
-    // shown when app.config businessHelpContact is 'registries'
-    registries: {
+    // shown when app.config businessHelpContact is 'maximus'
+    maximus: {
       tollFree: {
-        href: 'tel:+1-877-526-1526',
-        value: '1-877-526-1526'
+        href: 'tel:+1-877-370-1033',
+        value: '1-877-370-1033'
       },
       victoriaOffice: {
-        href: 'tel:+1-250-387-7848',
-        value: '250-387-7848'
+        href: 'tel:+1-250-370-1033',
+        value: '1-250-370-1033'
       },
       hours: {
-        value: 'Monday to Friday, 9:00am - 4:00pm Pacific Time'
+        value: 'Monday to Friday, 8:30am - 4:30pm Pacific Time'
       }
     }
   },

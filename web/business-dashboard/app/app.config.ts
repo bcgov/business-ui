@@ -1,6 +1,4 @@
 export default defineAppConfig({
-  // the old dashboard's phone numbers and hours
-  businessHelpContact: 'registries',
   connect: {
     header: {
       localeSelect: false

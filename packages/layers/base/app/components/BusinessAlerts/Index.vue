@@ -20,7 +20,7 @@ const dashboardUrl = (identifier?: string) =>
     </h2>
     <UAccordion class="bg-shade-inverted rounded *:px-3" :items="alerts">
       <template #default="{ item }">
-        <p>
+        <p class="text-base">
           <strong>{{ item.label }}</strong>
         </p>
       </template>
