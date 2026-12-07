@@ -21,7 +21,10 @@ test.describe('Entity error page', () => {
       await expect(error.getByRole('heading', { level: 1 })).toHaveText('Unable to Access Business')
       await expect(error).toContainText('contact the Business owner to get access')
       await expect(error).toContainText('The specified Business Identifier is not valid.')
-      await expect(error.getByTestId('business-help-contact')).toBeVisible()
+      const contact = error.getByTestId('business-help-contact')
+      await expect(contact).toContainText('Monday to Friday, 9:00am - 4:00pm Pacific Time')
+      await expect(contact).toContainText('Toll Free: 1-877-526-1526')
+      await expect(contact).toContainText('Victoria Office: 250-387-7848')
       await expect(error.getByTestId('entity-error-retry-btn')).toHaveAttribute('href', `/en-CA/${DEFAULT_IDENTIFIER}`)
     })
 

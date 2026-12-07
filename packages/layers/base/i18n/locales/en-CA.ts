@@ -145,6 +145,20 @@ export default {
     hours: {
       title: 'Hours of Operation:',
       value: 'Monday to Friday, 8:30am - 4:30pm Pacific Time'
+    },
+    // shown when app.config businessHelpContact is 'registries'
+    registries: {
+      tollFree: {
+        href: 'tel:+1-877-526-1526',
+        value: '1-877-526-1526'
+      },
+      victoriaOffice: {
+        href: 'tel:+1-250-387-7848',
+        value: '250-387-7848'
+      },
+      hours: {
+        value: 'Monday to Friday, 9:00am - 4:00pm Pacific Time'
+      }
     }
   },
   documentUpload: {
