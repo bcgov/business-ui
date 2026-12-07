@@ -281,6 +281,15 @@ test.describe('To Do list', () => {
       )
     })
 
+    test('a filing with no name is titled by its type in words', async ({ page }) => {
+      await setupDashboard(page, {
+        businessOverrides: company(),
+        tasks: [getFilingTask('dissolution', {}, { dissolutionType: 'voluntaryLiquidation' })]
+      })
+
+      await expect(item(page, 'dissolution').getByTestId('todo-item-title')).toHaveText('Dissolution')
+    })
+
     test('with a payment status the pay api has no description for is a plain draft', async ({ page }) => {
       await setupDashboard(page, {
         businessOverrides: company(),

@@ -58,7 +58,8 @@ export const useDashboardTodos = () => {
     business: businessIdentifier.value ? business.value as BusinessData : undefined,
     can,
     corpDescription: getCorpFullDescription(legalType.value as CorpTypeCd),
-    filingName: (type, subType, year, status) => getFilingName(type, subType, year, status) || '',
+    // a filing with no name gets its type in words
+    filingName: (type, subType, year, status) => getFilingName(type, subType, year, status) || camelCaseToWords(type),
     isAuthorized: permissionsStore.isAuthorized,
     isAuthorizedForFiling: type => permissionsStore.isAuthorizedByFilingType(type),
     isBaseCompany: isBaseCompany.value,
