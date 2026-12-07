@@ -41,8 +41,8 @@ const downloadAll = async () => {
 </script>
 
 <template>
-  <div data-testid="document-list">
-    <p v-if="!documents.length" class="ml-7 text-sm">
+  <div class="-ml-2.5" data-testid="document-list">
+    <p v-if="!documents.length" class="ml-2.5 text-sm">
       {{ $t('text.noDocumentsAvailable') }}
     </p>
     <div v-for="(document, index) in documents" :key="index">
@@ -57,6 +57,7 @@ const downloadAll = async () => {
           }"
         >
           <UButton
+            class="px-2.5"
             color="neutral"
             disabled
             :label="document.title"
@@ -67,6 +68,7 @@ const downloadAll = async () => {
       </template>
       <template v-else>
         <UButton
+          class="px-2.5"
           :disabled="downloadingIndex !== -1 || downloadingAll"
           :label="document.title"
           leading-icon="i-mdi-file-pdf-outline"
@@ -79,6 +81,7 @@ const downloadAll = async () => {
     <div>
       <UButton
         v-if="documents.length > 1 && !isLocked"
+        class="px-2.5"
         :color="isLocked ? 'neutral' : 'primary'"
         :disabled="downloadingIndex !== -1 || downloadingAll || isLocked"
         :label="$t('label.downloadAll')"

@@ -98,6 +98,7 @@ function changeAddress() {
       <template v-if="pendingCoa" #badge>
         <UTooltip :text="$t('tooltip.pendingAddressChange', { date: pendingCoaEffective })">
           <UBadge
+            class="bg-[#ffeb3b] text-neutral-highlighted"
             color="warning"
             data-testid="side-offices-pending-badge"
             :label="$t('badge.pending')"

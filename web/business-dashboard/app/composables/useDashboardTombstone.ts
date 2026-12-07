@@ -9,8 +9,14 @@ export const useDashboardTombstone = (loading: Ref<boolean>) => {
   const { business, businessContact, businessName } = storeToRefs(businessStore)
   const bootstrapStore = useBusinessBootstrapStore()
   const { getStateReason } = useBusinessStateReason()
-  const { getFilingName } = useFiling()
+  const permissionsStore = useBusinessPermissionsStore()
+  const { bootstrapDescription } = useBootstrapDescription()
   const { isFlagListed } = useDashboardFlags()
+  const { data: ledger } = useBusinessQuery().ledger(
+    () => business.value?.identifier || '',
+    undefined,
+    { enabled: () => !!business.value?.identifier }
+  )
 
   const notAvailable = t('label.notAvailable')
   const toLongDate = (date?: string | null) => {
@@ -27,19 +33,9 @@ export const useDashboardTombstone = (loading: Ref<boolean>) => {
   const isActive = computed(() => business.value?.state === EntityState.ACTIVE)
   const isInLimitedRestoration = computed(() => isActive.value && !!restorationExpiry.value)
 
-  const bootstrapDescription = computed(() => {
-    const { bootstrapFiling, bootstrapFilingStatus, bootstrapFilingType, bootstrapLegalType } = bootstrapStore
-    if (!bootstrapFiling || !bootstrapFilingType) {
-      return ''
-    }
-    const filingData = bootstrapFiling.filing[bootstrapFilingType] as { type?: FilingSubType } | undefined
-    const filingName = getFilingName(bootstrapFilingType, filingData?.type, undefined, bootstrapFilingStatus)
-    if (bootstrapFilingType === FilingType.AMALGAMATION_APPLICATION) {
-      return filingName
-    }
-    const doingBusinessAs = bootstrapLegalType === CorpTypeCd.SOLE_PROP ? ` / ${t('label.doingBusinessAs')}` : ''
-    return `${getCorpFullDescription(bootstrapLegalType)}${doingBusinessAs} ${filingName}`
-  })
+  // shown to those who can file the consent, while it has not expired
+  const hasConsentBadge = (type: 'consentAmalgamationOut' | 'consentContinuationOut', action: AuthorizedAction) =>
+    permissionsStore.isAuthorized(action) && hasActiveConsent(ledger.value?.filings || [], type)
 
   const subtitles = computed<ConnectTombstoneItem[]>(() => {
     if (!business.value) {
@@ -53,7 +49,6 @@ export const useDashboardTombstone = (loading: Ref<boolean>) => {
     ]
   })
 
-  // FUTURE: authorized to continue out / amalgamate out badges (need the ledger)
   const details = computed<ConnectTombstoneItem[]>(() => {
     if (!business.value) {
       return []
@@ -68,6 +63,12 @@ export const useDashboardTombstone = (loading: Ref<boolean>) => {
       ...(isInLimitedRestoration.value ? [{ badge: { label: t('badge.limitedRestoration') } }] : []),
       ...(isActive.value && business.value.inLiquidation
         ? [{ badge: { label: t('badge.inLiquidation'), color: 'warning' as const } }]
+        : []),
+      ...(isActive.value && hasConsentBadge('consentContinuationOut', AuthorizedAction.CONSENT_CONTINUATION_OUT_FILING)
+        ? [{ badge: { label: t('badge.authorizedToContinueOut') } }]
+        : []),
+      ...(isActive.value && hasConsentBadge('consentAmalgamationOut', AuthorizedAction.CONSENT_AMALGAMATION_OUT_FILING)
+        ? [{ badge: { label: t('badge.authorizedToAmalgamateOut') } }]
         : [])
     ]
   })

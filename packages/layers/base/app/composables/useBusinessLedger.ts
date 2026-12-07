@@ -11,6 +11,8 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
   })
 
   const ledgerItem = useState<BusinessLedgerItem>(`businessLedgerItem-${filing.filingId}`, createFilingState)
+  // the user may not read this filing's comments (403): not fetched again
+  const commentsDenied = useState<boolean>(`businessLedgerItem-${filing.filingId}-commentsDenied`, () => false)
 
   const isFilingType = (
     filingType?: FilingType,
@@ -176,28 +178,45 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
 
   const loadComments = async (): Promise<void> => {
     try {
-      if (ledgerItem.value.commentsCount && ledgerItem.value.commentsLink && !comments.value.length) {
+      if (
+        ledgerItem.value.commentsCount
+        && ledgerItem.value.commentsLink
+        && !comments.value.length
+        && !commentsDenied.value
+      ) {
         ledgerItem.value.comments = await getFilingComments(ledgerItem.value.commentsLink)
       }
     } catch (error) {
       ledgerItem.value.comments = []
+      commentsDenied.value = getErrorStatus(error) === 403
       console.info('loadComments() error =', error)
     }
   }
 
+  /** Adds a comment saved for the filing, so it shows without fetching the comments again. */
+  const addComment = (comment: BusinessComment) => {
+    ledgerItem.value.comments = [...comments.value, comment]
+    ledgerItem.value.commentsCount = (ledgerItem.value.commentsCount || 0) + 1
+  }
+
   const comments = computed(() => ledgerItem.value.comments || [])
+  const commentsCount = computed(() => ledgerItem.value.commentsCount || 0)
   // comments that are part of the filing
   const filingDetailComments = computed(() =>
     comments.value.filter(comment => comment.commentType === CommentType.FILING)
   )
-  // comments added by staff
-  const detailComments = computed(() =>
-    comments.value.filter(comment => comment.commentType !== CommentType.FILING)
+  // comments added by staff, newest first
+  const detailComments = computed(() => comments.value
+    .filter(comment => comment.commentType !== CommentType.FILING)
+    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
   )
   const documents = computed(() => ledgerItem.value.documents || [])
 
   return {
+    addComment,
     comments,
+    commentsCount,
+    commentsDenied,
     detailComments,
     filingDetailComments,
     documents,

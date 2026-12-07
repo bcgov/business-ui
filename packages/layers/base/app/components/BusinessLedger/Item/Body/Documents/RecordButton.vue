@@ -8,6 +8,7 @@ const openDocumentRecord = (documentId: string) => {
 
 <template>
   <UButton
+    class="-ml-2.5 px-2.5"
     :label="$t('label.manageDocumentRecord') + ' ' + documentId"
     variant="ghost"
     trailing-icon="i-mdi-open-in-new"

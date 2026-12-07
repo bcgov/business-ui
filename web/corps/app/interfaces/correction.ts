@@ -7,12 +7,6 @@
  * The CorrectionPayload contains the corrected data that will be submitted to the API.
  */
 
-/** The type of correction being filed */
-export enum CorrectionType {
-  CLIENT = 'CLIENT',
-  STAFF = 'STAFF'
-}
-
 /**
  * Payload interface for the correction filing data sent to/from the API.
  *

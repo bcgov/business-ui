@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 describe('flagListIncludes', () => {
   it.each([
     ['comma-separated string', 'BC, BEN ,ULC', 'BEN', true],
+    ['space-separated string', 'BC BEN ULC', 'BEN', true],
     ['array', ['BC', 'BEN'], 'BEN', true],
     ['substring of a listed value', 'CBEN,CC', 'BEN', false],
     ['substring in an array', ['BC1234567'], 'BC123', false],

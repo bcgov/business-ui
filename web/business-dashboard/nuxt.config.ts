@@ -25,6 +25,7 @@ export default defineNuxtConfig({
       'composables',
       'enums',
       'interfaces',
+      'services',
       'types',
       'utils'
     ]

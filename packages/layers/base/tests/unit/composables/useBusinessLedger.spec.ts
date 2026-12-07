@@ -9,11 +9,15 @@ const mockBusinessService = {
 mockNuxtImport('useBusinessService', () => () => mockBusinessService)
 
 /** Builds a comment of the given type. */
-const buildComment = (commentType: CommentType | undefined, comment = 'text') => ({
+const buildComment = (
+  commentType: CommentType | undefined,
+  comment = 'text',
+  timestamp = '2025-10-14T14:11:20.310185+00:00'
+) => ({
   comment,
   commentType,
   submitterDisplayName: 'BC Registries Staff',
-  timestamp: '2025-10-14T14:11:20.310185+00:00'
+  timestamp
 })
 
 /** Builds a minimal ledger item; each test uses a unique filingId to keep them separate. */
@@ -57,5 +61,66 @@ describe('useBusinessLedger - filing detail comments', () => {
 
     expect(filingDetailComments.value).toHaveLength(0)
     expect(detailComments.value.map(c => c.comment)).toEqual(['legacy comment'])
+  })
+})
+
+describe('useBusinessLedger - adding a saved comment', () => {
+  test('lists the detail comments newest first, the filing\'s own in the order given', () => {
+    const filing = buildFiling(1005, [
+      buildComment(CommentType.FILING, 'corrected on', '2025-01-01T00:00:00+00:00'),
+      buildComment(CommentType.STAFF, 'older note', '2025-02-01T00:00:00+00:00'),
+      buildComment(CommentType.FILING, 'reason', '2025-01-02T00:00:00+00:00'),
+      buildComment(CommentType.STAFF, 'newer note', '2025-03-01T00:00:00+00:00')
+    ])
+
+    const { detailComments, filingDetailComments } = useBusinessLedger(filing)
+
+    expect(detailComments.value.map(c => c.comment)).toEqual(['newer note', 'older note'])
+    expect(filingDetailComments.value.map(c => c.comment)).toEqual(['corrected on', 'reason'])
+  })
+
+  test('adds the saved comment first and counts it, without fetching', () => {
+    const filing = { ...buildFiling(1004, [buildComment(CommentType.STAFF, 'staff note')]), commentsCount: 1 }
+
+    const { addComment, commentsCount, detailComments } = useBusinessLedger(filing)
+    addComment(buildComment(CommentType.STAFF, 'new note', '2025-11-01T00:00:00+00:00'))
+
+    expect(detailComments.value.map(c => c.comment)).toEqual(['new note', 'staff note'])
+    expect(commentsCount.value).toBe(2)
+    // shared with the other users of the same ledger item
+    expect(useBusinessLedger(filing).commentsCount.value).toBe(2)
+    expect(mockBusinessService.getFilingComments).not.toHaveBeenCalled()
+  })
+})
+
+describe('useBusinessLedger - comments the user may not read', () => {
+  const buildFilingWithLink = (filingId: number) =>
+    ({ filingId, commentsCount: 2, commentsLink: 'comments-url' } as unknown as BusinessLedgerItem)
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test('marks the comments as denied after a 403 and does not fetch them again', async () => {
+    mockBusinessService.getFilingComments.mockRejectedValue({ response: { status: 403 } })
+    const { commentsDenied, comments, loadComments } = useBusinessLedger(buildFilingWithLink(2001))
+
+    await loadComments()
+    await loadComments()
+
+    expect(commentsDenied.value).toBe(true)
+    expect(comments.value).toEqual([])
+    expect(mockBusinessService.getFilingComments).toHaveBeenCalledTimes(1)
+  })
+
+  test('keeps trying after any other failure', async () => {
+    mockBusinessService.getFilingComments.mockRejectedValue({ response: { status: 500 } })
+    const { commentsDenied, loadComments } = useBusinessLedger(buildFilingWithLink(2002))
+
+    await loadComments()
+    await loadComments()
+
+    expect(commentsDenied.value).toBe(false)
+    expect(mockBusinessService.getFilingComments).toHaveBeenCalledTimes(2)
   })
 })

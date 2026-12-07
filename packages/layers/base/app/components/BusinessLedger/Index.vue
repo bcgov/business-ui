@@ -1,7 +1,9 @@
 <script setup lang="ts">
 const props = defineProps<{
+  addDetailFn?: LedgerAddDetailFn
   businessIdentifier: string
   filings: BusinessLedgerItem[]
+  getItemActionsFn?: LedgerItemActionsFn
   hideReceipts?: boolean
   incompleteBusiness?: boolean
   lockedDocuments?: boolean
@@ -15,6 +17,8 @@ provide<Ref<boolean>>('lockedDocuments', computed(() => props.lockedDocuments))
 provide<string | undefined>('lockedDocumentsText', props.lockedDocumentsTooltip)
 provide<Ref<boolean>>('showDocumentRecords', computed(() => props.showDocumentRecords))
 provide<OverrideGetDocumentDownloadFn | undefined>('overrideGetDocumentFn', props.overrideGetDocumentFn)
+provide<LedgerAddDetailFn | undefined>('addDetailFn', props.addDetailFn)
+provide<LedgerItemActionsFn | undefined>('getItemActionsFn', props.getItemActionsFn)
 provide<OverrideGetFilingDocumentUrlsFn | undefined>('overrideGetFilingDocumentsFn', props.overrideGetFilingDocumentsFn)
 
 // reset any existing ledger state
