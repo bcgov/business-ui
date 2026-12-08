@@ -30,6 +30,7 @@ export function getTransitionSchema(isStaff: boolean) {
   const schema = z.object({
     documentDelivery: getDocumentDeliverySchema().default(() => ({ completingPartyEmail: '' })),
     activeDirector: getActivePartySchema(),
+    activeOffice: getActiveOfficesSchema(),
     activeShareStructure: getActiveShareStructureSchema(),
     confirmOffices: z.boolean()
       .default(true)
@@ -50,6 +51,7 @@ export function getTransitionStep1Schema() {
   const t = useNuxtApp().$i18n.t
   return z.object({
     activeDirector: getActivePartySchema(),
+    activeOffice: getActiveOfficesSchema(),
     activeShareStructure: getActiveShareStructureSchema(),
     confirmOffices: z.boolean()
       .default(true)
