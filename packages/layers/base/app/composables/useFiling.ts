@@ -66,6 +66,7 @@ export const useFiling = () => {
         ? service.getResolutions(businessId, false, force)
         : undefined
 
+      // a user without access gets a 403 from some requests and a 401 from others: the 403 is the one to report
       const [
         _tombstoneInit,
         _businessInit,
@@ -76,7 +77,7 @@ export const useFiling = () => {
         shareClasses,
         nameTranslations,
         resolutions
-      ] = await Promise.all([
+      ] = await allOrForbidden([
         setFilingDefault(businessId, false),
         businessStore.init(businessId, false, false, force, true),
         draftPromise,

@@ -15,7 +15,7 @@ test.describe('Page init errors', () => {
       { status: 503, expectedText: 'Page Not Found' },
       { status: 500, expectedText: 'Page Not Found' },
       { status: 404, expectedText: 'Invalid Link' },
-      { status: 401, expectedText: 'Access Restricted' },
+      { status: 401, expectedText: 'Session Expired' },
       { status: 403, expectedText: 'Access Restricted' }
     ]
 

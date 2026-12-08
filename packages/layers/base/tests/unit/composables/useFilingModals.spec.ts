@@ -261,19 +261,19 @@ describe('useFilingModals', () => {
       expect(callArgs.buttons[0].to).toBe('http://brd-example/account/test-account-id')
     })
 
-    it('should show "Go to My Business Registry" button for a 401 error', async () => {
+    it('should show the "Cancel" and "Log In" buttons for a 401 error', async () => {
       const { openInitFilingErrorModal } = useFilingModals()
       const mockError = { statusCode: 401, message: 'Unauthorized' }
       await openInitFilingErrorModal(mockError)
 
       expect(mockErrorModalOpen).toHaveBeenCalledOnce()
       const callArgs = mockErrorModalOpen.mock.calls[0]![0]
-      expect(callArgs.buttons).toHaveLength(1)
-      expect(callArgs.buttons[0].label).toBe('Go to My Business Registry')
-      expect(callArgs.buttons[0].to).toBe('http://brd-example/account/test-account-id')
+      expect(callArgs.i18nPrefix).toBe('modal.error.filing.init')
+      expect(callArgs.buttons.map((button: ConnectModalButton) => button.label)).toEqual(['Cancel', 'Log In'])
+      expect(callArgs.buttons[0].to).toMatch(/decide-business$/)
     })
 
-    it('should show "Go to My Business Registry" button for a 403 error', async () => {
+    it('should show "Go to Business Registry Dashboard" button for a 403 error', async () => {
       const { openInitFilingErrorModal } = useFilingModals()
       const mockError = { statusCode: 403, message: 'Forbidden' }
       await openInitFilingErrorModal(mockError)
@@ -281,8 +281,8 @@ describe('useFilingModals', () => {
       expect(mockErrorModalOpen).toHaveBeenCalledOnce()
       const callArgs = mockErrorModalOpen.mock.calls[0]![0]
       expect(callArgs.buttons).toHaveLength(1)
-      expect(callArgs.buttons[0].label).toBe('Go to My Business Registry')
-      expect(callArgs.buttons[0].to).toBe('http://brd-example/account/test-account-id')
+      expect(callArgs.buttons[0].label).toBe('Go to Business Registry Dashboard')
+      expect(callArgs.buttons[0].to).toMatch(/dashboard$/)
     })
 
     describe('When draft is NOT present', () => {

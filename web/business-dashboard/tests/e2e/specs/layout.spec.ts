@@ -43,6 +43,48 @@ test.describe('Dashboard layout', () => {
     await expect(page.getByTestId('connect-tombstone-wrapper')).toContainText(DEFAULT_BUSINESS_NAME)
   })
 
+  test('loads the business again when the account is switched', async ({ page }) => {
+    await setupDashboard(page)
+    const tombstone = page.getByTestId('connect-tombstone-wrapper')
+    await expect(tombstone).toContainText(DEFAULT_BUSINESS_NAME)
+
+    const reloaded = page.waitForRequest(request =>
+      request.url().endsWith(`/businesses/${DEFAULT_IDENTIFIER}`) && request.headers()['account-id'] === '1223'
+    )
+    await page.locator('#account-options-button').click()
+    await page.getByRole('menuitem', { name: 'Test Tester 2' }).click()
+
+    await reloaded
+    await expect(tombstone).toContainText(DEFAULT_BUSINESS_NAME)
+  })
+
+  test('shows Invalid Link with one registry button when the business is not found', async ({ page }) => {
+    await setupDashboard(page, { navigate: false })
+    await page.route(businessUrl(), route => route.fulfill({ status: 404, json: {} }))
+
+    await page.goto(`./en-CA/${DEFAULT_IDENTIFIER}`)
+
+    const dialog = page.getByTestId('error-modal')
+    await expect(dialog.getByTestId('error-modal-title')).toHaveText('Invalid Link')
+    await expect(dialog.getByRole('button')).toHaveCount(0)
+    await expect(dialog.getByRole('link')).toHaveCount(1)
+    await expect(dialog.getByRole('link', { name: 'Go to My Business Registry' }))
+      .toHaveAttribute('href', /account\/1222$/)
+  })
+
+  test('shows Exit and Refresh Page when the business fails to load', async ({ page }) => {
+    await setupDashboard(page, { navigate: false })
+    await page.route(businessUrl(), route => route.fulfill({ status: 500, json: {} }))
+
+    await page.goto(`./en-CA/${DEFAULT_IDENTIFIER}`)
+
+    const dialog = page.getByTestId('error-modal')
+    await expect(dialog.getByTestId('error-modal-title')).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Exit' })).toHaveAttribute('href', /dashboard$/)
+    await expect(dialog.getByRole('button', { name: 'Refresh Page' })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0)
+  })
+
   test.describe('breadcrumb', () => {
     test('non-staff account', async ({ page }) => {
       await setupDashboard(page)

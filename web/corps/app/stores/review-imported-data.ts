@@ -47,7 +47,10 @@ export const useReviewImportedDataStore = defineStore('review-imported-data-stor
     // any other failed office fetch must not seed both offices as missing - the user would file over real addresses
     if (!('data' in addressResult)) {
       initializing.value = false
-      await modal.openInitFilingErrorModal(addressResult.error)
+      // no parties: initFiling failed too and has already shown its error
+      if (parties) {
+        await modal.openInitFilingErrorModal(addressResult.error)
+      }
       return
     }
 
