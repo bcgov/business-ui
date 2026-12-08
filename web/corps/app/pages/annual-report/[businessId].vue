@@ -77,6 +77,7 @@ const { filingText, onError, submitFiling } = useFilingPage({
         :loading="initializing"
         :empty-text="$t('label.noOffices')"
         :table-title="$t('label.officeAddresses')"
+        icon="i-bcreg-office-address"
       />
 
       <ManageParties
