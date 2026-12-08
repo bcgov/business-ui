@@ -1,4 +1,5 @@
-export const useFilingNavigation = (filingLabel?: string) => {
+/** @param filingLabel the last breadcrumb - a getter keeps it current when the label depends on loaded data */
+export const useFilingNavigation = (filingLabel?: MaybeRefOrGetter<string | undefined>) => {
   const t = useNuxtApp().$i18n.t
   const route = useRoute()
   const rtc = useRuntimeConfig().public
@@ -39,7 +40,7 @@ export const useFilingNavigation = (filingLabel?: string) => {
       external: true
     },
     {
-      label: filingLabel
+      label: toValue(filingLabel)
     }
   ])
 

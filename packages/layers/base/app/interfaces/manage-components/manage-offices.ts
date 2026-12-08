@@ -2,6 +2,8 @@ import type { ManageBaseProps } from '#business/app/interfaces'
 
 export type ManageOfficesProps = ManageBaseProps & {
   labelOverrides?: TableLabelOverrides
+  /** the table title icon, defaults to the mdi building (`i-mdi-domain`) */
+  icon?: string
   /**
    * hides Remove on the office sub form (always hidden for the correct variant) and in the table row actions,
    * including an added row, so an office the filing seeded and requires cannot be dropped

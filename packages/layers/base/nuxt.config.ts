@@ -54,7 +54,14 @@ export default defineNuxtConfig({
   icon: {
     clientBundle: {
       icons: []
-    }
+    },
+    // design system icons that have no mdi equivalent - used as `i-bcreg-<file-name>`
+    customCollections: [
+      {
+        prefix: 'bcreg',
+        dir: resolve('./app/assets/icons')
+      }
+    ]
   },
 
   alias: {

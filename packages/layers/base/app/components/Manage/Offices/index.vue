@@ -14,7 +14,8 @@ const {
   preventActions = false,
   actionPreventedSignal = 0,
   hideRemove = false,
-  addressFormProps
+  addressFormProps,
+  icon = 'i-mdi-domain'
 } = defineProps<ManageOfficesProps>()
 
 const emit = defineEmits<{
@@ -136,7 +137,7 @@ function onActionPrevented() {
     <ConnectPageSection
       :heading="{
         label: tableTitle,
-        icon: 'i-mdi-domain',
+        icon,
         ui: 'bg-shade-secondary px-4 py-3 sm:px-6 rounded-t-md text-base',
         level: sectionTitle ? 'h3' : 'h2'
       }"
