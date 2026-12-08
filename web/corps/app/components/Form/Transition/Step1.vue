@@ -13,7 +13,7 @@ const schema = z.object({
 type TAStep1Schema = z.output<typeof schema>
 
 // offices and directors are edited within the transition filing (no separate ledger item)
-// FUTURE: confirm whether directors can also be appointed / ceased in a transition
+// existing directors can be edited (name / address) but not appointed or ceased in a transition
 const directorAllowedActions = [ManageAllowedAction.NAME_CHANGE, ManageAllowedAction.ADDRESS_CHANGE]
 
 const formRef = useTemplateRef<Form<TAStep1Schema>>('ta-form-step-1')
