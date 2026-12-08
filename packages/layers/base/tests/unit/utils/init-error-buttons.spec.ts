@@ -15,15 +15,8 @@ describe('getInitErrorButtons', () => {
     expect(mockLogout).toHaveBeenCalledWith(window.location.href)
   })
 
-  it('403: Go to Business Registry Dashboard', () => {
-    const buttons = getInitErrorButtons(403)!
-
-    expect(buttons.map(button => button.label)).toEqual(['Go to Business Registry Dashboard'])
-    expect(buttons[0]!.to).toMatch(/dashboard$/)
-  })
-
-  it('404: Go to My Business Registry for the current account', () => {
-    const buttons = getInitErrorButtons(404)!
+  it.each([403, 404])('%s: Go to My Business Registry for the current account', (status) => {
+    const buttons = getInitErrorButtons(status)!
 
     expect(buttons.map(button => button.label)).toEqual(['Go to My Business Registry'])
     expect(buttons[0]!.to).toMatch(/account\/1222$/)

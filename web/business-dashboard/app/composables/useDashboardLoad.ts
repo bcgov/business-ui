@@ -129,8 +129,12 @@ export const useDashboardLoad = () => {
     }
   }
 
-  // the stores still hold what the previous account was given
-  watch(() => accountStore.currentAccount.id, () => load())
+  // account switched: the stores still hold what the previous account was given (logging out clears the id)
+  watch(() => accountStore.currentAccount.id, (accountId, previousId) => {
+    if (accountId && previousId) {
+      load()
+    }
+  })
 
   return { isTempReg, load, loading }
 }

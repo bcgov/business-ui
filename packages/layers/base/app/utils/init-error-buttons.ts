@@ -1,7 +1,7 @@
 /**
  * Error modal buttons for a refused or missing business; undefined for any other status (the caller's own buttons).
  * - 401, the login is no longer valid: Cancel / Log In
- * - 403, logged in without access: Go to Business Registry Dashboard
+ * - 403, logged in without access: Go to My Business Registry
  * - 404, no business behind the link: Go to My Business Registry
  */
 export function getInitErrorButtons(status?: number): ConnectModalButton[] | undefined {
@@ -15,10 +15,7 @@ export function getInitErrorButtons(status?: number): ConnectModalButton[] | und
       { label: t('label.logIn'), onClick: () => useConnectAuth().logout(window.location.href) }
     ]
   }
-  if (status === 403) {
-    return [{ external: true, label: t('label.goToBRD'), to: `${rtc.registryHomeUrl}dashboard` }]
-  }
-  if (status === 404) {
+  if (status === 403 || status === 404) {
     const accountId = useConnectAccountStore().currentAccount.id
     return [{ external: true, label: t('label.goToMyBusinessRegistry'), to: `${rtc.brdUrl}account/${accountId}` }]
   }
