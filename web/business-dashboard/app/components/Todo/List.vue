@@ -21,7 +21,7 @@ const expandedKey = ref<string>()
     </div>
     <div
       v-else-if="todos.length"
-      class="divide-y divide-line-muted overflow-hidden rounded-sm bg-shade-inverted"
+      class="space-y-1.5"
       data-testid="todo-list-items"
     >
       <TodoItem
