@@ -26,6 +26,7 @@ export default {
     addToLedgerOpt: 'Add to ledger (Optional)',
     chooseAnEndDate: 'Choose an end date',
     confirm: 'Confirm',
+    confirmAndPay: 'Confirm and Pay',
     correctionComment: 'Correction Detail Comment',
     courtOrderDocument: 'Court Order Document',
     delayDate: 'Delay the Time of Dissolution or Cancellation',
@@ -67,6 +68,7 @@ export default {
     },
     annualReport: {
       arDate: 'Annual Report Date',
+      breadcrumb: '{year} Annual Report',
       desc: 'Review the information below. If any updates are needed, complete this Annual Report first, then file a {boldStart}Notice of Change of Directors{boldEnd} or {boldStart}Notice of Change of Address{boldEnd}.',
       feeCode: 'BCANN',
       feeLabel: 'Annual Report',
