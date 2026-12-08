@@ -32,7 +32,7 @@ interface FilingPageOptions<T> {
   filingSubType?: T
   /** The UForm id the submit button targets. */
   formId: string
-  /** The i18n group holding desc/h1/title, eg 'page.changeOfDirectors'. */
+  /** The i18n group holding desc/h1/title (and an optional breadcrumb label), eg 'page.changeOfDirectors'. */
   i18nPrefix: string
   /** Named params the desc/h1/title keys interpolate (eg the annual report year). */
   i18nParams?: MaybeRefOrGetter<Record<string, unknown>>
@@ -72,7 +72,7 @@ export function useFilingPage<T = string>(options: FilingPageOptions<T>) {
     submitGuard = 'alert'
   } = options
 
-  const t = useNuxtApp().$i18n.t
+  const { t, te } = useNuxtApp().$i18n
   const route = useRoute()
   const urlParams = useUrlSearchParams('history')
   const modal = useFilingModals()
@@ -86,11 +86,15 @@ export function useFilingPage<T = string>(options: FilingPageOptions<T>) {
     : urlParams.draft as string | undefined
   const viewOnly = useFilingViewMode(options.filedByStaff, () => !!draftId, options.filingType)
 
+  // the optional `breadcrumb` key names the filing in the breadcrumb when the h1 reads as an action
+  const breadcrumbKey = `${options.i18nPrefix}.breadcrumb`
   const filingText = computed(() => {
     const params = toValue(options.i18nParams) ?? {}
+    const h1 = t(`${options.i18nPrefix}.h1`, params)
     return {
+      breadcrumb: te(breadcrumbKey) ? t(breadcrumbKey, params) : h1,
       desc: t(`${options.i18nPrefix}.desc`, params),
-      h1: t(`${options.i18nPrefix}.h1`, params),
+      h1,
       title: t(`${options.i18nPrefix}.title`, params)
     }
   })
@@ -99,7 +103,8 @@ export function useFilingPage<T = string>(options: FilingPageOptions<T>) {
     title: filingText.value.title
   })
 
-  const { breadcrumbs, dashboardUrl } = useFilingNavigation(filingText.value.h1)
+  // a getter - the breadcrumb is set after the store init, when params like the annual report year are loaded
+  const { breadcrumbs, dashboardUrl } = useFilingNavigation(() => filingText.value.breadcrumb)
 
   const {
     hasChanges,

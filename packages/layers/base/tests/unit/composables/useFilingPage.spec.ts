@@ -26,7 +26,10 @@ mockNuxtImport('useNuxtApp', async (original) => {
     legacy: false,
     locale: 'en-CA',
     messages: {
-      'en-CA': { ...enCA, page: { annualReport: { h1: 'Annual Report {year}' } } },
+      'en-CA': {
+        ...enCA,
+        page: { annualReport: { breadcrumb: '{year} Annual Report', h1: 'File {year} Annual Report' } }
+      },
       'fr-CA': {}
     },
     missing: (_, key) => key
@@ -63,10 +66,10 @@ mockNuxtImport('useConnectButtonControl', () => () => ({
 }))
 
 const mockFilingNavigation = vi.fn()
-mockNuxtImport('useFilingNavigation', () => (label?: string) => {
+mockNuxtImport('useFilingNavigation', () => (label?: MaybeRefOrGetter<string | undefined>) => {
   mockFilingNavigation(label)
   return {
-    breadcrumbs: computed(() => [{ label }]),
+    breadcrumbs: computed(() => [{ label: toValue(label) }]),
     dashboardUrl: computed(() => 'http://dashboard/BC1234567')
   }
 })
@@ -125,6 +128,7 @@ describe('useFilingPage', () => {
       const { filingText } = useFilingPage(getOptions({ i18nPrefix: 'text.filingPrefix' }))
 
       expect(filingText.value).toEqual({
+        breadcrumb: 'text.filingPrefix.h1',
         desc: 'text.filingPrefix.desc',
         h1: 'text.filingPrefix.h1',
         title: 'text.filingPrefix.title'
@@ -138,10 +142,23 @@ describe('useFilingPage', () => {
         i18nParams: () => ({ year: year.value })
       }))
 
-      expect(filingText.value.h1).toBe('Annual Report 2025')
+      expect(filingText.value.h1).toBe('File 2025 Annual Report')
 
       year.value = 2026
-      expect(filingText.value.h1).toBe('Annual Report 2026')
+      expect(filingText.value.h1).toBe('File 2026 Annual Report')
+    })
+
+    it('uses the breadcrumb key over the h1 and keeps the breadcrumb label current', () => {
+      const year = ref<number | ''>('')
+      const { filingText, breadcrumbs } = useFilingPage(getOptions({
+        i18nPrefix: 'page.annualReport',
+        i18nParams: () => ({ year: year.value })
+      }))
+
+      // the year is loaded by the store init, after the page setup
+      year.value = 2026
+      expect(filingText.value.breadcrumb).toBe('2026 Annual Report')
+      expect(breadcrumbs.value.at(-1)?.label).toBe('2026 Annual Report')
     })
 
     it('ignores the i18n params on a key without a placeholder', () => {
@@ -154,7 +171,8 @@ describe('useFilingPage', () => {
       useFilingPage(getOptions())
 
       expect(mockHead).toHaveBeenCalledWith({ title: 'page.changeOfDirectors.title' })
-      expect(mockFilingNavigation).toHaveBeenCalledWith('page.changeOfDirectors.h1')
+      // the breadcrumb falls back to the h1 when the page group has no breadcrumb key
+      expect(toValue(mockFilingNavigation.mock.calls[0]?.[0])).toBe('page.changeOfDirectors.h1')
     })
   })
 
