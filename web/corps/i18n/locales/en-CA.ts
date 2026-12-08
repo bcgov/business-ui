@@ -190,6 +190,7 @@ export default {
       locationOutsideBc: 'AGM location must be outside B.C.'
     },
     appointmentDateBeforeFounding: 'Appointment date cannot be before the business founding date.',
+    appointmentDateInFuture: 'Appointment date cannot be in the future.',
     cessationDateInFuture: 'Cessation date cannot be in the future.',
     date: {
       invalid: 'Please enter a valid date.',
