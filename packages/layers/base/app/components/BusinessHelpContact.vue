@@ -2,19 +2,20 @@
 defineProps<{ hideHeader?: boolean }>()
 
 const { t } = useI18n()
+const numbers = useAppConfig().businessHelpContact === 'maximus' ? 'contactInfo.maximus' : 'contactInfo'
 
 const contact: ConnectContactItem[] = [
   {
     type: 'phone',
     title: t('contactInfo.tollFree.title'),
-    value: t('contactInfo.tollFree.value'),
-    href: t('contactInfo.tollFree.href')
+    value: t(`${numbers}.tollFree.value`),
+    href: t(`${numbers}.tollFree.href`)
   },
   {
     type: 'phone',
     title: t('contactInfo.victoriaOffice.title'),
-    value: t('contactInfo.victoriaOffice.value'),
-    href: t('contactInfo.victoriaOffice.href')
+    value: t(`${numbers}.victoriaOffice.value`),
+    href: t(`${numbers}.victoriaOffice.href`)
   },
   {
     type: 'email',
@@ -34,7 +35,7 @@ const contact: ConnectContactItem[] = [
         </strong>
       </p>
       <p>
-        {{ $t('contactInfo.hours.value') }}
+        {{ $t(`${numbers}.hours.value`) }}
       </p>
     </div>
     <ConnectContactDisplay :contact />

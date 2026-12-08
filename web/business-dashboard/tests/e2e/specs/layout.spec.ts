@@ -1,5 +1,15 @@
 import { test, expect } from '@playwright/test'
-import { businessUrl, DEFAULT_BUSINESS_NAME, DEFAULT_IDENTIFIER, scanA11y, setupDashboard } from '../test-utils'
+import {
+  businessUrl, DEFAULT_BUSINESS_NAME, DEFAULT_IDENTIFIER, getFilingTask, getNewTask, ledgerItem, ledgerItems,
+  openLedgerItem, scanA11y, setupDashboard
+} from '../test-utils'
+
+// known upstream layer gaps, not app markup
+// - account options button: aria-label does not contain the visible account name
+// - region rule: system banner and tombstone sit outside a landmark in ConnectLayout
+// - business alerts: the view details button is nested in the accordion trigger (layer BusinessAlerts)
+const A11Y_EXCLUDED = ['#account-options-button', '[data-testid="business-alerts"]']
+const A11Y_DISABLED_RULES = ['region']
 
 test.describe('Dashboard layout', () => {
   test('renders the header, breadcrumb, tombstone and footer', async ({ page }) => {
@@ -53,10 +63,22 @@ test.describe('Dashboard layout', () => {
     await setupDashboard(page)
     await expect(page.getByTestId('connect-tombstone-wrapper')).toContainText(DEFAULT_BUSINESS_NAME)
 
-    // known upstream layer gaps, not app markup
-    // - account options button: aria-label does not contain the visible account name
-    // - region rule: system banner and tombstone sit outside a landmark in ConnectLayout
-    // - business alerts: the view details button is nested in the accordion trigger (layer BusinessAlerts)
-    await scanA11y(page, ['#account-options-button', '[data-testid="business-alerts"]'], ['region'])
+    await scanA11y(page, A11Y_EXCLUDED, A11Y_DISABLED_RULES)
+  })
+
+  test('passes accessibility with to-dos, an open to-do and an open filing', async ({ page }) => {
+    await setupDashboard(page, {
+      accountType: 'STAFF',
+      ledgerItems: [ledgerItem('changeOfAddress'), ledgerItem('annualReport')],
+      tasks: [
+        getNewTask('annualReport', { ARFilingYear: 2025, arDueDate: '2025-04-09' }),
+        getFilingTask('changeOfAddress', { status: 'PENDING' })
+      ]
+    })
+    await expect(page.getByTestId('todo-list-title')).toHaveText('To Do (2)')
+    await page.getByTestId('todo-item-toggle').first().click()
+    await openLedgerItem(ledgerItems(page).first())
+
+    await scanA11y(page, A11Y_EXCLUDED, A11Y_DISABLED_RULES)
   })
 })

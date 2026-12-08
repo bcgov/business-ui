@@ -15,6 +15,7 @@ const hideEffectiveDateFilings = [
   FilingType.COURT_ORDER
 ]
 const showEffectiveAs = !hideEffectiveDateFilings.includes(filing.name)
+  && !isFilingStatus(FilingStatus.REJECTED)
   && !isFilingStatus(FilingStatus.WITHDRAWN)
 
 /** Whether to hide the tooltip (which effectively hides the effective time). */

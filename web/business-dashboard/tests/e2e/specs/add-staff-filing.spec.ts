@@ -1,22 +1,17 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import type { BusinessOverride } from '#test-mocks'
 import {
-  DEFAULT_BUSINESS_NAME, DRAFT_FILING_ID, mockFilingApp, mockFilingPost, setupDashboard, waitForFilingPost
+  allowedActions, DEFAULT_BUSINESS_NAME, DRAFT_FILING_ID, mockFilingApp, mockFilingPost, setupDashboard,
+  waitForFilingPost
 } from '../test-utils'
 
-type Filing = { name: string, type?: string }
-
-const STAFF_FILINGS: Filing[] = [
+const STAFF_FILINGS: ActionFiling[] = [
   { name: 'adminFreeze' },
   { name: 'courtOrder' },
   { name: 'dissolution', type: 'administrative' },
   { name: 'registrarsNotation' },
   { name: 'registrarsOrder' }
 ]
-const allowedFilings = (filingTypes: Filing[]): BusinessOverride =>
-  // @ts-expect-error the override type does not cover nested objects
-  ({ key: 'allowedActions', value: { filing: { filingTypes } } })
 
 const item = (page: Page, id: string) => page.getByTestId(`staff-filing-${id}`)
 const dialog = (page: Page) => page.getByRole('dialog')
@@ -85,7 +80,7 @@ test.describe('Add Staff Filing menu', () => {
     await setupDashboard(page, {
       businessOverrides: [
         { key: 'legalType', value: 'SP' },
-        allowedFilings([...STAFF_FILINGS, { name: 'conversion' }])
+        allowedActions([...STAFF_FILINGS, { name: 'conversion' }])
       ]
     })
 
@@ -102,7 +97,7 @@ test.describe('Add Staff Filing menu', () => {
     await setupDashboard(page, {
       businessOverrides: [
         { key: 'state', value: 'HISTORICAL' },
-        allowedFilings([
+        allowedActions([
           { name: 'courtOrder' },
           { name: 'putBackOn' },
           { name: 'registrarsNotation' },
@@ -135,7 +130,7 @@ test.describe('Add Staff Filing menu', () => {
   test('an item the business cannot file now is disabled', async ({ page }) => {
     await setupDashboard(page, {
       allowable: STAFF_FILINGS,
-      businessOverrides: [allowedFilings(STAFF_FILINGS.filter(filing => filing.name !== 'courtOrder'))]
+      businessOverrides: [allowedActions(STAFF_FILINGS.filter(filing => filing.name !== 'courtOrder'))]
     })
 
     await openMenu(page)
@@ -362,7 +357,7 @@ test('restore company: a restoration draft without a type, then the create app',
     { name: 'restoration', type: 'limitedRestoration' }
   ]
   await setupDashboard(page, {
-    businessOverrides: [{ key: 'state', value: 'HISTORICAL' }, allowedFilings(restorations)],
+    businessOverrides: [{ key: 'state', value: 'HISTORICAL' }, allowedActions(restorations)],
     permissions: ['RESTORATION_REINSTATEMENT_FILING']
   })
   await mockFilingPost(page, { draft: true })

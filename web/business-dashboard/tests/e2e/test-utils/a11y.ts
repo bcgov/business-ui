@@ -8,6 +8,10 @@ export async function scanA11y(page: Page, exclude: string[] = [], disabledRules
     (axe, selector) => axe.exclude(selector),
     new AxeBuilder({ page }).disableRules(disabledRules)
   )
+  // a panel still fading in fails the contrast rule
+  await page.evaluate(() => Promise.allSettled(document.getAnimations()
+    .filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
+    .map(animation => animation.finished)))
   const accessibilityScanResults = await builder.analyze()
 
   expect(accessibilityScanResults.violations).toEqual([])

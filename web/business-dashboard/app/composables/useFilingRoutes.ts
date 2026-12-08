@@ -40,5 +40,5 @@ export const useFilingRoutes = () => {
   const goToFiling = (name: FilingRouteName, ctx?: Partial<FilingRouteContext>) =>
     navigateTo(routeUrl(name, ctx), { external: true })
 
-  return { addressChangeUrl, goToFiling, isMigrated, partyChangeUrl, routeUrl }
+  return { addressChangeUrl, goToFiling, isDirectorChangeMigrated, isMigrated, partyChangeUrl, routeUrl, toUrl }
 }

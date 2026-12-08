@@ -3,19 +3,13 @@ import type { Page } from '@playwright/test'
 import { getBusinessAddressesMock, getCommentsMock, getPermissionsMock } from '#test-mocks'
 import type { BusinessOverride } from '#test-mocks'
 import {
-  businessUrl, getBusinessOfficeMock, mockFilingApp, mockFilingPost, setupDashboard, waitForFilingPost
+  allowedActions, businessUrl, getBusinessOfficeMock, mockFilingApp, mockFilingPost, setupDashboard,
+  waitForFilingPost, withoutPermissions
 } from '../test-utils'
 
 const staffPermissions = getPermissionsMock().authorizedPermissions
-const withoutPermissions = (...removed: string[]) =>
-  staffPermissions.filter(permission => !removed.includes(permission))
 
 /** The business's allowed actions: the filings it may file now, plus any other allowed action. */
-const allowedActions = (filingTypes: ActionFiling[], extra: Partial<AllowedActions> = {}) => ({
-  key: 'allowedActions',
-  value: { digitalBusinessCard: false, filing: { filingSubmissionLink: '', filingTypes }, viewAll: false, ...extra }
-}) as unknown as BusinessOverride
-
 const voluntaryDissolution: ActionFiling = { name: 'dissolution', type: 'voluntary' }
 const goodStanding: BusinessOverride = { key: 'goodStanding', value: true }
 
@@ -161,6 +155,31 @@ test.describe('Tombstone links', () => {
       await link(page, 'comments-btn').click()
       await expect(page.getByTestId('comment-list').getByRole('listitem').first()).toContainText('Test comment')
       expect(fetches).toBe(1)
+    })
+
+    test('an empty or too long comment is not saved, and the panel closes with its X', async ({ page }) => {
+      const posts: string[] = []
+      page.on('request', (request) => {
+        if (request.method() === 'POST' && request.url().endsWith('/businesses/BC1234567/comments')) {
+          posts.push(request.url())
+        }
+      })
+      await setupDashboard(page)
+      await link(page, 'comments-btn').click()
+      const panel = page.getByTestId('comment-modal')
+
+      await page.getByTestId('comment-save-btn').click()
+      await expect(panel).toContainText('Enter a comment.')
+
+      await page.getByTestId('comment-textarea').fill('a'.repeat(2002))
+      await expect(panel).not.toContainText('Enter a comment.')
+      await expect(panel).toContainText('2 characters over the limit')
+      await page.getByTestId('comment-save-btn').click()
+      await expect(panel).toBeVisible()
+      expect(posts).toEqual([])
+
+      await panel.getByRole('button', { name: 'Close' }).click()
+      await expect(panel).not.toBeAttached()
     })
 
     test('no button, and no comments request, without STAFF_COMMENTS', async ({ page }) => {

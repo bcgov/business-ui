@@ -30,6 +30,8 @@ export interface DashboardSetup {
   accountType?: AccountType
   /** default: registered and records offices */
   addresses?: ApiEntityOfficeAddress
+  /** other accounts' requests to manage the business; default: none */
+  affiliationRequests?: AffiliationInvitation[]
   /** filings the legal type could file in its state; default: the business's own allowed filings */
   allowable?: ActionFiling[]
   businessOverrides?: BusinessOverride[]
@@ -37,12 +39,16 @@ export interface DashboardSetup {
   documents?: BusinessFilingDocumentUrls
   flags?: FlagOverrides
   identifier?: string
+  /** the account has the Competent Authority search product */
+  isCompetentAuthority?: boolean
   /** default: empty ledger */
   ledgerItems?: LedgerMockItem[]
   /** false: mocks only, the test navigates itself */
   navigate?: boolean
   /** default: three directors */
   parties?: OrgPerson[]
+  /** pay api descriptions by payment status code; default: none */
+  payErrors?: Record<string, PayError>
   /** default: the staff permissions */
   permissions?: string[]
   /** default: no tasks */
@@ -51,7 +57,11 @@ export interface DashboardSetup {
 
 export interface TempDashboardSetup {
   accountType?: AccountType
+  /** replaces the filing's own data (e.g. offices, parties) */
+  filingData?: Record<string, unknown>
   flags?: FlagOverrides
+  /** over the filing's header */
+  headerOverrides?: Record<string, unknown>
   /** business identifier written into the filing (the filer sets the real one on completion) */
   filingBusinessIdentifier?: string
   /** default: incorporationApplication */
@@ -59,6 +69,8 @@ export interface TempDashboardSetup {
   nameRequestOverrides?: NameRequestOverride[]
   navigate?: boolean
   status?: string
+  /** adds a notice of withdrawal in this status to the filing */
+  withdrawalStatus?: string
 }
 
 export const businessUrl = (identifier = DEFAULT_IDENTIFIER) => `**/api/v2/businesses/${identifier}`
@@ -93,7 +105,8 @@ async function mockAccount(
   page: Page,
   accountType: AccountType,
   flags: FlagOverrides = {},
-  permissions: string[] = getPermissionsMock().authorizedPermissions
+  permissions: string[] = getPermissionsMock().authorizedPermissions,
+  isCompetentAuthority = false
 ) {
   await mockKeycloak(page)
   await mockLdarkly(page)
@@ -112,6 +125,11 @@ async function mockAccount(
   await page.route('**/users/@me', async (route) => {
     await route.fulfill({ json: { userTerms: { isTermsOfUseAccepted: true } } })
   })
+  await page.route('**/orgs/*/products', async (route) => {
+    await route.fulfill({
+      json: isCompetentAuthority ? [{ code: 'CA_SEARCH', subscriptionStatus: 'ACTIVE' }] : []
+    })
+  })
 }
 
 /** Mocks what an opened ledger item fetches: its document list, each document and its comments. */
@@ -128,17 +146,48 @@ async function mockFilingDetails(page: Page, documents: BusinessFilingDocumentUr
   })
 }
 
-/** A task for a filing that is paid but not processed by the filer yet. */
-export function getPendingPaidTask(name: string, filingId = 9001, identifier = DEFAULT_IDENTIFIER): TaskItem {
-  const header = {
-    ...getBootstrapMock().filing.header,
-    filingId,
-    name: name as FilingType,
-    paymentStatusCode: 'COMPLETED' as PaymentStatus,
-    status: 'PENDING' as FilingStatus
-  }
-  return { enabled: true, order: 1, task: { filing: { business: { identifier }, header, [name]: {} } } }
+const taskHeader = (name: string, overrides: Record<string, unknown>) => ({
+  ...getBootstrapMock().filing.header,
+  filingId: 9001,
+  name: name as FilingType,
+  paymentStatusCode: undefined,
+  paymentToken: undefined,
+  status: 'DRAFT' as FilingStatus,
+  ...overrides
+}) as unknown as FilingHeaderResponse
+
+/** A task for a filing that was started: a draft unless the header overrides say otherwise. */
+export function getFilingTask(
+  name: string,
+  headerOverrides: Record<string, unknown> = {},
+  data: Record<string, unknown> = {},
+  enabled = true,
+  identifier = DEFAULT_IDENTIFIER
+): TaskItem {
+  const business = { identifier }
+  return { enabled, order: 1, task: { filing: { business, header: taskHeader(name, headerOverrides), [name]: data } } }
 }
+
+/** A task for a filing the business has to make. */
+export function getNewTask(name: string, headerOverrides: Record<string, unknown> = {}, enabled = true): TaskItem {
+  const business = { identifier: DEFAULT_IDENTIFIER }
+  const header = taskHeader(name, { filingId: undefined, status: 'NEW', ...headerOverrides })
+  return { enabled, order: 1, task: { todo: { business, header } } }
+}
+
+/** A task for a filing that is paid but not processed by the filer yet. */
+export const getPendingPaidTask = (name: string, filingId = 9001): TaskItem =>
+  getFilingTask(name, { filingId, paymentStatusCode: 'COMPLETED', status: 'PENDING' })
+
+/** The staff permissions without the given ones. */
+export const withoutPermissions = (...removed: string[]) =>
+  getPermissionsMock().authorizedPermissions.filter(permission => !removed.includes(permission))
+
+/** The business override that sets what the business may file now. */
+export const allowedActions = (filingTypes: ActionFiling[], extra: Partial<AllowedActions> = {}) => ({
+  key: 'allowedActions',
+  value: { digitalBusinessCard: false, filing: { filingSubmissionLink: '', filingTypes }, viewAll: false, ...extra }
+}) as unknown as BusinessOverride
 
 /** The default parties, all holding the given role (optionally ceased). */
 export function getPartiesWithRole(roleType: string, count = 3, cessationDate: string | null = null) {
@@ -159,14 +208,17 @@ export async function setupDashboard(page: Page, setup: DashboardSetup = {}) {
   const {
     accountType = 'PREMIUM',
     addresses = getBusinessAddressesMock(),
+    affiliationRequests = [],
     allowable,
     businessOverrides = [],
     documents = (getDocumentsMock() as unknown as { documents: BusinessFilingDocumentUrls }).documents,
     flags,
     identifier = DEFAULT_IDENTIFIER,
+    isCompetentAuthority,
     ledgerItems = [],
     navigate = true,
     parties = getPartiesMock().parties,
+    payErrors = {},
     permissions,
     tasks = []
   } = setup
@@ -179,7 +231,15 @@ export async function setupDashboard(page: Page, setup: DashboardSetup = {}) {
   const business = getBusinessMock(overrides).business as unknown as BusinessData
   const filingTypes = allowable || business.allowedActions?.filing?.filingTypes || []
 
-  await mockAccount(page, accountType, flags, permissions)
+  await mockAccount(page, accountType, flags, permissions, isCompetentAuthority)
+  await page.route('**/affiliationInvitations?*', async (route) => {
+    await route.fulfill({ json: { affiliationInvitations: affiliationRequests } })
+  })
+  await page.route('**/codes/errors/*', async (route) => {
+    const payError = payErrors[route.request().url().split('/').pop() || '']
+    // the pay api answers a code it does not know with an empty object
+    await route.fulfill({ json: payError || {} })
+  })
   await page.route('**/api/v2/businesses/allowable/**', async (route) => {
     await route.fulfill({ json: { couldFile: { filing: { filingTypes } } } })
   })
@@ -235,13 +295,25 @@ export async function setupTempDashboard(page: Page, setup: TempDashboardSetup =
   const {
     accountType = 'PREMIUM',
     filingBusinessIdentifier = TEMP_IDENTIFIER,
+    filingData,
     filingType,
     flags,
+    headerOverrides = {},
     nameRequestOverrides = [],
     navigate = true,
-    status = 'DRAFT'
+    status = 'DRAFT',
+    withdrawalStatus
   } = setup
   const filing = getTempFilingMock(status, filingBusinessIdentifier, filingType)
+  Object.assign(filing.filing.header, headerOverrides)
+  if (withdrawalStatus) {
+    filing.filing.noticeOfWithdrawal = getFilingTask(
+      'noticeOfWithdrawal', { status: withdrawalStatus }, {}, true, TEMP_IDENTIFIER
+    ).task
+  }
+  if (filingData) {
+    (filing.filing as unknown as Record<string, unknown>)[filing.filing.header.name] = filingData
+  }
 
   await mockAccount(page, accountType, flags)
   await page.route(tempFilingsUrl, async (route) => {

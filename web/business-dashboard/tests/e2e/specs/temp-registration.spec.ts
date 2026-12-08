@@ -31,58 +31,68 @@ test.describe('Temporary registration dashboard', () => {
     await expect(page.getByTestId('tombstone-side-details')).toContainText(COMPLETED_IDENTIFIER)
   })
 
+  test('completed filing that still carries its temporary number stays on the temp dashboard', async ({ page }) => {
+    await setupTempDashboard(page, { status: 'COMPLETED' })
+
+    await expect(page).toHaveURL(new RegExp(`/en-CA/${TEMP_IDENTIFIER}$`))
+    await expect(page.getByTestId('ledger-history-title')).toHaveText('History (1)')
+  })
+
   test.describe('affiliation lag', () => {
-    test('retries a 401 on the temp filing fetch', async ({ page }) => {
-      await setupTempDashboard(page, { navigate: false, status: 'PAID' })
-      let calls = 0
-      await page.route(tempFilingsUrl, async (route) => {
-        calls += 1
-        if (calls === 1) {
-          await route.fulfill({ status: 401, json: {} })
-        } else {
-          await route.fulfill({ json: getTempFilingMock('PAID') })
-        }
+    // 403: logged in without access; 401: the same from LEAR versions before that
+    for (const status of [401, 403]) {
+      test(`retries a ${status} on the temp filing fetch`, async ({ page }) => {
+        await setupTempDashboard(page, { navigate: false, status: 'PAID' })
+        let calls = 0
+        await page.route(tempFilingsUrl, async (route) => {
+          calls += 1
+          if (calls === 1) {
+            await route.fulfill({ status, json: {} })
+          } else {
+            await route.fulfill({ json: getTempFilingMock('PAID') })
+          }
+        })
+
+        await page.goto(`./en-CA/${TEMP_IDENTIFIER}`)
+
+        await expect(page.getByTestId('connect-tombstone-wrapper')).toContainText('LUCAS DEV BEN 0926 INC.')
+        await expect(page.getByRole('dialog')).toBeHidden()
+        expect(calls).toBe(2)
       })
 
-      await page.goto(`./en-CA/${TEMP_IDENTIFIER}`)
+      test(`retries a ${status} on the business fetch after the completed filing redirect`, async ({ page }) => {
+        await setupDashboard(page, { identifier: COMPLETED_IDENTIFIER, navigate: false })
+        let calls = 0
+        await page.route(businessUrl(COMPLETED_IDENTIFIER), async (route) => {
+          calls += 1
+          if (calls === 1) {
+            await route.fulfill({ status, json: {} })
+          } else {
+            await route.fallback()
+          }
+        })
 
-      await expect(page.getByTestId('connect-tombstone-wrapper')).toContainText('LUCAS DEV BEN 0926 INC.')
-      await expect(page.getByRole('dialog')).toBeHidden()
-      expect(calls).toBe(2)
-    })
+        await page.goto(`./en-CA/${COMPLETED_IDENTIFIER}?bootstrap=${TEMP_IDENTIFIER}`)
 
-    test('retries a 401 on the business fetch after the completed filing redirect', async ({ page }) => {
-      await setupDashboard(page, { identifier: COMPLETED_IDENTIFIER, navigate: false })
-      let calls = 0
-      await page.route(businessUrl(COMPLETED_IDENTIFIER), async (route) => {
-        calls += 1
-        if (calls === 1) {
-          await route.fulfill({ status: 401, json: {} })
-        } else {
-          await route.fallback()
-        }
+        await expect(page.getByTestId('tombstone-side-details')).toContainText(COMPLETED_IDENTIFIER)
+        await expect(page.getByRole('dialog')).toBeHidden()
+        expect(calls).toBe(2)
       })
 
-      await page.goto(`./en-CA/${COMPLETED_IDENTIFIER}?bootstrap=${TEMP_IDENTIFIER}`)
+      test(`shows the error dialog, without retrying, on a ${status} for a normal business load`, async ({ page }) => {
+        await setupDashboard(page, { navigate: false })
+        let calls = 0
+        await page.route(businessUrl(), async (route) => {
+          calls += 1
+          await route.fulfill({ status, json: {} })
+        })
 
-      await expect(page.getByTestId('tombstone-side-details')).toContainText(COMPLETED_IDENTIFIER)
-      await expect(page.getByRole('dialog')).toBeHidden()
-      expect(calls).toBe(2)
-    })
+        await page.goto('./en-CA/BC1234567')
 
-    test('shows the error dialog, without retrying, on a 401 for a normal business load', async ({ page }) => {
-      await setupDashboard(page, { navigate: false })
-      let calls = 0
-      await page.route(businessUrl(), async (route) => {
-        calls += 1
-        await route.fulfill({ status: 401, json: {} })
+        await expect(page.getByRole('dialog')).toContainText('Access Restricted')
+        await page.waitForTimeout(2000)
+        expect(calls).toBe(1)
       })
-
-      await page.goto('./en-CA/BC1234567')
-
-      await expect(page.getByRole('dialog')).toContainText('Access Restricted')
-      await page.waitForTimeout(2000)
-      expect(calls).toBe(1)
-    })
+    }
   })
 })

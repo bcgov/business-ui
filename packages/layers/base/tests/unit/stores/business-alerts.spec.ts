@@ -26,6 +26,42 @@ describe('useBusinessStore businessAlerts', () => {
     })
   })
 
+  it('passes the amalgamation details: resulting name, staff filing and the businesses involved', () => {
+    const store = useBusinessStore()
+    const data = {
+      amalgamatingBusinesses: [
+        { identifier: 'BC1234567', name: 'THIS ONE LTD.' },
+        { identifier: 'A0012345', legalName: 'FOREIGN INC.' }
+      ],
+      filingId: 4321,
+      resultingBusinessIdentifier: 'T7654321ab',
+      resultingBusinessName: 'MERGED LTD.'
+    }
+
+    expect(alertTypes({
+      identifier: 'BC1234567',
+      warnings: [{ ...warning(ApiWarningType.FUTURE_EFFECTIVE_AMALGAMATION), data }]
+    })).toEqual([BusinessAlert.AMALGAMATION])
+    expect(store.businessAlerts[0]?.amalgamation).toEqual({
+      businesses: [
+        { identifier: 'BC1234567', isCurrent: true, name: 'THIS ONE LTD.' },
+        { identifier: 'A0012345', isCurrent: false, name: 'FOREIGN INC.' }
+      ],
+      filingId: 4321,
+      resultingIdentifier: 'T7654321ab',
+      resultingName: 'MERGED LTD.'
+    })
+  })
+
+  it('an amalgamation warning without details has no businesses and no resulting name', () => {
+    const store = useBusinessStore()
+
+    alertTypes({ warnings: [warning(ApiWarningType.FUTURE_EFFECTIVE_AMALGAMATION)] })
+    expect(store.businessAlerts[0]?.amalgamation).toEqual({
+      businesses: [], filingId: undefined, resultingIdentifier: undefined, resultingName: undefined
+    })
+  })
+
   it('shows the liquidation alert with a red icon', () => {
     const store = useBusinessStore()
 

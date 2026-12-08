@@ -4,7 +4,7 @@ const { t, te } = useI18n()
 const filing = inject<BusinessLedgerItem>('filing')!
 
 const { business, businessName, isBaseCompany, isFirm } = useBusinessStore()
-const companyName = businessName || t('test.thisCompany')
+const companyName = businessName || t('text.thisCompany')
 const isEntityFirm = isFirm()
 
 const unknownStr = `[${t('text.unknown')}]`
@@ -24,8 +24,8 @@ const actTitle = isBaseCompany()
 const paidSubmittedDate = filing.paymentDate || filing.submittedDate
 const paidSubmittedDatePacific = paidSubmittedDate ? toPacificDateTime(new Date(paidSubmittedDate)) : unknownStr
 
-const dissolutionDate = toDate(filing.data?.dissolution?.dissolutionDate || '')
-const dissolutionDatePacific = dissolutionDate ? toPacificDateTime(dissolutionDate) : unknownStr
+const dissolutionDate = filing.data?.dissolution?.dissolutionDate
+const dissolutionDatePacific = dissolutionDate ? toReadableDate(dissolutionDate) : unknownStr
 
 const effectiveDate = filing.effectiveDate ? toPacificDateTime(new Date(filing.effectiveDate)) : unknownStr
 </script>

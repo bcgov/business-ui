@@ -12,8 +12,8 @@ type DefineOptions<TData, TError = Error> = Omit<DefineQueryOptions<TData, TErro
 }
 
 const DEFAULT_STALE_TIME = 60000
-// auth's affiliation lags the LEAR commit when a bootstrap filing completes
-const BOOTSTRAP_AFFILIATION_RETRY = { retry: 3, retryDelay: 1500, retryStatusCodes: [401] }
+// auth's affiliation lags the LEAR commit when a bootstrap filing completes (403; 401 from older LEAR versions)
+const BOOTSTRAP_AFFILIATION_RETRY = { retry: 3, retryDelay: 1500, retryStatusCodes: [401, 403] }
 
 export const useBusinessQuery = () => {
   const { $businessApi, $authApi } = useNuxtApp()

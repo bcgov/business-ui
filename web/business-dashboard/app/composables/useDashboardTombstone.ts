@@ -12,6 +12,7 @@ export const useDashboardTombstone = (loading: Ref<boolean>) => {
   const permissionsStore = useBusinessPermissionsStore()
   const { bootstrapDescription } = useBootstrapDescription()
   const { isFlagListed } = useDashboardFlags()
+  const { isCompetentAuthority } = useCompetentAuthority()
   const { data: ledger } = useBusinessQuery().ledger(
     () => business.value?.identifier || '',
     undefined,
@@ -73,9 +74,8 @@ export const useDashboardTombstone = (loading: Ref<boolean>) => {
     ]
   })
 
-  // FUTURE: also not changeable for Competent Authority accounts
   const contactChangeUrl = computed(() =>
-    isFlagListed(LDFlag.BusinessesToManageInColin, business.value?.identifier)
+    isCompetentAuthority.value || isFlagListed(LDFlag.BusinessesToManageInColin, business.value?.identifier)
       ? undefined
       : `${rtc.authWebUrl}businessprofile`
   )

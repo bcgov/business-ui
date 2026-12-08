@@ -1,8 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-
-const missingInfo = (data?: BusinessWarning['data']): BusinessWarning =>
-  ({ code: '', data, message: '', warningType: ApiWarningType.MISSING_REQUIRED_BUSINESS_INFO })
+import { missingInfoWarning as missingInfo } from '../test-utils'
 
 describe('hasMissingInfoOutsideReviewTodo', () => {
   it.each([

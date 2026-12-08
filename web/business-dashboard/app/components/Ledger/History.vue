@@ -9,13 +9,13 @@ const businessId = route.params.businessId as string
 
 <template>
   <section :aria-busy="isPending" data-testid="ledger-history">
-    <div class="flex min-h-10 flex-wrap items-center gap-x-2 pb-2">
-      <h2 class="grow" data-testid="ledger-history-title">
-        {{ $t('label.history') }}
-        <span v-if="!isPending">({{ filings.length }})</span>
-      </h2>
-      <LedgerAddStaffFiling v-if="!isTempRegIdentifier(businessId)" @saved="refresh" />
-    </div>
+    <SectionHeader data-testid="ledger-history-title">
+      {{ $t('label.history') }}
+      <span v-if="!isPending">({{ filings.length }})</span>
+      <template #actions>
+        <LedgerAddStaffFiling v-if="!isTempRegIdentifier(businessId)" @saved="refresh" />
+      </template>
+    </SectionHeader>
     <div
       v-if="isPending"
       class="flex flex-col gap-1.5"

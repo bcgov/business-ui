@@ -25,11 +25,14 @@ export default {
   label: {
     activeUntil: 'Active until {date}',
     add: 'Add',
+    address: 'Address',
     businessAddresses: 'Business Addresses',
     custodianOfRecords: 'Custodian of Records',
     doingBusinessAs: 'Doing Business As',
+    entityType: 'Entity Type',
     exit: 'Exit',
     hideDetails: 'Hide Details',
+    information: 'Information',
     nameRequest: 'Name Request',
     officeAddresses: 'Office Addresses',
     partners: 'Partners',
@@ -37,7 +40,8 @@ export default {
     pendingStaffReview: 'PENDING STAFF REVIEW',
     proprietor: 'Proprietor',
     refresh: 'Refresh',
-    retry: 'Retry'
+    retry: 'Retry',
+    toDo: 'To Do'
   },
   ledgerAction: {
     amalgamateOut: 'Amalgamate Out',
@@ -118,6 +122,22 @@ export default {
       },
       ok: 'OK'
     },
+    error: {
+      todo: {
+        answerAffiliation: {
+          undefined: {
+            title: 'Error updating affiliation invitation.',
+            description: 'An error happened while updating affiliation invitation. Please try again later.'
+          }
+        },
+        loadAffiliations: {
+          undefined: {
+            title: 'Error fetching affiliation invitation.',
+            description: 'An error happened while fetching affiliation invitation. Please try again later.'
+          }
+        }
+      }
+    },
     freeze: {
       file: 'File',
       freezeDescription: 'You are about to freeze {business}. This filing will not appear in Filing History.',
@@ -137,6 +157,22 @@ export default {
       putBackOnIntro: 'You are about to put {business} back on the register.',
       putBackOnTitle: 'Correction - Put Back On',
       submitError: 'This filing could not be submitted. Try again.'
+    },
+    todo: {
+      cancelPayment: {
+        cancel: "Don't Cancel",
+        confirm: 'Cancel Payment',
+        description: 'Cancel payment for your {name}?',
+        error: 'We were unable to cancel your payment. Try again.',
+        title: 'Cancel Payment?'
+      },
+      deleteDraft: {
+        cancel: 'Go Back',
+        confirm: 'Delete Draft',
+        description: 'This action will permanently delete the application and all associated information. You will need to start a new application to complete the {name}.',
+        error: 'We were unable to delete your filing. Try again.',
+        title: 'Delete Draft'
+      }
     }
   },
   page: {
@@ -215,6 +251,213 @@ export default {
   },
   toast: {
     outdatedData: 'Details on this page have been updated. Refresh to view the latest information.'
+  },
+  todo: {
+    affiliation: {
+      allowed: {
+        annualReports: 'File Annual Reports,',
+        directors: 'Appoint and cease directors,',
+        dissolution: 'File dissolution,',
+        otherAccounts: 'Authorize other accounts to manage this business.',
+        recordsOffice: 'Change the records office of the business, and'
+      },
+      allows: 'Allowing {account} to manage all Registries activities for {business} will allow it to do the following (including but not limited to)',
+      from: 'From: {name}',
+      onlyIfRecognized: 'Only authorize this account if you recognize it.',
+      request: 'The following account is requesting authorization to manage Registries activities for {business}:',
+      requestorMessage: 'Requestor message:'
+    },
+    annualReport: {
+      availableAfter: 'Available after your {year} Annual Report is filed.',
+      subtitle: '(including Address and/or Director Change)'
+    },
+    button: {
+      amalgamationApplication: 'Fill out Amalgamation Application',
+      authorize: 'Authorize',
+      beginApplication: 'Begin Application',
+      cancelPayment: 'Cancel Payment',
+      changePaymentType: 'Change Payment Type',
+      continuationIn: 'Begin Continuation',
+      deleteAlteration: 'Delete changes to company information',
+      deleteDraft: 'Delete draft',
+      deleteNamed: 'Delete {name}',
+      deleteSpecialResolution: 'Delete Special Resolution',
+      doNotAuthorize: 'Do not authorize',
+      fileAnnualReport: 'File Annual Report',
+      fileConversion: 'File Record Conversion',
+      incorporationApplication: 'Incorporate a Numbered Company',
+      incorporationApplicationWithNr: 'Incorporate using this NR',
+      makeChanges: 'Make Changes',
+      registration: 'Register using this NR',
+      resume: 'Resume',
+      resumePayment: 'Resume Payment',
+      retryPayment: 'Retry Payment',
+      reviewImportedData: 'Review now'
+    },
+    // titles by dissolution type; firm: a firm's voluntary dissolution
+    dissolution: {
+      administrative: 'Administrative Dissolution',
+      delay: 'Delay of Dissolution',
+      firm: 'Dissolution',
+      involuntary: 'Dissolved for Failure to File',
+      voluntary: 'Voluntary Dissolution'
+    },
+    due: 'Due: {date}',
+    empty: {
+      description: 'Filings that require your attention will appear here',
+      title: "You don't have anything to do yet"
+    },
+    expansion: {
+      changeRequested: 'Please make the following updates to your continuation authorization document.',
+      conversion: 'BC Registries is missing information about this business.',
+      correction: {
+        inReview: 'This filing is in review and has been saved as a draft.',
+        processingTimes: 'Normal processing times are 2 to 5 business days. Priority processing times are 1 to 2 business days.'
+      },
+      onlineBanking: {
+        status: 'This {name} is pending payment and/or processing at your bank.',
+        steps: {
+          accountNumber: 'Enter this payment identifier as your account number:',
+          creditCard: 'You can {boldStart}use a credit card to pay{boldEnd} for this {name} immediately by selecting "Change Payment Type".',
+          logIn: 'If you have not done so, {boldStart}log in to your online bank account{boldEnd} to pay the outstanding balance on your BC Registries and Online Services account.',
+          payee: 'Enter {boldStart}"BC Registries"{boldEnd} as payee.',
+          processingTime: 'Once submitted through your bank, Online Banking payments can take {boldStart}2 to 5 days to be processed{boldEnd}.',
+          untilReceived: '{boldStart}Changes based on this {name} will not appear{boldEnd} and {boldStart}other products and services{boldEnd} for this business {boldStart}will not be available{boldEnd} until the payment for this {name} is received by BC Registries and Online Services.'
+        },
+        title: 'Online Banking Payment Pending'
+      },
+      paymentIncomplete: 'Payment Incomplete - {title}',
+      paymentPending: {
+        next: 'Select "Resume Payment" to continue.',
+        status: 'This {name} is pending payment. The payment may still be in progress or may have been interrupted.',
+        title: 'Payment Incomplete'
+      },
+      paymentUnsuccessful: {
+        next: 'Select "Retry Payment" to continue.',
+        status: 'This {name} is pending payment. The payment appears to have been unsuccessful.',
+        title: 'Payment Unsuccessful'
+      }
+    },
+    nameRequest: {
+      applicant: 'Name Request Applicant',
+      conditionConsent: 'Condition/Consent',
+      consent: {
+        notReceived: 'Not Received',
+        notRequired: 'Not Required',
+        received: 'Received',
+        waived: 'Waived'
+      },
+      requestType: {
+        amalgamation: 'Amalgamation',
+        continuationIn: 'Continuation In',
+        newBusiness: 'New Business',
+        restoration: 'Restoration Request'
+      },
+      soleProp: '{description} or Doing Business As (DBA)'
+    },
+    obligations: {
+      changesInclude: 'Changes include:',
+      corp: {
+        act: 'Business Corporations Act',
+        changes: {
+          addresses: {
+            description: "update any changes to a company's registered or records office addresses as they occur.",
+            label: 'Company address changes'
+          },
+          annualReports: {
+            description: 'file an annual report each year within two months after each anniversary of the date on which the company was recognized. This ensures your company remains in good standing with the Registrar.',
+            label: 'Annual Reports'
+          },
+          directors: {
+            description: "update director information within 15 days of any change (appointing, ceasing or updating an existing director's name or address)",
+            label: 'Director changes'
+          }
+        },
+        statement: '{title} You are required by the {act} to keep the information about your corporation up to date with the Registrar: For example, you must file annual reports, director changes and address changes.',
+        title: 'Legal Obligations:',
+        url: 'https://www2.gov.bc.ca/gov/content/employment-business/business/managing-a-business/permits-licences/businesses-incorporated-companies/incorporated-companies#manage'
+      },
+      firm: {
+        act: 'Partnership Act',
+        changes: {
+          businessAddress: {
+            description: 'change the delivery address and mailing address of your business.',
+            label: 'Business address changes'
+          },
+          businessName: {
+            description: 'changing the name of your business will also require a new Name Request.',
+            label: 'Business name changes'
+          },
+          dissolution: {
+            description: 'when a business is no longer required it needs to be dissolved.',
+            label: 'Dissolving a Sole Proprietorship or Partnership'
+          },
+          membership: {
+            description: 'change the partners of your General Partnership.',
+            label: 'Membership of Partnership changes'
+          },
+          natureOfBusiness: {
+            description: 'significant changes to the nature of your business.',
+            label: 'Nature of business changes'
+          },
+          partyDetails: {
+            description: 'change the legal name or mailing and delivery addresses of an existing Proprietor or Partner.',
+            label: 'Proprietor/Partner address or legal name changes'
+          }
+        },
+        statement: '{title} You are required by the {act} to keep the information about your firm up to date with the Registrar. Please update changes as they occur.',
+        title: 'Obligations:',
+        url: 'https://www2.gov.bc.ca/gov/content/employment-business/business/managing-a-business/permits-licences/businesses-incorporated-companies/proprietorships-partnerships'
+      },
+      moreInfo: 'Find out more detailed information',
+      readLess: 'Read less',
+      readMore: 'Read more about your obligations'
+    },
+    reviewImportedData: {
+      directorAddress: 'Director address',
+      officeAddress: 'Office address',
+      subtitle: 'Until updated, the listed items below may impact your ability to submit other reports.',
+      text: 'Some of the following information is either missing or incorrect. Please review and make the following changes:'
+    },
+    status: {
+      changeRequested: 'CHANGE REQUESTED',
+      continuationApproved: 'Continuation Authorization APPROVED',
+      draft: 'DRAFT',
+      paid: 'PAID',
+      paymentCompleted: 'PAYMENT COMPLETED',
+      paymentIncomplete: 'PAYMENT INCOMPLETE',
+      pending: 'PENDING',
+      pendingOnlineBanking: 'ONLINE BANKING PAYMENT PENDING'
+    },
+    // titles of the receiver and liquidator filings, by sub-type
+    subTypeTitle: {
+      amendReceiver: 'Amend Receiver Information',
+      appointLiquidator: 'Notice of Appointment of Liquidator',
+      appointReceiver: 'Notice of Appointment of Receiver or Receiver Manager',
+      ceaseLiquidator: 'Notice of Ceasing to Act as Liquidator',
+      ceaseReceiver: 'Notice of Ceasing to Act as Receiver or Receiver Manager',
+      changeAddressLiquidator: 'Notice of Change of Address of Liquidator and/or Liquidation Records Office',
+      changeAddressReceiver: 'Notice of Receiver Change of Address Filing',
+      intentToLiquidate: 'Statement of Intent to Liquidate',
+      liquidationReport: 'Liquidation Report',
+      undefined: 'Unknown'
+    },
+    title: {
+      affiliation: 'Request for authorization to manage this business',
+      alterationToBen: '{name} - {corp} to a BC Benefit Company',
+      annualReport: 'File {year} Annual Report',
+      changeOfAddress: 'File Address Change',
+      changeOfDirectors: 'File Director Change',
+      changeOfRegistration: 'Change to {corp} Registration',
+      correction: '{name} - {corrected}',
+      priority: 'Priority {title}',
+      reviewImportedData: 'Review your migrated information',
+      transition: 'Post Restoration Transition Application'
+    },
+    transition: {
+      checkbox: 'Office addresses are correct and all current directors are listed for this business.',
+      text: 'A new {italicStart}Business Corporations Act{italicEnd} came into effect while this business was dissolved. Transition this business so that it operates under this new legislation.'
+    }
   },
   tombstone: {
     businessInfo: 'View and Change Business Information',

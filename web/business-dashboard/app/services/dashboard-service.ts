@@ -2,7 +2,7 @@ interface CommentResponse { comment: BusinessComment }
 
 /** Dashboard-only calls, on the layer's business api client. */
 export const useDashboardService = () => {
-  const { $businessApi } = useNuxtApp()
+  const { $authApi, $businessApi, $payApi } = useNuxtApp()
 
   /** The filings a business of the legal type could file in the state (whatever its own restrictions). */
   const getCouldFile = async (legalType: string, state: string): Promise<ActionFiling[]> => {
@@ -65,8 +65,58 @@ export const useDashboardService = () => {
     return filingId
   }
 
+  /** Cancels the filing's payment: the filing goes back to a draft. */
+  const cancelPayment = (businessId: string, filingId: number) =>
+    $businessApi(`businesses/${businessId}/filings/${filingId}`, { method: 'PATCH' })
+
+  /** The pay api's description of each payment status code; codes it answers with `{}` (unknown) are left out. */
+  const getPayErrors = async (codes: string[]): Promise<Record<string, PayError>> => {
+    const errors = await Promise.all(codes.map(code =>
+      $payApi<Partial<PayError>>(`/codes/errors/${code}`).catch(() => undefined)
+    ))
+    return Object.fromEntries(codes.flatMap((code, i) => isPayError(errors[i]) ? [[code, errors[i]]] : []))
+  }
+
+  /** The number that identifies the account's online banking payments. */
+  const getCfsAccountNumber = async (accountId: number | string): Promise<string | undefined> =>
+    (await $payApi<{ cfsAccount?: { cfsAccountNumber?: string } }>(`/accounts/${accountId}`))
+      .cfsAccount?.cfsAccountNumber
+
+  /** Other accounts' pending requests to manage the business. */
+  const getAffiliationRequests = async (
+    businessId: string,
+    accountId: number | string
+  ): Promise<AffiliationInvitation[]> => {
+    const response = await $authApi<{ affiliationInvitations?: AffiliationInvitation[] }>(
+      '/affiliationInvitations',
+      { query: { businessIdentifier: businessId, statuses: 'PENDING', toOrgId: accountId } }
+    )
+    return (response.affiliationInvitations || [])
+      .filter(invitation => invitation.type === 'REQUEST' && invitation.status === 'PENDING')
+  }
+
+  const answerAffiliationRequest = (invitationId: number, isAuthorized: boolean) =>
+    $authApi<AffiliationInvitation>(
+      `/affiliationInvitations/${invitationId}/authorization/${isAuthorized ? 'accept' : 'refuse'}`,
+      { method: 'PATCH' }
+    )
+
+  /** Whether the account has an active Competent Authority search product. */
+  const getIsCompetentAuthority = async (accountId: number | string): Promise<boolean> => {
+    const products = await $authApi<Array<{ code: string, subscriptionStatus: string }>>(
+      `/orgs/${accountId}/products`
+    )
+    return products.some(product => product.code === 'CA_SEARCH' && product.subscriptionStatus === 'ACTIVE')
+  }
+
   return {
+    answerAffiliationRequest,
+    cancelPayment,
     createDraftFiling,
+    getAffiliationRequests,
+    getCfsAccountNumber,
+    getIsCompetentAuthority,
+    getPayErrors,
     getArReminder,
     getBusinessComments,
     getCouldFile,

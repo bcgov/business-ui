@@ -1,15 +1,26 @@
 <script setup lang="ts">
 defineProps<{ alerts: BusinessAlertItem[] }>()
+
+const rtc = useRuntimeConfig().public
+const accountStore = useConnectAccountStore()
+
+const amalgamationIntoPath = ({ filingId, resultingIdentifier, resultingName }: BusinessAlertAmalgamation) => {
+  const isStaff = !!filingId && !!resultingIdentifier
+  return `businessAlert.amalgamation.into${resultingName ? 'Named' : 'Numbered'}${isStaff ? 'Staff' : ''}`
+}
+
+const dashboardUrl = (identifier?: string) =>
+  `${rtc.businessDashboardUrl}${identifier}?accountid=${accountStore.currentAccount.id}`
 </script>
 
 <template>
   <div data-testid="business-alerts">
-    <h2>
+    <h2 class="flex min-h-12 items-center pb-2">
       {{ $t('label.alerts') }} ({{ alerts.length }})
     </h2>
     <UAccordion class="bg-shade-inverted rounded *:px-3" :items="alerts">
       <template #default="{ item }">
-        <p>
+        <p class="text-base">
           <strong>{{ item.label }}</strong>
         </p>
       </template>
@@ -23,6 +34,35 @@ defineProps<{ alerts: BusinessAlertItem[] }>()
       </template>
       <template #body="{ item }">
         <div class="space-y-3" :data-testid="`business-alerts-${item.alertType}-content`">
+          <template v-if="item.amalgamation">
+            <i18n-t
+              data-testid="business-alerts-amalgamation-into"
+              :keypath="amalgamationIntoPath(item.amalgamation)"
+              scope="global"
+              tag="p"
+            >
+              <template #name>
+                {{ item.amalgamation.resultingName }}
+              </template>
+              <template #filing>
+                <UButton
+                  class="p-0 underline"
+                  :label="String(item.amalgamation.filingId)"
+                  :to="dashboardUrl(item.amalgamation.resultingIdentifier)"
+                  variant="link"
+                />
+              </template>
+            </i18n-t>
+            <template v-if="item.amalgamation.businesses.length">
+              <p>{{ $t('businessAlert.amalgamation.businesses') }}</p>
+              <ul class="space-y-2 pl-5" data-testid="business-alerts-amalgamation-businesses">
+                <li v-for="amalgamating in item.amalgamation.businesses" :key="amalgamating.identifier">
+                  {{ [amalgamating.identifier, amalgamating.name].filter(Boolean).join(' - ') }}
+                  <span v-if="amalgamating.isCurrent">({{ $t('text.ThisCompany') }})</span>
+                </li>
+              </ul>
+            </template>
+          </template>
           <ConnectI18nHelper
             as="p"
             :translation-path="`businessAlert.${item.alertType}.${item.contentPath || 'content'}`"

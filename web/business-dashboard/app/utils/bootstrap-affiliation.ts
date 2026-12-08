@@ -3,15 +3,18 @@ export const BOOTSTRAP_QUERY = 'bootstrap'
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
-/** Retries a 401: auth's affiliation lags the filer right after a bootstrap filing completes. */
-export async function retryUnauthorized<T>(request: () => Promise<T>, retries = 3, delayMs = 1500): Promise<T> {
+// 403: logged in without access; 401: the same from LEAR versions before that
+const REFUSED = [401, 403]
+
+/** Retries a 401 or 403: auth's affiliation lags the filer right after a bootstrap filing completes. */
+export async function retryRefused<T>(request: () => Promise<T>, retries = 3, delayMs = 1500): Promise<T> {
   try {
     return await request()
   } catch (error) {
-    if (retries < 1 || getErrorStatus(error) !== 401) {
+    if (retries < 1 || !REFUSED.includes(getErrorStatus(error) as number)) {
       throw error
     }
     await wait(delayMs)
-    return retryUnauthorized(request, retries - 1, delayMs)
+    return retryRefused(request, retries - 1, delayMs)
   }
 }

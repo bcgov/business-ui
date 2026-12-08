@@ -6,7 +6,8 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
 
   modules: [
-    '@nuxt/test-utils/module'
+    '@nuxt/test-utils/module',
+    'nuxt-gtag'
   ],
 
   extends: [
@@ -53,8 +54,14 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2025-12-11',
 
+  // id: NUXT_PUBLIC_GTAG_ID
+  gtag: {
+    enabled: process.env.playwright !== 'true'
+  },
+
   runtimeConfig: {
     public: {
+      gtmId: '',
       version: `Business Dashboard UI v${process.env.npm_package_version || ''}`,
       playwright: process.env.playwright === 'true',
       // urls the layers do not declare

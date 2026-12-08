@@ -22,7 +22,7 @@ const getSubtitle = () => {
       return t('label.continuationPending')
     default:
       if (isFilingType(undefined, FilingSubType.DISSOLUTION_VOLUNTARY)) {
-        return t('label.voluntaryDisolutionPending')
+        return t('label.voluntaryDissolutionPending')
       }
       return t('label.filingPending')
   }

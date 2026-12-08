@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { createPinia, setActivePinia } from 'pinia'
 import { ModalComment, ModalCorrection } from '#components'
+import { futureEffectiveFiling as futureEffective, ledgerFiling as filing } from '../test-utils'
 
 const identifier = 'BC1234567'
 const tempIdentifier = 'T1234567ab'
@@ -45,24 +46,6 @@ const mockOpenModal = vi.fn()
 mockNuxtImport('useOverlay', () => () => ({
   create: (component: unknown) => ({ open: (props: unknown) => mockOpenModal(component, props) })
 }))
-
-const filing = (overrides: Partial<BusinessLedgerItem> = {}) => ({
-  effectiveDate: 'Thu, 21 Oct 2021 07:00:00 GMT',
-  filingId: 112985,
-  isFutureEffective: false,
-  name: FilingType.CHANGE_OF_DIRECTORS,
-  paymentDate: 'Thu, 21 Oct 2021 20:12:08 GMT',
-  status: FilingStatus.COMPLETED,
-  submittedDate: 'Thu, 21 Oct 2021 20:12:06 GMT',
-  withdrawalPending: false,
-  ...overrides
-}) as BusinessLedgerItem
-
-const futureEffective = () => filing({
-  effectiveDate: 'Fri, 01 Jan 2100 08:00:00 GMT',
-  isFutureEffective: true,
-  status: FilingStatus.PAID
-})
 
 describe('useLedgerItemActions', () => {
   // the bootstrap store needs a component context (useI18n), so the composable runs in one
