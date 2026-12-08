@@ -11,7 +11,8 @@ describe('getInitErrorButtons', () => {
 
     expect(buttons.map(button => button.label)).toEqual(['Cancel', 'Log In'])
     expect(buttons[0]!.to).toMatch(/decide-business$/)
-    buttons[1]!.onClick!({} as MouseEvent)
+    const logIn = buttons[1]!.onClick as (event: MouseEvent) => void
+    logIn({} as MouseEvent)
     expect(mockLogout).toHaveBeenCalledWith(window.location.href)
   })
 
