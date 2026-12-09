@@ -1,5 +1,91 @@
 # @sbc-connect/nuxt-business-base
 
+## 0.31.0
+
+### Minor Changes
+
+- [#637](https://github.com/bcgov/business-ui/pull/637) [`0fa9cb7`](https://github.com/bcgov/business-ui/commit/0fa9cb7d9b0cbfc5989b45407528721b6760161a) Thanks [@kialj876](https://github.com/kialj876)! - Court order filing follow-up (required document and details, supporting documents checkbox, radio default)
+  - `getCourtOrderPoaFullSchema`: with `isFileAndDetailsRequired` an active court order document is now required (`validation.courtOrderDocumentRequired` on `files`); order details no longer satisfy the rule
+  - `getCourtOrderPoaFullSchema`: with `isFileAndDetailsRequired` the order details are also required (`connect.validation.fieldRequired` on `orderDetails`); `FormCourtOrderPoaFields` sets `aria-required` on the details textarea
+  - `FormCourtOrderPoaFullFileUpload` / `FormCourtOrderPoaFields`: new `courtOrderFileError` prop renders that error under the Upload Court Order button (`FormCourtOrderPoaFullFiling` passes it)
+  - `FormCourtOrderPoaFullFileUpload` checkbox variant: "Add supporting documents" is always enabled; unchecking with supporting documents uploaded asks first (`modal.removeSupportingDocs`, `label.removeDocuments`) and Remove Documents removes them all
+  - Radio groups: the default (list) radio ring is now `ring-neutral`, matching the checkbox
+  - BREAKING: `validation.enterCourtOrderOrUploadFile` is removed
+  - BREAKING: the `isFileOrDetailsRequired` schema context option and component prop (`FormCourtOrderPoaFields`, `FormCourtOrderPoaFullFileUpload`, its fieldset) are renamed `isFileAndDetailsRequired`
+
+- [#652](https://github.com/bcgov/business-ui/pull/652) [`b23c559`](https://github.com/bcgov/business-ui/commit/b23c559802c6fc662ff7a4da46f85b401634f37e) Thanks [@mruff-aeq](https://github.com/mruff-aeq)! - - `useFilingPage`: an optional `<i18nPrefix>.breadcrumb` key (interpolated with `i18nParams`) names the filing in the breadcrumb; it falls back to the h1. `filingText` exposes it as `breadcrumb`.
+  - `useFilingNavigation`: `filingLabel` accepts a ref or getter, so a breadcrumb label that depends on loaded data (eg the annual report year) is current when the breadcrumbs are set after init.
+  - `ManageOffices`: new `icon` prop for the table title (defaults to `i-mdi-domain`).
+  - New `bcreg` custom icon collection (`app/assets/icons`, bundled client side): `i-bcreg-office-address`, the design system office addresses building icon.
+
+### Patch Changes
+
+- [#654](https://github.com/bcgov/business-ui/pull/654) [`7a1286a`](https://github.com/bcgov/business-ui/commit/7a1286a3a560da97c3a10b0dac891172e319870d) Thanks [@kialj876](https://github.com/kialj876)! - Switching account marks the business calls cached under the other accounts stale (new `account-switch-cache` plugin), so switching back fetches them again instead of reusing data up to a minute old.
+
+- [#651](https://github.com/bcgov/business-ui/pull/651) [`a11fdbc`](https://github.com/bcgov/business-ui/commit/a11fdbcb32985d1cd17f751b19cf7a3a96e7947e) Thanks [@kialj876](https://github.com/kialj876)! - The bootstrap filing fetch also retries a 403
+  - Right after a bootstrap filing completes, auth's affiliation lags the LEAR commit; LEAR will refuse a logged in user without access with a 403 (was a 401), so the retry covers both.
+
+- [#651](https://github.com/bcgov/business-ui/pull/651) [`a11fdbc`](https://github.com/bcgov/business-ui/commit/a11fdbcb32985d1cd17f751b19cf7a3a96e7947e) Thanks [@kialj876](https://github.com/kialj876)! - `BusinessAlerts` item titles use the base text size (was small), matching the ledger item titles
+
+- [#651](https://github.com/bcgov/business-ui/pull/651) [`a11fdbc`](https://github.com/bcgov/business-ui/commit/a11fdbcb32985d1cd17f751b19cf7a3a96e7947e) Thanks [@kialj876](https://github.com/kialj876)! - `BusinessHelpContact` now shows the BC Registries staff numbers and hours
+  - Default changed: Toll Free 1-877-526-1526, Victoria Office 250-387-7848, Monday to Friday 9:00am - 4:00pm (was 1-877-370-1033, 1-250-370-1033, 8:30am - 4:30pm). Every app using the component shows the new numbers.
+  - The toll free label now reads "Canada and U.S. Toll Free:".
+  - New app config key `businessHelpContact`: `'registries'` (default) or `'maximus'` for the previous numbers and hours, kept as translations under `contactInfo.maximus`. The email is the same for both.
+
+- [#645](https://github.com/bcgov/business-ui/pull/645) [`d345a71`](https://github.com/bcgov/business-ui/commit/d345a71cf6cf538bee13fabd9fc3e0f0bdd5f3c5) Thanks [@eve-git](https://github.com/eve-git)! - `ManageYourCompanySectionContactInfo`: long email addresses now wrap within their column instead of overflowing the Registered Office Contact Information grid.
+
+- [#632](https://github.com/bcgov/business-ui/pull/632) [`9cbacd5`](https://github.com/bcgov/business-ui/commit/9cbacd5f51c729f9b24625a4191920f6bb24389a) Thanks [@benjamin-bc-gov](https://github.com/benjamin-bc-gov)! - `FormCourtOrderPoaFullFileUpload`: accept court order and supporting document PDFs of any page size (legal size court documents were rejected); encrypted and corrupt files are still rejected. Removes `validation.invalidPageSizeLetterNamed`.
+
+- [#649](https://github.com/bcgov/business-ui/pull/649) [`6f5cb50`](https://github.com/bcgov/business-ui/commit/6f5cb5023b1cd7636d465d39e5baa1dbb45c48f5) Thanks [@kialj876](https://github.com/kialj876)! - `FormCourtOrderPoaFullFiling`: changing the details, the files or the "Add supporting documents" checkbox only revalidates fields already showing an error (it raised the details and document errors whenever any error was showing); changing the Plan of Arrangement checkbox no longer clears the section's errors.
+
+- [#641](https://github.com/bcgov/business-ui/pull/641) [`f78db2e`](https://github.com/bcgov/business-ui/commit/f78db2ec5dd4867d29fce07506e697a416290513) Thanks [@kialj876](https://github.com/kialj876)! - Business alert additions for the business dashboard
+  - `BusinessAlert` adds `COMPLIANCE` and `RECEIVERSHIP` (with their `businessAlert.*` text); `ApiWarningType` adds `COMPLIANCE`.
+  - `useBusinessStore().businessAlerts` adds the compliance alert for a `COMPLIANCE` warning.
+  - `useBusinessStore().businessAlerts` ignores `goodStanding: false` for migrated entity types that have no annual reports (CEM, LIB, PAR, PFS, RLY, SB, TMY, XCP); a `NOT_IN_GOOD_STANDING` warning still shows the alert.
+  - The liquidation alert icon is red (`text-error`), as on the old business dashboard.
+  - The liquidation alert body shows the entity type (was blank: "This is undergoing liquidation"); good standing alert text reads "must be filed".
+
+- [#651](https://github.com/bcgov/business-ui/pull/651) [`a11fdbc`](https://github.com/bcgov/business-ui/commit/a11fdbcb32985d1cd17f751b19cf7a3a96e7947e) Thanks [@kialj876](https://github.com/kialj876)! - Amalgamation alert details and two ledger fixes
+  - The amalgamation alert's details name the company the business is amalgamating into (or "a numbered company") and list the businesses involved, marking the current one; staff also get the amalgamation's filing id, linked to its registration's dashboard. `BusinessAlertItem` gains an optional `amalgamation`, and `BusinessWarning.data` declares `amalgamatingBusinesses`, `resultingBusinessName`, `filingId` and `resultingBusinessIdentifier`.
+  - A rejected filing's subtitle no longer shows "EFFECTIVE as of <date>".
+  - A firm's completed voluntary dissolution shows its dissolution date as a date (was the date "at 12:00 am Pacific time").
+
+- [#641](https://github.com/bcgov/business-ui/pull/641) [`f78db2e`](https://github.com/bcgov/business-ui/commit/f78db2ec5dd4867d29fce07506e697a416290513) Thanks [@kialj876](https://github.com/kialj876)! - Bootstrap store and temp registration updates for the business dashboard
+  - `useBusinessBootstrapStore` also returns `bootstrapFilingStatus`, `bootstrapFilingType`, `bootstrapLegalType`, `bootstrapNrNumber`, `isPending`, `isTodo`, `linkedNr`, `linkedNrInvalid` and `linkedNrInvalidType` (already computed, previously internal).
+  - `useBusinessBootstrapStore().init(tempRegId, force)` now forwards `force` to the bootstrap filing fetch.
+  - The bootstrap filing fetch retries a 401 (3 times, 1.5s apart): auth's affiliation can lag the filing completing.
+  - `isTempRegIdentifier` no longer treats tramway identifiers (`TMY` + 7 digits) as temporary registrations.
+  - `BusinessData` declares the optional `restorationExpiryDate`.
+
+- [#647](https://github.com/bcgov/business-ui/pull/647) [`1229f9c`](https://github.com/bcgov/business-ui/commit/1229f9cce50aa62bb6345b1e22b3aa29a4a48539) Thanks [@kialj876](https://github.com/kialj876)! - Business ledger item actions for the business dashboard
+  - `BusinessLedger` takes an optional `getItemActionsFn` (extra drop-down items per filing) and `addDetailFn` (shows the "Add Detail" button to users with `DETAIL_COMMENTS`).
+  - Detail comments show the submitter's name to users with `DETAIL_COMMENTS` (was always "BC Registries Staff").
+  - `LDFlag` gains `EnableAnnualReportReminders`, `EnableViewAccess` and `SupportedFilingsConfig`; `AuthorizedAction` gains `AR_REMINDER_OPT_OUT`; `AllowedActions` declares `arReminder`.
+  - New `CorrectionType` enum (`CLIENT` / `STAFF`), moved from the corps app so the business dashboard shares it.
+  - The drop-down button beside a ledger item's main button has an accessible name ("More Actions"); it had none.
+
+- [#647](https://github.com/bcgov/business-ui/pull/647) [`1229f9c`](https://github.com/bcgov/business-ui/commit/1229f9cce50aa62bb6345b1e22b3aa29a4a48539) Thanks [@kialj876](https://github.com/kialj876)! - Business ledger fixes for the business dashboard
+  - A filing with status `APPROVED` shows the "filing pending" body (the check only tested `PAID`).
+  - A filing with status `PENDING` (paid, not processed yet) shows a "PENDING | PAYMENT COMPLETED" subtitle and a "paid, but still being processed" body.
+  - After a 403 on a filing's comments, the item no longer shows its "Details (N)" count and the comments are not fetched again.
+  - A filing's court order shows "**Court Order Number:** <number>" first, then "**Court Order Detail:** <detail>", with bold labels (was the detail text with no label, above the number).
+  - A temp registration's "<Filing> Complete" body and its Retrieve Business Information button only show on the completed application (were also on a withdrawn application and its notice of withdrawal).
+  - Fixed four mistyped translation keys in the ledger body texts: the overdue future effective voluntary dissolution heading showed `label.voluntaryDisolutionPending`, and the alteration, voluntary dissolution and limited restoration texts showed `test.thisCompany` when the business has no name.
+
+- [#651](https://github.com/bcgov/business-ui/pull/651) [`a11fdbc`](https://github.com/bcgov/business-ui/commit/a11fdbcb32985d1cd17f751b19cf7a3a96e7947e) Thanks [@kialj876](https://github.com/kialj876)! - `BusinessAlerts` heading has the same height and spacing above its list as the business dashboard's other section headings
+
+- [#654](https://github.com/bcgov/business-ui/pull/654) [`7a1286a`](https://github.com/bcgov/business-ui/commit/7a1286a3a560da97c3a10b0dac891172e319870d) Thanks [@kialj876](https://github.com/kialj876)! - Error modals share one template and a 401 reads as an expired session
+  - New `ModalImportant`: icon on top, centred title, no close button; default slot below the title and an `actions` slot for the button row.
+  - New `ModalError` on that template; `useModal().errorModal` now opens it (same props as the connect error modal), so every error modal gets the new look.
+  - `modal.error.business.init.401` and `modal.error.filing.init.401` read "Session Expired"; `openInitFilingErrorModal` shows Cancel / Log In for a 401 (`label.logIn`) and, for a 403 as for a 404, "Go to My Business Registry". The three sets of buttons come from one new util, `getInitErrorButtons(status)` (`app/utils/init-error-buttons.ts`).
+  - `useFiling().initFiling` waits for all of its requests and reports a 403 over any other failure (new `allOrForbidden`), so a user without access always sees "Access Restricted".
+
+- [#633](https://github.com/bcgov/business-ui/pull/633) [`4597681`](https://github.com/bcgov/business-ui/commit/459768165709d077f393fe1fe13e46142e4a94b4) Thanks [@meawong](https://github.com/meawong)! - Add a staff variant to `FormConfirmAuthorization` with a required Completing Party name field
+  - New optional `showCompletingParty` prop shows a required Completing Party field above the authorization section and uses the completing party wording for the description and checkbox label. When `order` is passed, the two sections are numbered consecutively.
+  - For all usages: the section heading now reads "Authorization", the date is shown in bold long format (e.g. "November 24, 2026"), "Business Corporations Act" is italicized in the offence note, and only the checkbox border (not the label text) turns red on validation failure.
+  - `getConfirmAuthorizationSchema` now includes an optional `completingParty` field, so existing callers are unaffected.
+  - Added `getConfirmAuthorizationStaffSchema` (completing party required, trimmed) and `getConfirmAuthorizationDefaults` (unchecked, empty starting state).
+
 ## 0.30.0
 
 ### Minor Changes
