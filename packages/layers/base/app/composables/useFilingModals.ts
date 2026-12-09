@@ -1,8 +1,6 @@
 export const useFilingModals = () => {
   const { baseModal, errorModal } = useModal()
   const t = useNuxtApp().$i18n.t
-  const rtc = useRuntimeConfig().public
-  const accountStore = useConnectAccountStore()
   const { dashboardUrl } = useFilingNavigation()
 
   async function openUnsavedChangesModal(revokeBeforeUnloadEvent: (() => void) | null) {
@@ -110,27 +108,18 @@ export const useFilingModals = () => {
 
   async function openInitFilingErrorModal(error: unknown) {
     const status = getErrorStatus(error)
-    const isUnauthorizedOrBusinessNotFound = status && [401, 403, 404].includes(status)
     await errorModal.open({
       error,
       i18nPrefix: 'modal.error.filing.init',
-      buttons: isUnauthorizedOrBusinessNotFound
-        ? [
-          {
-            label: t('label.goToMyBusinessRegistry'),
-            to: `${rtc.brdUrl}account/${accountStore.currentAccount.id}`,
-            external: true
-          }
-        ]
-        : [
-          {
-            label: t('label.goBack'),
-            to: dashboardUrl.value,
-            variant: 'outline',
-            external: true
-          },
-          { label: t('label.refreshPage'), onClick: () => window.location.reload() }
-        ]
+      buttons: getInitErrorButtons(status) ?? [
+        {
+          label: t('label.goBack'),
+          to: dashboardUrl.value,
+          variant: 'outline',
+          external: true
+        },
+        { label: t('label.refreshPage'), onClick: () => window.location.reload() }
+      ]
     })
   }
 

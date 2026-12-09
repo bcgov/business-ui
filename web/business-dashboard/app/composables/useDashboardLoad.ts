@@ -15,6 +15,7 @@ export const useDashboardLoad = () => {
   const bootstrapStore = useBusinessBootstrapStore()
   const permissionsStore = useBusinessPermissionsStore()
   const queryCache = useQueryCache()
+  const accountStore = useConnectAccountStore()
   const { base } = useBusinessQueryKeys()
 
   const businessId = route.params.businessId as string
@@ -95,8 +96,11 @@ export const useDashboardLoad = () => {
       isTempReg ? loadTempReg(force) : loadBusiness(force)
     ])
 
+    const entityError = entity.status === 'rejected' ? entity.reason : undefined
+    const refusedStatus = REFUSED_STATUSES.find(status => status === getErrorStatus(entityError))
     const hasPermissions = permissions.status === 'fulfilled' && Array.isArray(permissionsStore.authorizedActions)
-    if (!hasPermissions) {
+    // a refused entity load is reported first: an expired login fails the permissions too
+    if (!hasPermissions && !refusedStatus) {
       await navigateTo(errorPage(), { replace: true })
       return
     }
@@ -104,9 +108,9 @@ export const useDashboardLoad = () => {
       console.error('Failed to load the dashboard', entity.reason)
       loading.value = false
       await errorModal.open({
-        buttons: [
+        buttons: getInitErrorButtons(getErrorStatus(entity.reason)) ?? [
           { external: true, label: t('label.exit'), to: `${rtc.registryHomeUrl}dashboard`, variant: 'outline' },
-          { label: t('label.close'), shouldClose: true }
+          { label: t('label.refreshPage'), onClick: () => window.location.reload() }
         ],
         error: entity.reason,
         i18nPrefix: 'modal.error.business.init'
@@ -124,6 +128,13 @@ export const useDashboardLoad = () => {
       poll.start()
     }
   }
+
+  // account switched: the stores still hold what the previous account was given (logging out clears the id)
+  watch(() => accountStore.currentAccount.id, (accountId, previousId) => {
+    if (accountId && previousId) {
+      load()
+    }
+  })
 
   return { isTempReg, load, loading }
 }

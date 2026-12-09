@@ -232,8 +232,8 @@ export default {
             description: 'We cannot display this information right now. Please try refreshing the page. If this problem continues, please contact us for help.'
           },
           401: {
-            title: 'Access Restricted',
-            description: 'You don’t have permission to access this business. Go to your business registry page to request access to this business.'
+            title: 'Session Expired',
+            description: "It looks like you've been inactive for a while and your session has expired. Log in again to continue."
           },
           403: {
             title: 'Access Restricted',
@@ -302,8 +302,8 @@ export default {
       filing: {
         init: {
           401: {
-            title: 'Access Restricted',
-            description: 'You don’t have permission to access this business. Go to your business registry page to request access to this business.'
+            title: 'Session Expired',
+            description: "It looks like you've been inactive for a while and your session has expired. Log in again to continue."
           },
           403: {
             title: 'Access Restricted',
@@ -583,6 +583,7 @@ export default {
     liquidator: 'Liquidator',
     liquidators: 'Liquidators',
     loading: 'Loading',
+    logIn: 'Log In',
     mailingAddress: 'Mailing Address',
     mailingAddressOrJurisdiction: 'Mailing Address or Jurisdiction',
     makeChanges: 'Make Changes',

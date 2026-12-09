@@ -34,85 +34,65 @@ async function onConfirm() {
     isConfirming.value = false
   }
 }
-
-// attributes on a modal's root do not reach the dialog element
-const dialogAttrs: Record<string, string> = { 'data-testid': 'dissolution-modal' }
 </script>
 
 <template>
-  <UModal
-    :close="false"
-    :content="dialogAttrs"
+  <ModalImportant
     :description="description"
-    overlay
+    test-prefix="dissolution-modal"
     :title="title"
   >
-    <template #content>
-      <div class="flex flex-col gap-6 p-10">
-        <UIcon
-          class="size-9 shrink-0 self-center text-error"
-          data-testid="dissolution-modal-icon"
-          name="i-mdi-information-outline"
-        />
-        <h2
-          aria-hidden="true"
-          class="text-center text-2xl font-semibold text-neutral-highlighted"
-          data-testid="dissolution-modal-title"
-        >
-          {{ title }}
-        </h2>
-        <template v-if="notInGoodStanding">
-          <p aria-hidden="true">
-            {{ $t('modal.dissolution.notGoodStanding.reason') }}
-          </p>
-          <p>{{ $t('modal.dissolution.notGoodStanding.contact') }}</p>
-          <BusinessHelpContact hide-header />
-          <div class="flex justify-center">
-            <UButton
-              data-testid="dissolution-modal-ok-btn"
-              :label="$t('modal.dissolution.ok')"
-              size="xl"
-              variant="outline"
-              @click="emit('close')"
-            />
-          </div>
-        </template>
-        <template v-else>
-          <ConnectI18nHelper
-            aria-hidden="true"
-            as="p"
-            data-testid="dissolution-modal-description"
-            :name="name"
-            :translation-path="`${wording}.description`"
-          />
-          <p
-            v-if="hasFailed"
-            class="text-error"
-            data-testid="dissolution-modal-error"
-            role="alert"
-          >
-            {{ $t('modal.dissolution.draftError') }}
-          </p>
-          <div class="flex flex-wrap justify-center gap-4">
-            <UButton
-              data-testid="dissolution-modal-cancel-btn"
-              :disabled="isConfirming"
-              :label="$t('label.cancel')"
-              size="xl"
-              variant="outline"
-              @click="emit('close')"
-            />
-            <UButton
-              data-testid="dissolution-modal-confirm-btn"
-              :label="$t(`${wording}.button`)"
-              :loading="isConfirming"
-              size="xl"
-              trailing-icon="i-mdi-chevron-right"
-              @click="onConfirm"
-            />
-          </div>
-        </template>
-      </div>
+    <template v-if="notInGoodStanding">
+      <p aria-hidden="true">
+        {{ $t('modal.dissolution.notGoodStanding.reason') }}
+      </p>
+      <p>{{ $t('modal.dissolution.notGoodStanding.contact') }}</p>
+      <BusinessHelpContact hide-header />
     </template>
-  </UModal>
+    <template v-else>
+      <ConnectI18nHelper
+        aria-hidden="true"
+        as="p"
+        data-testid="dissolution-modal-description"
+        :name="name"
+        :translation-path="`${wording}.description`"
+      />
+      <p
+        v-if="hasFailed"
+        class="text-error"
+        data-testid="dissolution-modal-error"
+        role="alert"
+      >
+        {{ $t('modal.dissolution.draftError') }}
+      </p>
+    </template>
+    <template #actions>
+      <UButton
+        v-if="notInGoodStanding"
+        data-testid="dissolution-modal-ok-btn"
+        :label="$t('modal.dissolution.ok')"
+        size="xl"
+        variant="outline"
+        @click="emit('close')"
+      />
+      <template v-else>
+        <UButton
+          data-testid="dissolution-modal-cancel-btn"
+          :disabled="isConfirming"
+          :label="$t('label.cancel')"
+          size="xl"
+          variant="outline"
+          @click="emit('close')"
+        />
+        <UButton
+          data-testid="dissolution-modal-confirm-btn"
+          :label="$t(`${wording}.button`)"
+          :loading="isConfirming"
+          size="xl"
+          trailing-icon="i-mdi-chevron-right"
+          @click="onConfirm"
+        />
+      </template>
+    </template>
+  </ModalImportant>
 </template>

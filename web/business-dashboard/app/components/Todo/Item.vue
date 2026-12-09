@@ -16,6 +16,12 @@ const isChecked = ref(false)
 
 const name = computed(() => props.todo.name || 'affiliation')
 
+// a row with only a title is centred on its button
+const hasSecondaryContent = computed(() => {
+  const { checkbox, content, description, nameRequestLine, statusParts } = props.todo
+  return !!(checkbox || content || description || nameRequestLine || statusParts.length)
+})
+
 const menuItems = computed<DropdownMenuItem[]>(() => {
   const { menu } = props.todo
   return menu
@@ -32,11 +38,14 @@ const menuItems = computed<DropdownMenuItem[]>(() => {
 
 <template>
   <div
-    class="px-6 py-4"
+    class="overflow-hidden rounded-sm bg-shade-inverted px-6 py-4"
     :class="{ 'border-t-2 border-t-error': todo.hasError }"
     :data-testid="`todo-item-${name}`"
   >
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div
+      class="flex flex-col gap-4 sm:flex-row sm:justify-between"
+      :class="hasSecondaryContent ? 'sm:items-start' : 'sm:items-center'"
+    >
       <div class="min-w-0 flex-1 space-y-1">
         <div class="flex flex-wrap items-center gap-x-2">
           <UIcon
@@ -80,7 +89,7 @@ const menuItems = computed<DropdownMenuItem[]>(() => {
           />
         </template>
         <div
-          v-else
+          v-else-if="hasSecondaryContent"
           class="space-y-1 text-sm"
           data-testid="todo-item-status"
         >

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import type { Page, Request } from '@playwright/test'
+import type { Locator, Page, Request } from '@playwright/test'
 import { getPermissionsMock } from '#test-mocks'
 import type { DashboardSetup } from '../test-utils'
 import {
@@ -119,6 +119,26 @@ test.describe('To Do list', () => {
         'Available after your 2025 Annual Report is filed.'
       )
       await expect(later.getByTestId('todo-item-btn')).toBeDisabled()
+    })
+
+    test('each to-do is its own card, a title-only one centred on its button', async ({ page }) => {
+      const laterTask = getNewTask('annualReport', { ARFilingYear: 2026, arDueDate: '2026-04-09' }, false)
+      await setupDashboard(page, { businessOverrides: company('annualReport'), tasks: [task, laterTask] })
+
+      const [first, later] = [item(page, 'annualReport').first(), item(page, 'annualReport').last()]
+      const box = async (locator: Locator) => (await locator.boundingBox())!
+      const middle = async (locator: Locator) => {
+        const { height, y } = await box(locator)
+        return y + height / 2
+      }
+      const [firstCard, laterCard] = [await box(first), await box(later)]
+      expect(laterCard.y - (firstCard.y + firstCard.height)).toBe(6)
+
+      const titleOnly = await middle(first.getByTestId('todo-item-title'))
+      expect(Math.abs(titleOnly - await middle(first.getByTestId('todo-item-btn')))).toBeLessThan(1)
+      // with a description the title stays at the top
+      const withDescription = await middle(later.getByTestId('todo-item-title'))
+      expect(await middle(later.getByTestId('todo-item-btn')) - withDescription).toBeGreaterThan(5)
     })
 
     test('a coop has the subtitle and no due date', async ({ page }) => {
