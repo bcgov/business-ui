@@ -177,13 +177,13 @@ export const useCorrectionStore = defineStore('correction-store', () => {
     // Comment (may be empty on initial draft)
     formState.comment = { detail: draft.comment ?? '' }
 
-    // Document delivery
-    if (formState.documentDelivery) {
-      formState.documentDelivery.completingPartyEmail = draft.contactPoint?.email ?? ''
-    }
-
     // Header fields
-    const header = draftFiling!.filing.header
+    const header = draftFilingState.value.filing.header
+
+    // Document delivery - the completing party email lives in the header
+    if (formState.documentDelivery) {
+      formState.documentDelivery.completingPartyEmail = header.documentOptionalEmail ?? ''
+    }
     formState.staffPayment = formatStaffPaymentUi(header)
     if (draft.courtOrder) {
       formState.courtOrder = formatCourtOrderUi(draft.courtOrder)
@@ -308,11 +308,9 @@ export const useCorrectionStore = defineStore('correction-store', () => {
       // Court order (common filing data)
       ...formatCommonFilingDataApi(formState.courtOrder),
 
-      // Document delivery / contact point
-      // contactPoint is always required, use completing party email if submitted else use
-      // business contact from auth
+      // Contact point is always required - always the business's existing contact from auth.
       contactPoint: {
-        email: formState.documentDelivery?.completingPartyEmail || businessStore.businessContact?.email || '',
+        email: businessStore.businessContact?.email || '',
         phone: businessStore.businessContact?.phone || '',
         // FUTURE: fix typing
         ...(businessStore.businessContact?.extension
@@ -334,7 +332,11 @@ export const useCorrectionStore = defineStore('correction-store', () => {
 
     const headerPayload = {
       ...formatStaffPaymentApi(formState.staffPayment!),
-      authorizationReceived: Boolean(formState.authorization?.isAuthorized)
+      authorizationReceived: Boolean(formState.authorization?.isAuthorized),
+      ...(formState.documentDelivery?.completingPartyEmail
+        ? { documentOptionalEmail: formState.documentDelivery.completingPartyEmail }
+        : {}
+      )
     }
 
     const filingPayload = formatFilingPayloadApi(
