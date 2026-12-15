@@ -12,7 +12,7 @@ const { mockSetButtonControl, mockSetSessionExpired, mockSetBreadcrumbs } = vi.h
 const staff = ref(false)
 const feeTotal = ref(0)
 // mirrors the last setButtonControl config, like the real useState backed control
-const buttonControlState = ref({ leftGroup: { buttons: [] }, rightGroup: { buttons: [] } })
+const buttonControlState = ref<ConnectButtonControl>({ leftGroup: { buttons: [] }, rightGroup: { buttons: [] } })
 mockSetButtonControl.mockImplementation((config) => {
   buttonControlState.value = config
 })
@@ -159,7 +159,7 @@ describe('useFilingPageWatcher view-only mode', () => {
 })
 
 describe('useFilingPageWatcher submit button label', () => {
-  const primaryButton = () => buttonControlState.value.rightGroup.buttons.at(-1) as ConnectButton
+  const primaryButton = () => buttonControlState.value.rightGroup.buttons.at(-1)!
 
   function mountWatcher(overrides: Partial<Parameters<typeof useFilingPageWatcher>[0]> = {}) {
     let result!: ReturnType<typeof useFilingPageWatcher>
