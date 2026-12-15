@@ -60,7 +60,7 @@ test.describe('Court Order - File Upload', () => {
       req => req.url().includes(`/businesses/${identifier}/filings/${filingId}`) && req.method() === 'PUT',
       { timeout: 10000 }
     )
-    await page.getByRole('button', { name: 'Submit' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     const request = await submitRequest
     const body = request.postDataJSON()
 
@@ -227,7 +227,7 @@ test.describe('Court Order - File Upload', () => {
       req => req.url().includes(`/businesses/${identifier}/filings/${filingId}`) && req.method() === 'PUT',
       { timeout: 10000 }
     )
-    await page.getByRole('button', { name: 'Submit' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     const body = (await submitRequest).postDataJSON()
     expect(body.filing.courtOrder.files).toEqual([
       { fileKey: 'CORP-DS0100001003', fileName: 'Court Order.pdf', documentType: 'court_order' }

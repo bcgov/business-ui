@@ -10,6 +10,7 @@ const { mockSetButtonControl, mockSetSessionExpired, mockSetBreadcrumbs } = vi.h
   mockSetBreadcrumbs: vi.fn()
 }))
 const staff = ref(false)
+const feeTotal = ref(0)
 
 mockNuxtImport('useNuxtApp', async (original) => {
   const { createI18n } = await import('vue-i18n')
@@ -28,6 +29,11 @@ mockNuxtImport('useNuxtApp', async (original) => {
 mockNuxtImport('useConnectAccountStore', () => () => ({ currentAccount: { id: 'account-1' } }))
 mockNuxtImport('useConnectButtonControl', () => () => ({ setButtonControl: mockSetButtonControl }))
 mockNuxtImport('useIsStaff', () => () => staff)
+mockNuxtImport('useConnectFeeStore', () => () => ({
+  get total() {
+    return feeTotal.value
+  }
+}))
 mockNuxtImport('useConnectLaunchDarkly', () => () => ({
   getFeatureFlag: (flag: LDFlag) => ({
     value: flag === LDFlag.EnableNewFeature
@@ -140,6 +146,97 @@ describe('useFilingPageWatcher view-only mode', () => {
       })
     }))
 
+    scope.stop()
+  })
+})
+
+describe('useFilingPageWatcher submit button label', () => {
+  const primaryButton = () => {
+    const call = mockSetButtonControl.mock.lastCall![0]
+    return call.rightGroup.buttons.at(-1)
+  }
+
+  function mountWatcher(overrides: Partial<Parameters<typeof useFilingPageWatcher>[0]> = {}) {
+    let result!: ReturnType<typeof useFilingPageWatcher>
+    const scope = effectScope()
+    scope.run(() => {
+      result = useFilingPageWatcher({
+        store,
+        businessId: 'BC1234567',
+        filingType: FilingType.CHANGE_OF_DIRECTORS,
+        saveFiling: { onClick: () => {} },
+        cancelFiling: { onClick: () => {} },
+        submitFiling: { form: 'test-form' },
+        breadcrumbs: ref([]),
+        setOnBeforeSessionExpired: vi.fn(),
+        ...overrides
+      })
+    })
+    return { result, scope }
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    store.init.mockResolvedValue(undefined)
+    staff.value = false
+    feeTotal.value = 0
+  })
+
+  it('says File Now when the filing has no charge', async () => {
+    const { scope } = mountWatcher()
+    await waitForWatcher()
+
+    expect(primaryButton()).toMatchObject({ label: 'label.fileNow', type: 'submit', form: 'test-form' })
+    scope.stop()
+  })
+
+  it('says File and Pay when the filing has a charge', async () => {
+    feeTotal.value = 20
+    const { scope } = mountWatcher()
+    await waitForWatcher()
+
+    expect(primaryButton()).toMatchObject({ label: 'label.fileAndPay', type: 'submit' })
+    scope.stop()
+  })
+
+  it('refreshes the label when the fee total changes (fees loaded, staff no fee)', async () => {
+    const { scope } = mountWatcher()
+    await waitForWatcher()
+    expect(primaryButton().label).toBe('label.fileNow')
+
+    feeTotal.value = 20
+    await nextTick()
+    await waitForWatcher()
+    expect(primaryButton().label).toBe('label.fileAndPay')
+
+    feeTotal.value = 0
+    await nextTick()
+    await waitForWatcher()
+    expect(primaryButton().label).toBe('label.fileNow')
+    // the fee total alone never re-inits the page
+    expect(store.init).toHaveBeenCalledTimes(1)
+    scope.stop()
+  })
+
+  it('keeps a label passed by the page', async () => {
+    feeTotal.value = 20
+    const { scope } = mountWatcher({ submitFiling: { form: 'officer-filing', label: 'label.submit' } })
+    await waitForWatcher()
+
+    expect(primaryButton()).toMatchObject({ label: 'label.submit', form: 'officer-filing' })
+    scope.stop()
+  })
+
+  it('says Next before the last step of a multi step filing', async () => {
+    feeTotal.value = 20
+    const { result, scope } = mountWatcher({ steps: [{}, {}] })
+    await waitForWatcher()
+    expect(primaryButton()).toMatchObject({ label: 'label.next', type: 'button' })
+
+    result.nextStep()
+    await nextTick()
+    await waitForWatcher()
+    expect(primaryButton()).toMatchObject({ label: 'label.fileAndPay', type: 'submit' })
     scope.stop()
   })
 })

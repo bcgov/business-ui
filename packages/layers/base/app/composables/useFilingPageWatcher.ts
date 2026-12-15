@@ -32,6 +32,7 @@ export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
   const { t } = useNuxtApp().$i18n
   const accountStore = useConnectAccountStore()
   const { setButtonControl } = useConnectButtonControl()
+  const feeStore = useConnectFeeStore()
   const viewOnly = useFilingViewMode(
     options.filedByStaff,
     () => !!options.draftId,
@@ -79,6 +80,9 @@ export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
       block: 'start'
     })
   }
+
+  /** The default submit label: 'File and Pay' when the filing has a charge, otherwise 'File Now'. */
+  const submitLabel = () => feeStore.total > 0 ? t('label.fileAndPay') : t('label.fileNow')
 
   function updateButtonControl() {
     if (toValue(viewOnly)) {
@@ -136,7 +140,7 @@ export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
       }),
       ...((options.submitFiling !== null && step?.submitFiling !== null) && {
         primary: {
-          label: isLastStep ? t('label.submit') : t('label.next'),
+          label: isLastStep ? submitLabel() : t('label.next'),
           trailingIcon: 'i-mdi-chevron-right',
           type: isLastStep ? 'submit' : 'button',
           onClick: !isLastStep ? () => { nextStep() } : undefined,
@@ -186,7 +190,8 @@ export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
   }
 
   watch(
-    [() => accountStore.currentAccount.id, currentStep, () => toValue(viewOnly)],
+    // the fee total refreshes the submit label (fees load after init, staff can waive them)
+    [() => accountStore.currentAccount.id, currentStep, () => toValue(viewOnly), () => feeStore.total],
     async ([newAccountId, _newStep], [oldAccountId, _oldStep]) => {
       // prevent race condition of filing being submitted prematurely when moving to last step
       await new Promise(resolve => setTimeout(resolve, 1))

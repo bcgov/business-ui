@@ -32,7 +32,6 @@ export default {
     delayDate: 'Delay the Time of Dissolution or Cancellation',
     delayFor: 'Delay For',
     editDirector: 'Edit Director',
-    fileAndPay: 'File and Pay',
     generalMeetingYear: 'General Meeting Year',
     important: 'Important',
     missingInformation: 'Missing information',
