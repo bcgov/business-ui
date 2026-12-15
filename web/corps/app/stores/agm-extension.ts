@@ -1,0 +1,195 @@
+import { DateTime } from 'luxon'
+
+const AGM_EXTENSION_FEATURE = 'migrated-agm-extension'
+
+export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
+  const { formatFilingPayloadApi, initFiling, saveOrSubmitFiling } = useFiling()
+  const businessStore = useBusinessStore()
+  const isStaff = useIsStaff()
+  const modal = useFilingModals()
+
+  const { getFeatureFlag } = useConnectLaunchDarkly()
+
+  async function isAgmExtensionEnabled() {
+    const enabledFeatures = await getFeatureFlag<string>(
+      LDFlag.EnableNewFeature,
+      '',
+      'await'
+    )
+
+    return (enabledFeatures ?? '')
+      .split(',')
+      .some(feature => feature.trim() === AGM_EXTENSION_FEATURE)
+  }
+
+  const { formState, initialFormState, initializing, snapshotInitialState, resetFormState } = useFilingFormState(
+    () => getAgmExtensionSchema().parse({}) as AgmExtensionFormSchema
+  )
+  const draftFilingState = shallowRef<AgmExtensionDraftState>({} as AgmExtensionDraftState)
+  const currentDate = ref(getToday())
+
+  /**
+   * The AGM deadline before any extension:
+   * 18 months after incorporation for the first AGM;
+   * otherwise, the earlier of the previous AGM reference date + 15 months
+   * and December 31 of the AGM year.
+   */
+  const originalDeadline = computed(() => {
+    if (formState.isFirstAgm === true) {
+      const foundingDate = DateTime.fromISO(businessStore.business?.foundingDate || '', {
+        zone: 'America/Vancouver'
+      })
+
+      return foundingDate.isValid
+        ? foundingDate.plus({ months: 18 }).toISODate() ?? undefined
+        : undefined
+    }
+
+    if (formState.isFirstAgm === false) {
+      const previousAgmDate = DateTime.fromISO(formState.prevAgmDate, {
+        zone: 'America/Vancouver'
+      })
+
+      if (!previousAgmDate.isValid) {
+        return undefined
+      }
+
+      const fromRefDate = previousAgmDate.plus({ months: 15 })
+      const yearEnd = formState.year?.length === 4
+        ? DateTime.fromISO(`${formState.year}-12-31`, {
+          zone: 'America/Vancouver'
+        })
+        : null
+
+      return yearEnd?.isValid && yearEnd.toMillis() < fromRefDate.toMillis()
+        ? yearEnd.toISODate() ?? undefined
+        : fromRefDate.toISODate() ?? undefined
+    }
+
+    return undefined
+  })
+
+  /** Minimum expiry date: the original AGM deadline. */
+  const prevExpiryDateMin = computed(() => originalDeadline.value)
+
+  /** Maximum expiry date: 12 months after the original AGM deadline. */
+  const prevExpiryDateMax = computed(() => {
+    if (!originalDeadline.value) {
+      return undefined
+    }
+
+    return DateTime.fromISO(originalDeadline.value, {
+      zone: 'America/Vancouver'
+    }).plus({ months: 12 }).toISODate() ?? undefined
+  })
+
+  async function init(businessId: string, draftId?: string) {
+    initializing.value = true
+    $reset()
+
+    // Prevent access to the migrated AGM Extension UI until the feature is enabled.
+    if (!await isAgmExtensionEnabled()) {
+      initializing.value = false
+      await modal.openFilingNotAllowedErrorModal()
+      return
+    }
+
+    const { draftFiling } = await initFiling<AgmExtensionFiling>(
+      businessId, FilingType.AGM_EXTENSION, { draftId }
+    )
+    currentDate.value = getToday()
+
+    if (draftFiling?.filing?.agmExtension) {
+      draftFilingState.value = draftFiling
+      const draft = draftFiling.filing.agmExtension
+      formState.isFirstAgm = draft.isFirstAgm ?? null
+      formState.year = draft.year ?? ''
+      formState.prevAgmDate = typeof draft.prevAgmRefDate === 'string'
+        ? draft.prevAgmRefDate.slice(0, 10)
+        : ''
+
+      formState.isPrevExtension = typeof draft.extReqForAgmYear === 'boolean'
+        ? draft.extReqForAgmYear
+        : null
+
+      formState.prevExpiryDate = typeof draft.expireDateCurrExt === 'string'
+        ? draft.expireDateCurrExt.slice(0, 10)
+        : ''
+    }
+    formState.folio = {
+      folioNumber: draftFiling?.filing.header.folioNumber || businessStore.businessFolio
+    }
+
+    await snapshotInitialState()
+  }
+
+  async function submit(isSubmission: boolean) {
+    const business = businessStore.business
+    if (!business || !businessStore.businessIdentifier) {
+      throw new Error('Business information is unavailable for the AGM extension filing.')
+    }
+
+    const year = formState.isFirstAgm
+      ? String(getAgmExtensionYearRange(business.foundingDate, currentDate.value).foundingYear)
+      : formState.year
+
+    const agmExtensionPayload: AgmExtensionPayload = {
+      year,
+      isFirstAgm: formState.isFirstAgm,
+      extReqForAgmYear: formState.isPrevExtension,
+      ...(formState.prevAgmDate ? { prevAgmRefDate: formState.prevAgmDate } : {}),
+      ...(formState.prevExpiryDate ? { expireDateCurrExt: formState.prevExpiryDate } : {})
+    }
+
+    const filingPayload = formatFilingPayloadApi<AgmExtensionFiling>(
+      business,
+      FilingType.AGM_EXTENSION,
+      { agmExtension: agmExtensionPayload },
+      {
+        authorizationReceived: Boolean(formState.authorization?.isAuthorized),
+        folioNumber: formState.folio?.folioNumber || businessStore.businessFolio || undefined
+      } as Record<string, unknown>
+    )
+
+    const completingParty = formState.authorization?.completingParty?.trim()
+    if (isStaff.value && completingParty) {
+      filingPayload.filing.header.certifiedBy = completingParty
+    }
+    if (!isSubmission) {
+      delete (filingPayload.filing.header as Record<string, unknown>).authorizationReceived
+    }
+
+    const filingResp = await saveOrSubmitFiling<AgmExtensionFiling>(
+      businessStore.businessIdentifier,
+      filingPayload,
+      {
+        isSubmission,
+        draftId: draftFilingState.value?.filing?.header?.filingId
+      }
+    )
+    if (filingResp && 'filing' in filingResp) {
+      draftFilingState.value = filingResp as AgmExtensionDraftState
+    }
+  }
+
+  function $reset() {
+    resetFormState()
+    draftFilingState.value = {} as AgmExtensionDraftState
+    currentDate.value = getToday()
+  }
+
+  return {
+    currentDate,
+    draftFilingState,
+    formState,
+    initialFormState,
+    initializing,
+    isStaff,
+    originalDeadline,
+    prevExpiryDateMin,
+    prevExpiryDateMax,
+    init,
+    submit,
+    $reset
+  }
+})
