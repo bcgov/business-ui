@@ -9,6 +9,7 @@ const { initializing } = storeToRefs(store)
 const urlParams = useUrlSearchParams('history')
 const route = useRoute()
 const { setAlert: setPartiesAlert } = useFilingAlerts('manage-parties')
+const { setAlert: setOfficesAlert } = useFilingAlerts('manage-offices')
 const { setAlert: setSharesAlert } = useFilingAlerts('manage-share-structure')
 const { breadcrumbs, dashboardUrl } = useFilingNavigation(t('page.transition.h1'))
 const modal = useFilingModals()
@@ -31,6 +32,7 @@ const {
       () => omit(store.initialFormState, ['confirmDirectors', 'confirmOffices']),
       () => omit(store.formState, ['confirmDirectors', 'confirmOffices'])
     ],
+    [() => store.initialOffices, () => store.offices],
     [() => store.initialDirectors, () => store.directors],
     [() => store.initialShareClasses, () => store.shareClasses]
   ]
@@ -46,16 +48,12 @@ useHead({
 })
 
 function checkActiveSubForm() {
+  const msg = t('text.finishTaskBeforeOtherChanges')
   const hasActiveSubForm
-    = (store.formState.activeDirector && setPartiesAlert('party-details-form', t('text.finishTaskBeforeOtherChanges')))
-      || (
-        store.formState.activeShareStructure
-        && setSharesAlert('share-class-form', t('text.finishTaskBeforeOtherChanges'))
-      )
-      || (
-        store.formState.activeShareStructure
-        && setSharesAlert('share-series-form', t('text.finishTaskBeforeOtherChanges'))
-      )
+    = (store.formState.activeOffice && setOfficesAlert('office-address-form', msg))
+      || (store.formState.activeDirector && setPartiesAlert('party-details-form', msg))
+      || (store.formState.activeShareStructure && setSharesAlert('share-class-form', msg))
+      || (store.formState.activeShareStructure && setSharesAlert('share-series-form', msg))
 
   return hasActiveSubForm
 }
