@@ -70,7 +70,7 @@ test.describe('Delay of Dissolution - Filing Submit', () => {
           await fillOutCertify(page)
         }
         const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
-        await page.getByRole('button', { name: 'File and Pay' }).click({ force: true })
+        await page.getByRole('button', { name: 'File Now' }).click({ force: true })
         const request = await submitRequest
         const requestBody = request.postDataJSON() as FilingSubmissionBody<{ dissolution: DissolutionPayload }>
         expect(requestBody.filing.dissolution).toEqual(innerPayload)

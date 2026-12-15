@@ -11,6 +11,11 @@ const { mockSetButtonControl, mockSetSessionExpired, mockSetBreadcrumbs } = vi.h
 }))
 const staff = ref(false)
 const feeTotal = ref(0)
+// mirrors the last setButtonControl config, like the real useState backed control
+const buttonControlState = ref({ leftGroup: { buttons: [] }, rightGroup: { buttons: [] } })
+mockSetButtonControl.mockImplementation((config) => {
+  buttonControlState.value = config
+})
 
 mockNuxtImport('useNuxtApp', async (original) => {
   const { createI18n } = await import('vue-i18n')
@@ -27,7 +32,10 @@ mockNuxtImport('useNuxtApp', async (original) => {
   })
 })
 mockNuxtImport('useConnectAccountStore', () => () => ({ currentAccount: { id: 'account-1' } }))
-mockNuxtImport('useConnectButtonControl', () => () => ({ setButtonControl: mockSetButtonControl }))
+mockNuxtImport('useConnectButtonControl', () => () => ({
+  buttonControl: buttonControlState,
+  setButtonControl: mockSetButtonControl
+}))
 mockNuxtImport('useIsStaff', () => () => staff)
 mockNuxtImport('useConnectFeeStore', () => () => ({
   get total() {
@@ -151,10 +159,7 @@ describe('useFilingPageWatcher view-only mode', () => {
 })
 
 describe('useFilingPageWatcher submit button label', () => {
-  const primaryButton = () => {
-    const call = mockSetButtonControl.mock.lastCall![0]
-    return call.rightGroup.buttons.at(-1)
-  }
+  const primaryButton = () => buttonControlState.value.rightGroup.buttons.at(-1) as ConnectButton
 
   function mountWatcher(overrides: Partial<Parameters<typeof useFilingPageWatcher>[0]> = {}) {
     let result!: ReturnType<typeof useFilingPageWatcher>
@@ -199,10 +204,11 @@ describe('useFilingPageWatcher submit button label', () => {
     scope.stop()
   })
 
-  it('refreshes the label when the fee total changes (fees loaded, staff no fee)', async () => {
+  it('refreshes the label in place when the fee total changes (fees loaded, staff no fee)', async () => {
     const { scope } = mountWatcher()
     await waitForWatcher()
     expect(primaryButton().label).toBe('label.fileNow')
+    const rebuilds = mockSetButtonControl.mock.calls.length
 
     feeTotal.value = 20
     await nextTick()
@@ -213,7 +219,8 @@ describe('useFilingPageWatcher submit button label', () => {
     await nextTick()
     await waitForWatcher()
     expect(primaryButton().label).toBe('label.fileNow')
-    // the fee total alone never re-inits the page
+    // the fee total alone never rebuilds the buttons (that would clear their alerts) or re-inits the page
+    expect(mockSetButtonControl).toHaveBeenCalledTimes(rebuilds)
     expect(store.init).toHaveBeenCalledTimes(1)
     scope.stop()
   })
@@ -222,8 +229,11 @@ describe('useFilingPageWatcher submit button label', () => {
     feeTotal.value = 20
     const { scope } = mountWatcher({ submitFiling: { form: 'officer-filing', label: 'label.submit' } })
     await waitForWatcher()
-
     expect(primaryButton()).toMatchObject({ label: 'label.submit', form: 'officer-filing' })
+
+    feeTotal.value = 0
+    await nextTick()
+    expect(primaryButton().label).toBe('label.submit')
     scope.stop()
   })
 

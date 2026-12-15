@@ -31,7 +31,7 @@ interface FilingPageWatcherOptions<T> {
 export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
   const { t } = useNuxtApp().$i18n
   const accountStore = useConnectAccountStore()
-  const { setButtonControl } = useConnectButtonControl()
+  const { buttonControl, setButtonControl } = useConnectButtonControl()
   const feeStore = useConnectFeeStore()
   const viewOnly = useFilingViewMode(
     options.filedByStaff,
@@ -83,6 +83,22 @@ export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
 
   /** The default submit label: 'File and Pay' when the filing has a charge, otherwise 'File Now'. */
   const submitLabel = () => feeStore.total > 0 ? t('label.fileAndPay') : t('label.fileNow')
+  /** A page or step label replaces the default. */
+  const hasCustomSubmitLabel = () =>
+    !!(options.submitFiling?.label || options.steps?.[currentStep.value - 1]?.submitFiling?.label)
+
+  // the fee total changes after the buttons are set (fees load after init, staff can waive them): refresh
+  // the submit label in place - rebuilding the button control would clear the button alerts
+  watch(() => feeStore.total, () => {
+    if (toValue(viewOnly) || hasCustomSubmitLabel()) {
+      return
+    }
+    // the primary button is always last in the right group, and `submit` typed only on the last step
+    const primary = buttonControl.value.rightGroup?.buttons?.at(-1)
+    if (primary?.type === 'submit') {
+      primary.label = submitLabel()
+    }
+  })
 
   function updateButtonControl() {
     if (toValue(viewOnly)) {
@@ -190,8 +206,7 @@ export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
   }
 
   watch(
-    // the fee total refreshes the submit label (fees load after init, staff can waive them)
-    [() => accountStore.currentAccount.id, currentStep, () => toValue(viewOnly), () => feeStore.total],
+    [() => accountStore.currentAccount.id, currentStep, () => toValue(viewOnly)],
     async ([newAccountId, _newStep], [oldAccountId, _oldStep]) => {
       // prevent race condition of filing being submitted prematurely when moving to last step
       await new Promise(resolve => setTimeout(resolve, 1))
