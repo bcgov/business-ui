@@ -1,5 +1,9 @@
 import { expect, type Page } from '@playwright/test'
-import { getBusinessLedgerMock, getLdarklyFlagsMock, mockCommonApiCallsForFiling } from '#test-mocks'
+import {
+  getBusinessLedgerMock,
+  getLdarklyFlagsMock,
+  mockCommonApiCallsForFiling
+} from '#test-mocks'
 import type { BusinessOverride } from '#test-mocks'
 import { FilingType } from '#business/app/enums/filing-type'
 import { LDFlag } from '#business/app/enums/ld-flag'
@@ -15,17 +19,25 @@ async function mockAgmExtensionLedger(page: Page, identifier: string) {
   })
 }
 
-export async function mockAgmExtensionFeatureFlag(page: Page, enabled = true) {
-  await page.route(/.*clientsdk\.launchdarkly\.com\/sdk\/evalx\/.*\/contexts\/.*/, async (route) => {
-    await route.fulfill({
-      json: getLdarklyFlagsMock([
-        {
-          flag: LDFlag.EnableNewFeature,
-          value: enabled ? 'migrated-agm-extension' : ''
-        }
-      ])
-    })
-  })
+/**
+ * Mock the migrated AGM Extension LaunchDarkly feature flag.
+ */
+export async function mockAgmExtensionFeatureFlag(
+  page: Page,
+  enabled = true
+) {
+  await page.route(
+    /.*clientsdk\.launchdarkly\.com\/sdk\/evalx\/.*\/contexts\/.*/,
+    async (route) => {
+      await route.fulfill({
+        json: getLdarklyFlagsMock(
+          enabled
+            ? [{ flag: LDFlag.EnableNewFeature, value: 'migrated-agm-extension' }]
+            : []
+        )
+      })
+    }
+  )
 }
 
 const defaultHeader = {
@@ -139,21 +151,13 @@ export async function goToAgmExtensionReview(page: Page) {
 export async function navigateToAgmExtensionPage(
   page: Page,
   identifier: string,
-  draftId?: string,
-  waitForBusinessResponse = true
+  draftId?: string
 ) {
   const url = draftId
     ? `./en-CA/agm-extension/${identifier}?draft=${draftId}`
     : `./en-CA/agm-extension/${identifier}`
 
-  if (waitForBusinessResponse) {
-    await Promise.all([
-      page.waitForResponse('*/**/businesses/**/*'),
-      page.goto(url)
-    ])
-  } else {
-    await page.goto(url)
-  }
+  await page.goto(url)
 }
 
 export async function openAgmExtensionPage(

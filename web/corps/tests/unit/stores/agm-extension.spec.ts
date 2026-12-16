@@ -10,8 +10,6 @@ const fullName = 'Test User'
 const mockInitFiling = vi.fn()
 const mockSaveOrSubmitFiling = vi.fn()
 const mockOpenFilingNotAllowedErrorModal = vi.fn()
-const enabledFeatures = ref('migrated-agm-extension')
-const mockGetFeatureFlag = vi.fn()
 
 mockNuxtImport('useFiling', original => () => {
   const orig = typeof original === 'function' ? original() : {}
@@ -47,10 +45,6 @@ mockNuxtImport('useConnectAuth', () => () => ({ authUser: { value: { fullName } 
 const mockIsStaff = ref(false)
 mockNuxtImport('useIsStaff', () => () => mockIsStaff)
 
-mockNuxtImport('useConnectLaunchDarkly', () => () => ({
-  getFeatureFlag: mockGetFeatureFlag
-}))
-
 mockNuxtImport('useFilingModals', () => () => ({
   openFilingNotAllowedErrorModal: mockOpenFilingNotAllowedErrorModal
 }))
@@ -80,8 +74,6 @@ describe('useAgmExtensionStore', () => {
     mockBusiness.foundingDate = '2025-01-15T12:00:00+00:00'
     mockBusinessFolio.value = ''
     mockIsStaff.value = false
-    enabledFeatures.value = 'migrated-agm-extension'
-    mockGetFeatureFlag.mockImplementation(() => Promise.resolve(enabledFeatures.value))
     mockOpenFilingNotAllowedErrorModal.mockResolvedValue(undefined)
     mockInitFiling.mockResolvedValue({ draftFiling: undefined })
     mockSaveOrSubmitFiling.mockResolvedValue(undefined)
@@ -96,78 +88,6 @@ describe('useAgmExtensionStore', () => {
       isPrevExtension: null,
       prevExpiryDate: '',
       authorization: { isAuthorized: false, completingParty: '' }
-    })
-  })
-
-  describe('init(businessId)', () => {
-    it('initializes the filing when the migrated AGM Extension feature is enabled', async () => {
-      await store.init(identifier)
-
-      expect(mockGetFeatureFlag).toHaveBeenCalledWith(
-        LDFlag.EnableNewFeature,
-        '',
-        'await'
-      )
-      expect(mockInitFiling).toHaveBeenCalledWith(
-        identifier,
-        FilingType.AGM_EXTENSION,
-        { draftId: undefined }
-      )
-      expect(mockOpenFilingNotAllowedErrorModal).not.toHaveBeenCalled()
-    })
-
-    it('shows the not allowed modal and skips initialization when the feature is disabled', async () => {
-      enabledFeatures.value = ''
-
-      await store.init(identifier)
-
-      expect(mockOpenFilingNotAllowedErrorModal).toHaveBeenCalledOnce()
-      expect(mockInitFiling).not.toHaveBeenCalled()
-      expect(store.initializing).toBe(false)
-    })
-
-    it('stays disabled when only other migrated features are enabled', async () => {
-      enabledFeatures.value = 'migrated-annual-report, migrated-other-feature'
-
-      await store.init(identifier)
-
-      expect(mockOpenFilingNotAllowedErrorModal).toHaveBeenCalledOnce()
-      expect(mockInitFiling).not.toHaveBeenCalled()
-    })
-
-    it('allows initialization when the AGM feature is included alongside other features', async () => {
-      enabledFeatures.value = 'migrated-annual-report, migrated-agm-extension'
-
-      await store.init(identifier)
-
-      expect(mockInitFiling).toHaveBeenCalledOnce()
-      expect(mockOpenFilingNotAllowedErrorModal).not.toHaveBeenCalled()
-    })
-
-    it('waits for the feature flag before initializing the filing', async () => {
-      let resolveFeatureFlag!: (value: string) => void
-
-      mockGetFeatureFlag.mockReturnValue(
-        new Promise<string>((resolve) => {
-          resolveFeatureFlag = resolve
-        })
-      )
-
-      const initPromise = store.init(identifier)
-
-      expect(mockGetFeatureFlag).toHaveBeenCalledWith(
-        LDFlag.EnableNewFeature,
-        '',
-        'await'
-      )
-      expect(mockInitFiling).not.toHaveBeenCalled()
-      expect(mockOpenFilingNotAllowedErrorModal).not.toHaveBeenCalled()
-
-      resolveFeatureFlag('migrated-agm-extension')
-      await initPromise
-
-      expect(mockInitFiling).toHaveBeenCalledOnce()
-      expect(mockOpenFilingNotAllowedErrorModal).not.toHaveBeenCalled()
     })
   })
 

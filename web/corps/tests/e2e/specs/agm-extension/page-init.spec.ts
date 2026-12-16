@@ -3,7 +3,6 @@ import { DateTime } from 'luxon'
 import {
   goToAgmExtensionReview,
   mockAgmExtensionFeatureFlag,
-  navigateToAgmExtensionPage,
   openAgmExtensionPage,
   setupAgmExtensionPage,
   setupAgmExtensionPageWithDraft
@@ -47,14 +46,6 @@ test.describe('AGM Extension - Page init', () => {
     await expect(page.getByTestId('previous-extension-expiry-date')).not.toBeVisible()
     await expect(page.getByRole('button', { name: 'Review and Confirm' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible()
-  })
-
-  test('shows the access-denied modal when the feature flag is disabled', async ({ page }) => {
-    await setupAgmExtensionPage(page, identifier, AGMDT)
-    await mockAgmExtensionFeatureFlag(page, false)
-    await navigateToAgmExtensionPage(page, identifier, undefined, false)
-
-    await expect(page.getByRole('heading', { name: 'Page not available', exact: true })).toBeVisible()
   })
 
   test('reveals later-AGM fields only after selecting No and clears prior validation', async ({ page }) => {

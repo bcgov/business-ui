@@ -1,26 +1,9 @@
 import { DateTime } from 'luxon'
 
-const AGM_EXTENSION_FEATURE = 'migrated-agm-extension'
-
 export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
   const { formatFilingPayloadApi, initFiling, saveOrSubmitFiling } = useFiling()
   const businessStore = useBusinessStore()
   const isStaff = useIsStaff()
-  const modal = useFilingModals()
-
-  const { getFeatureFlag } = useConnectLaunchDarkly()
-
-  async function isAgmExtensionEnabled() {
-    const enabledFeatures = await getFeatureFlag<string>(
-      LDFlag.EnableNewFeature,
-      '',
-      'await'
-    )
-
-    return (enabledFeatures ?? '')
-      .split(',')
-      .some(feature => feature.trim() === AGM_EXTENSION_FEATURE)
-  }
 
   const { formState, initialFormState, initializing, snapshotInitialState, resetFormState } = useFilingFormState(
     () => getAgmExtensionSchema().parse({}) as AgmExtensionFormSchema
@@ -86,13 +69,6 @@ export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
   async function init(businessId: string, draftId?: string) {
     initializing.value = true
     $reset()
-
-    // Prevent access to the migrated AGM Extension UI until the feature is enabled.
-    if (!await isAgmExtensionEnabled()) {
-      initializing.value = false
-      await modal.openFilingNotAllowedErrorModal()
-      return
-    }
 
     const { draftFiling } = await initFiling<AgmExtensionFiling>(
       businessId, FilingType.AGM_EXTENSION, { draftId }

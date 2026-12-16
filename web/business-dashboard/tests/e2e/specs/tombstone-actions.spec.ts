@@ -278,6 +278,20 @@ test.describe('Tombstone More Actions', () => {
     await expect(page).toHaveURL(path)
   })
 
+  test('Request AGM Extension goes to the corps app when migrated', async ({ page }) => {
+    const path = /agm-extension\/BC1234567\?/
+    await mockFilingApp(page, path)
+    await setupDashboard(page, {
+      businessOverrides: [allowedActions([{ name: 'agmExtension' }])],
+      flags: { 'enable-new-feature': 'migrated-agm-extension' }
+    })
+
+    await openMenu(page)
+    await menuItem(page, 'agmExtension').click()
+
+    await expect(page).toHaveURL(path)
+  })
+
   test('a filing the business cannot file now is disabled, the AGM ones say why', async ({ page }) => {
     await setupDashboard(page, {
       allowable: [{ name: 'agmExtension' }],
