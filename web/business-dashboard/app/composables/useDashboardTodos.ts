@@ -87,6 +87,7 @@ export const useDashboardTodos = () => {
     },
     isLegalTypeListed: flag => isFlagListed(flag, legalType.value),
     migrated: {
+      agmExtension: isMigrated('migrated-agm-extension'),
       agmLocationChange: isMigrated('migrated-agm-location-change'),
       annualReport: isBaseCompany.value && isMigrated('migrated-annual-report'),
       courtOrder: context.value.isCourtOrderMigrated,

@@ -31,7 +31,9 @@ const consentedOutRoute = (page: string, consentParam: string): RouteBuilder => 
 
 /** Where each filing the dashboard starts lives. */
 export const FILING_ROUTES = {
-  agmExtension: filingsRoute('agm-extension'),
+  agmExtension: ctx => ctx.isMigrated
+    ? { app: 'corps', path: `agm-extension/${ctx.identifier}` }
+    : filingsRoute('agm-extension')(ctx),
   agmLocationChange: ctx => ctx.isMigrated
     ? { app: 'corps', path: `agm-location-change/${ctx.identifier}` }
     : filingsRoute('agm-location-chg')(ctx),

@@ -47,23 +47,26 @@ function onError(event: FormErrorEvent) {
           data-testid="review-court-order-section"
           :heading="{ label: $t('label.courtOrderAndPoa'), icon: 'i-mdi-home-city-outline' }"
         >
-          <div class="flex flex-col gap-6 py-6">
-            <ConnectFormFieldWrapper :label="$t('label.courtOrder')" orientation="horizontal">
+          <FormReviewList :divided="false">
+            <FormReviewRow :label="$t('label.courtOrder')">
               <p data-testid="review-court-order-number" class="break-words">
                 {{ store.formState.courtOrder.fileNumber }}
               </p>
-            </ConnectFormFieldWrapper>
-            <ConnectFormFieldWrapper :label="$t('label.planOfArrangement')" orientation="horizontal">
+            </FormReviewRow>
+
+            <FormReviewRow :label="$t('label.planOfArrangement')">
               <p data-testid="review-court-order-poa">
                 {{ $t(store.formState.courtOrder.effectOfOrder ? 'label.yes' : 'label.no') }}
               </p>
-            </ConnectFormFieldWrapper>
-            <ConnectFormFieldWrapper :label="$t('label.courtOrderDetails')" orientation="horizontal">
-              <p data-testid="review-court-order-details" class="whitespace-pre-line break-words">
+            </FormReviewRow>
+
+            <FormReviewRow :label="$t('label.courtOrderDetails')">
+              <p data-testid="review-court-order-details">
                 {{ store.formState.courtOrder.orderDetails?.trim() }}
               </p>
-            </ConnectFormFieldWrapper>
-            <ConnectFormFieldWrapper :label="$t('label.courtOrderDocument')" orientation="horizontal">
+            </FormReviewRow>
+
+            <FormReviewRow :label="$t('label.courtOrderDocument')">
               <div data-testid="review-court-order-document" class="min-w-0">
                 <FormCourtOrderPoaFullFileUploadList
                   v-if="courtOrderDocs.length"
@@ -80,11 +83,11 @@ function onError(event: FormErrorEvent) {
                   {{ $t('label.none') }}
                 </p>
               </div>
-            </ConnectFormFieldWrapper>
-            <ConnectFormFieldWrapper
+            </FormReviewRow>
+
+            <FormReviewRow
               v-if="supportingDocs.length"
               :label="$t('label.supportingDocuments')"
-              orientation="horizontal"
             >
               <div data-testid="review-supporting-documents" class="min-w-0">
                 <FormCourtOrderPoaFullFileUploadList :aria-label="$t('label.uploadedSupportingDocs')">
@@ -96,8 +99,8 @@ function onError(event: FormErrorEvent) {
                   />
                 </FormCourtOrderPoaFullFileUploadList>
               </div>
-            </ConnectFormFieldWrapper>
-          </div>
+            </FormReviewRow>
+          </FormReviewList>
         </ConnectPageSection>
       </section>
 
