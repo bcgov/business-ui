@@ -3,37 +3,16 @@ import type { Page } from '@playwright/test'
 import { DateTime } from 'luxon'
 import {
   goToAgmExtensionReview,
-  mockAgmExtensionFeatureFlag,
-  openAgmExtensionPage,
-  setupAgmExtensionPage
+  setupAndOpenAgmExtensionPage,
+  waitForFilingPost
 } from '../../test-utils'
-import { AGMDT } from '~~/tests/mocks'
 
 const identifier = 'BC1234567'
-
-async function setupAndOpenAgmExtensionPage(
-  page: Page,
-  accountType: 'STAFF' | 'PREMIUM' = 'PREMIUM',
-  foundingDate = '2025-01-15T12:00:00+00:00'
-) {
-  await setupAgmExtensionPage(page, identifier, AGMDT, accountType, {
-    businessOverrides: [{ key: 'foundingDate', value: foundingDate }]
-  })
-  await mockAgmExtensionFeatureFlag(page)
-  await openAgmExtensionPage(page, identifier)
-}
 
 async function selectFirstAgmWithNoPreviousExtension(page: Page) {
   const request = page.getByTestId('agm-extension-request')
   await request.getByRole('radio', { name: 'Yes' }).first().check()
   await request.getByRole('radio', { name: 'No' }).last().check()
-}
-
-function waitForFilingPost(page: Page) {
-  return page.waitForRequest(
-    req => req.url().includes(`/businesses/${identifier}/filings`) && req.method() === 'POST',
-    { timeout: 10000 }
-  )
 }
 
 test.describe('AGM Extension - Filing submit', () => {
@@ -46,7 +25,7 @@ test.describe('AGM Extension - Filing submit', () => {
     if (!foundingDate) {
       throw new Error('Unable to create the ineligible AGM fixture date.')
     }
-    await setupAndOpenAgmExtensionPage(page, 'PREMIUM', foundingDate)
+    await setupAndOpenAgmExtensionPage(page, { foundingDate })
 
     await selectFirstAgmWithNoPreviousExtension(page)
     await goToAgmExtensionReview(page)
@@ -55,7 +34,7 @@ test.describe('AGM Extension - Filing submit', () => {
       name: /I confirm that the information provided is correct/i
     }).check()
 
-    const submitRequest = waitForFilingPost(page)
+    const submitRequest = waitForFilingPost(page, identifier)
     await page.getByRole('button', { name: 'Submit for Review' }).click()
     const body = (await submitRequest).postDataJSON()
 
@@ -93,7 +72,7 @@ test.describe('AGM Extension - Filing submit', () => {
   })
 
   test('submits staff requests for review with completing-party authorization', async ({ page }) => {
-    await setupAndOpenAgmExtensionPage(page, 'STAFF')
+    await setupAndOpenAgmExtensionPage(page, { accountType: 'STAFF' })
 
     await selectFirstAgmWithNoPreviousExtension(page)
     await goToAgmExtensionReview(page)
@@ -108,7 +87,7 @@ test.describe('AGM Extension - Filing submit', () => {
       name: /Jane Smith confirms that the information provided is correct/i
     }).check()
 
-    const submitRequest = waitForFilingPost(page)
+    const submitRequest = waitForFilingPost(page, identifier)
     await page.getByRole('button', { name: 'Submit' }).click()
     const body = (await submitRequest).postDataJSON()
 

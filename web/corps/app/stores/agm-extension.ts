@@ -12,6 +12,15 @@ export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
   const currentDate = ref(getToday())
 
   /**
+   * The first-AGM question is only asked of businesses less than 30 months old.
+   */
+  const isFirstAgmQuestionVisible = computed(() => {
+    const founded = DateTime.fromISO(businessStore.business?.foundingDate || '', { zone: 'America/Vancouver' })
+    const today = DateTime.fromISO(currentDate.value, { zone: 'America/Vancouver' })
+    return founded.isValid && today.isValid && today.diff(founded, 'months').months < 30
+  })
+
+  /**
    * The AGM deadline before any extension:
    * 18 months after incorporation for the first AGM;
    * otherwise, the earlier of the previous AGM reference date + 15 months
@@ -96,6 +105,12 @@ export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
       folioNumber: draftFiling?.filing.header.folioNumber || businessStore.businessFolio
     }
 
+    // The first-AGM question isn't asked of older businesses, so its answer is fixed.
+    // Set it before the snapshot so it isn't counted as a user change.
+    if (businessStore.business?.foundingDate && !isFirstAgmQuestionVisible.value) {
+      formState.isFirstAgm = false
+    }
+
     await snapshotInitialState()
   }
 
@@ -161,6 +176,7 @@ export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
     initialFormState,
     initializing,
     isStaff,
+    isFirstAgmQuestionVisible,
     originalDeadline,
     prevExpiryDateMin,
     prevExpiryDateMax,

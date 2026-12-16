@@ -91,6 +91,21 @@ describe('useAgmExtensionStore', () => {
     })
   })
 
+  it('sets isFirstAgm to false during init for a business older than 30 months', async () => {
+    mockBusiness.foundingDate = '2020-01-15T12:00:00+00:00'
+
+    await store.init(identifier)
+
+    expect(store.formState.isFirstAgm).toBe(false)
+    expect(store.initialFormState.isFirstAgm).toBe(false)
+  })
+
+  it('leaves isFirstAgm unanswered during init for a business under 30 months old', async () => {
+    await store.init(identifier)
+
+    expect(store.formState.isFirstAgm).toBeNull()
+  })
+
   describe('original AGM deadline', () => {
     it('calculates the first AGM deadline as 18 months after incorporation', () => {
       store.formState.isFirstAgm = true

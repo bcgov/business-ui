@@ -4,21 +4,13 @@ import {
   goToAgmExtensionReview,
   mockAgmExtensionFeatureFlag,
   openAgmExtensionPage,
-  setupAgmExtensionPage,
-  setupAgmExtensionPageWithDraft
+  setupAgmExtensionPageWithDraft,
+  setupAndOpenAgmExtensionPage
 } from '../../test-utils'
 import { AGMDT } from '~~/tests/mocks'
 
 const identifier = 'BC1234567'
 const draftId = '999003'
-
-async function setupAndOpenAgmExtensionPage(
-  page: Parameters<typeof setupAgmExtensionPage>[0]
-) {
-  await setupAgmExtensionPage(page, identifier, AGMDT)
-  await mockAgmExtensionFeatureFlag(page)
-  await openAgmExtensionPage(page, identifier)
-}
 
 test.describe('AGM Extension - Page init', () => {
   test('shows the request fields and hides conditional fields on initial load', async ({ page }) => {
@@ -81,11 +73,7 @@ test.describe('AGM Extension - Page init', () => {
       throw new Error('Unable to create the established-business fixture date.')
     }
 
-    await setupAgmExtensionPage(page, identifier, AGMDT, 'PREMIUM', {
-      businessOverrides: [{ key: 'foundingDate', value: foundingDate }]
-    })
-    await mockAgmExtensionFeatureFlag(page)
-    await openAgmExtensionPage(page, identifier)
+    await setupAndOpenAgmExtensionPage(page, { foundingDate })
 
     const request = page.getByTestId('agm-extension-request')
     await expect(request.getByText('Is this the first AGM?')).not.toBeVisible()

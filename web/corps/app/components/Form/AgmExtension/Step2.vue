@@ -12,13 +12,13 @@ const reviewRows = computed(() => [
   { label: t('page.agmExtension.isFirstAgm'),
     value: store.formState.isFirstAgm ? t('label.yes') : t('label.no') },
   ...(store.formState.isFirstAgm === false
-    ? [{ label: t('label.agmYear'), value: store.formState.year }]
-    : []),
-  ...(store.formState.isFirstAgm === false
-    ? [{
-      label: t('page.agmExtension.prevAgmDate'),
-      value: store.formState.prevAgmDate ? toReadableDate(store.formState.prevAgmDate) : ''
-    }]
+    ? [
+      { label: t('label.agmYear'), value: store.formState.year },
+      {
+        label: t('page.agmExtension.prevAgmDate'),
+        value: store.formState.prevAgmDate ? toReadableDate(store.formState.prevAgmDate) : ''
+      }
+    ]
     : []),
   { label: t('page.agmExtension.isPrevExtension'),
     value: store.formState.isPrevExtension ? t('label.yes') : t('label.no') },
@@ -43,48 +43,22 @@ const reviewRows = computed(() => [
         data-testid="review-agm-extension-business"
         :heading="{ label: $t('page.agmExtension.businessDetail'), icon: 'i-mdi-domain' }"
       >
-        <dl class="divide-y divide-line-muted padding-x-default py-8">
-          <div class="flex flex-col gap-2 py-6 first:pt-0 last:pb-0 sm:flex-row sm:gap-6">
-            <dt class="font-bold text-neutral-highlighted sm:w-64 sm:shrink-0">
-              {{ $t('page.agmExtension.businessGoodStanding') }}
-            </dt>
-            <dd>
-              {{ businessStore.business?.goodStanding
-                ? $t('label.yes')
-                : $t('label.no') }}
-            </dd>
-          </div>
-          <div class="flex flex-col gap-2 py-6 first:pt-0 last:pb-0 sm:flex-row sm:gap-6">
-            <dt class="font-bold text-neutral-highlighted sm:w-64 sm:shrink-0">
-              {{ $t('label.incorporationDate') }}
-            </dt>
-            <dd>
-              {{ businessStore.business?.foundingDate
-                ? toReadableDate(businessStore.business.foundingDate)
-                : '' }}
-            </dd>
-          </div>
-        </dl>
+        <FormAgmExtensionBusinessDetails />
       </ConnectPageSection>
 
       <ConnectPageSection
         data-testid="review-agm-extension-detail"
         :heading="{ label: $t('page.agmExtension.extensionDetail'), icon: 'i-mdi-calendar-range' }"
       >
-        <dl class="divide-y divide-line-muted padding-x-default py-8">
-          <div
+        <FormReviewList>
+          <FormReviewRow
             v-for="row in reviewRows"
             :key="row.label"
-            class="flex flex-col gap-2 py-6 first:pt-0 last:pb-0 sm:flex-row sm:gap-6"
+            :label="row.label"
           >
-            <dt class="font-bold text-neutral-highlighted sm:w-64 sm:shrink-0">
-              {{ row.label }}
-            </dt>
-            <dd class="whitespace-pre-line break-words">
-              {{ row.value }}
-            </dd>
-          </div>
-        </dl>
+            {{ row.value }}
+          </FormReviewRow>
+        </FormReviewList>
       </ConnectPageSection>
 
       <template #submission-fields>

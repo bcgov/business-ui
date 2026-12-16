@@ -7,6 +7,7 @@ import {
 import type { BusinessOverride } from '#test-mocks'
 import { FilingType } from '#business/app/enums/filing-type'
 import { LDFlag } from '#business/app/enums/ld-flag'
+import { AGMDT } from '~~/tests/mocks'
 import { goToReviewAndConfirm, mockDraftChangesNotFound } from '../common'
 
 async function mockAgmExtensionLedger(page: Page, identifier: string) {
@@ -168,4 +169,26 @@ export async function openAgmExtensionPage(
   await navigateToAgmExtensionPage(page, identifier, draftId)
   await page.waitForLoadState('networkidle')
   await expect(page.getByText(/loading/i)).not.toBeVisible({ timeout: 15000 })
+}
+
+/** Mocks the API calls and the feature flag, then opens a new AGM extension filing page. */
+export async function setupAndOpenAgmExtensionPage(
+  page: Page,
+  options: {
+    identifier?: string
+    accountType?: 'STAFF' | 'PREMIUM'
+    foundingDate?: string
+  } = {}
+) {
+  const { identifier = 'BC1234567', accountType = 'PREMIUM', foundingDate } = options
+
+  await setupAgmExtensionPage(
+    page,
+    identifier,
+    AGMDT,
+    accountType,
+    foundingDate ? { businessOverrides: [{ key: 'foundingDate', value: foundingDate }] } : {}
+  )
+  await mockAgmExtensionFeatureFlag(page)
+  await openAgmExtensionPage(page, identifier)
 }

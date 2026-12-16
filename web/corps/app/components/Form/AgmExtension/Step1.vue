@@ -6,7 +6,12 @@ import { DateTime } from 'luxon'
 const { t } = useI18n()
 const store = useAgmExtensionStore()
 const businessStore = useBusinessStore()
-const { originalDeadline, prevExpiryDateMin, prevExpiryDateMax } = storeToRefs(store)
+const {
+  originalDeadline,
+  prevExpiryDateMin,
+  prevExpiryDateMax,
+  isFirstAgmQuestionVisible
+} = storeToRefs(store)
 const formRef = useTemplateRef<Form<z.output<ReturnType<typeof getAgmExtensionValidationSchema>>>>('agm-extension-form')
 
 const foundingDate = computed(() => businessStore.business?.foundingDate || '')
@@ -24,11 +29,6 @@ const fieldErrors = computed(() => {
     isFirstAgm: errors?.find(error => error.name === 'isFirstAgm'),
     isPrevExtension: errors?.find(error => error.name === 'isPrevExtension')
   }
-})
-const isFirstAgmQuestionVisible = computed(() => {
-  const founded = DateTime.fromISO(foundingDate.value, { zone: 'America/Vancouver' })
-  const today = DateTime.fromISO(store.currentDate, { zone: 'America/Vancouver' })
-  return founded.isValid && today.isValid && today.diff(founded, 'months').months < 30
 })
 const yearRange = computed(() => getAgmExtensionYearRange(foundingDate.value, store.currentDate))
 const yearItems = computed(() =>
@@ -51,12 +51,6 @@ const previousAgmMinDate = computed(() => {
   return date.isValid ? date.toISODate() ?? undefined : undefined
 })
 
-watchEffect(() => {
-  if (!store.initializing && foundingDate.value && !isFirstAgmQuestionVisible.value) {
-    store.formState.isFirstAgm = false
-  }
-}, { flush: 'post' })
-
 watch(() => store.formState.isFirstAgm, (isFirstAgm, previousIsFirstAgm) => {
   formRef.value?.clear(/^(year|prevAgmDate)$/)
   if (isFirstAgm === true) {
@@ -73,10 +67,6 @@ watch(() => store.formState.isPrevExtension, (hasPreviousExtension) => {
     store.formState.prevExpiryDate = ''
   }
 })
-
-const formattedDateOfIncorporation = computed(() =>
-  foundingDate.value ? toReadableDate(foundingDate.value) : ''
-)
 </script>
 
 <template>
@@ -95,24 +85,7 @@ const formattedDateOfIncorporation = computed(() =>
         orientation="vertical"
         class="[&>div]:gap-0"
       >
-        <dl class="divide-y divide-line-muted">
-          <div class="flex flex-col gap-2 padding-xy-default sm:flex-row sm:gap-6">
-            <dt class="font-bold text-neutral-highlighted sm:w-64 sm:shrink-0">
-              {{ $t('page.agmExtension.businessGoodStanding') }}
-            </dt>
-            <dd>
-              {{ businessStore.business?.goodStanding
-                ? $t('label.yes')
-                : $t('label.no') }}
-            </dd>
-          </div>
-          <div class="flex flex-col gap-2 padding-xy-default sm:flex-row sm:gap-6">
-            <dt class="font-bold text-neutral-highlighted sm:w-64 sm:shrink-0">
-              {{ $t('label.incorporationDate') }}
-            </dt>
-            <dd>{{ formattedDateOfIncorporation }}</dd>
-          </div>
-        </dl>
+        <FormAgmExtensionBusinessDetails />
       </ConnectFieldset>
     </ConnectPageSection>
 
@@ -193,28 +166,25 @@ const formattedDateOfIncorporation = computed(() =>
                   :items="isPrevExtensionOptions"
                   :ui="{ fieldset: 'gap-y-2', item: 'items-start gap-4 text-base' }"
                 >
-                  <template #label="{ item }">
-                    <div v-if="item.value" class="flex flex-col gap-4">
-                      <span>{{ item.label }}</span>
-                      <UFormField
-                        v-if="store.formState.isPrevExtension"
-                        name="prevExpiryDate"
-                        :label="$t('page.agmExtension.currentExpiryDate')"
-                        :ui="{ label: 'font-normal text-neutral' }"
-                      >
-                        <ConnectInputDatePicker
-                          :key="prevExpiryDateMin"
-                          v-model="store.formState.prevExpiryDate"
-                          data-testid="previous-extension-expiry-date"
-                          :label="$t('page.agmExtension.prevExpiryDate')"
-                          :initial-view-date="prevExpiryDateMin"
-                          :min-date="prevExpiryDateMin"
-                          :max-date="prevExpiryDateMax"
-                          :disabled="store.initializing"
-                        />
-                      </UFormField>
-                    </div>
-                    <span v-else>{{ item.label }}</span>
+                  <template #description="{ item }">
+                    <UFormField
+                      v-if="item.value && store.formState.isPrevExtension"
+                      name="prevExpiryDate"
+                      :label="$t('page.agmExtension.currentExpiryDate')"
+                      :ui="{ label: 'font-normal text-neutral' }"
+                      class="mt-4"
+                    >
+                      <ConnectInputDatePicker
+                        :key="prevExpiryDateMin"
+                        v-model="store.formState.prevExpiryDate"
+                        data-testid="previous-extension-expiry-date"
+                        :label="$t('page.agmExtension.prevExpiryDate')"
+                        :initial-view-date="prevExpiryDateMin"
+                        :min-date="prevExpiryDateMin"
+                        :max-date="prevExpiryDateMax"
+                        :disabled="store.initializing"
+                      />
+                    </UFormField>
                   </template>
                 </URadioGroup>
               </UFormField>

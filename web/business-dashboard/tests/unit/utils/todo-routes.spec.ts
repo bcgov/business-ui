@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest'
 
 const ID = 'BC1234567'
 const TEMP_ID = 'T1234567ab'
-const NOT_MIGRATED = { agmLocationChange: false, annualReport: false, courtOrder: false, directorChange: false }
+const NOT_MIGRATED = {
+  agmLocationChange: false,
+  agmExtension: false,
+  annualReport: false,
+  courtOrder: false,
+  directorChange: false
+}
 
 const context = (overrides: Partial<TodoRouteContext> = {}): TodoRouteContext => ({
   identifier: ID,
@@ -66,6 +72,13 @@ describe('getTodoRoute resume', () => {
       .toEqual({ app: 'corps', path: `agm-location-change/${ID}`, query: { draft: '55' } })
   })
 
+  it('AGM extension follows its migration', () => {
+    expect(resume(FilingType.AGM_EXTENSION))
+      .toEqual({ app: 'filings', path: `${ID}/agm-extension`, query: { filingId: '55' } })
+    expect(resume(FilingType.AGM_EXTENSION, {}, migrated('agmExtension')))
+      .toEqual({ app: 'corps', path: `agm-extension/${ID}`, query: { draft: '55' } })
+  })
+
   it('director change follows its migration', () => {
     expect(resume(FilingType.CHANGE_OF_DIRECTORS))
       .toEqual({ app: 'filings', path: `${ID}/standalone-directors`, query: { filingId: '55' } })
@@ -125,11 +138,6 @@ describe('getTodoRoute resume', () => {
     [FilingSubType.FULL_RESTORATION, { app: 'create', path: 'restoration-business-name', query: { id: ID } }]
   ])('restoration %s', (subType, expected) => {
     expect(resume(FilingType.RESTORATION, { subType })).toEqual(expected)
-  })
-
-  it('nothing for a filing type with no page', () => {
-    expect(resume(FilingType.AGM_EXTENSION)).toBeUndefined()
-    expect(getTodoRoute('resume', { filingId: 1 }, context())).toBeUndefined()
   })
 })
 
