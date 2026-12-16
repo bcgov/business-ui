@@ -22,7 +22,7 @@ export function getCorrectionDraftMock(
       },
       correction: {
         comment: '',
-        correctedFilingDate: '2021-02-23',
+        correctedFilingDate: '2024-02-23', // after the mock directors were appointed
         correctedFilingId: 111554,
         correctedFilingType: overrides.correctedFilingType ?? 'incorporationApplication',
         type: overrides.type ?? 'STAFF'

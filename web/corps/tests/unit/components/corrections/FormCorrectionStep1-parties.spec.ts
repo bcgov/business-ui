@@ -10,13 +10,10 @@ mockNuxtImport('useCorrectionHelper', () => () => ({
 }))
 
 const mockIsCorrectable = vi.fn()
-mockNuxtImport('useCorrectionStore', original => () => {
-  const orig = typeof original === 'function' ? original() : {}
-  return {
-    ...orig,
-    isCorrectable: mockIsCorrectable
-  }
-})
+// override on the store itself - spreading it would copy the refs, so state set in a test wouldn't reach the component
+mockNuxtImport('useCorrectionStore', original => () =>
+  Object.assign(original(), { isCorrectable: mockIsCorrectable })
+)
 
 const address = {
   street: '123 Main St',
@@ -28,8 +25,8 @@ const address = {
   locationDescription: ''
 }
 
-function getMockParty(roleType: RoleTypeUi) {
-  return getPartySchema(roleType).parse({
+function getMockParty(roleType: RoleTypeUi, dates: { appointmentDate?: string, cessationDate?: string } = {}) {
+  const party = getPartySchema(roleType).parse({
     id: 'party-1',
     name: { partyType: 'person', firstName: 'Jane', middleName: '', lastName: 'Smith', preferredName: '' },
     address: { deliveryAddress: address, mailingAddress: address, sameAs: false },
@@ -42,6 +39,9 @@ function getMockParty(roleType: RoleTypeUi) {
       ...(roleType === RoleTypeUi.LIQUIDATOR && { meta: { appointmentMethod: LiquidatorAppointmentMethod.COMPANY } })
     }]
   })
+  // set after parsing - the schema requires at least one active role
+  Object.assign(party.roles[0]!, dates)
+  return party
 }
 
 // Mounts the real ManageParties inside the real parent UForm: the sub form reads
@@ -59,9 +59,14 @@ describe('FormCorrectionStep1 - ManageParties', () => {
     unmount = undefined
   })
 
-  async function mountSection(section: CorrectionSection, stateKey: string, roleType: RoleTypeUi) {
+  async function mountSection(
+    section: CorrectionSection,
+    stateKey: string,
+    roleType: RoleTypeUi,
+    dates: Parameters<typeof getMockParty>[1] = {}
+  ) {
     mockIsCorrectable.mockImplementation(s => s === section)
-    const party = getMockParty(roleType)
+    const party = getMockParty(roleType, dates)
     useManageParties(stateKey).tableState.value = [{ new: party, old: cloneDeep(party) }]
 
     const wrapper = await mountSuspended(FormCorrectionStep1, {
@@ -78,6 +83,10 @@ describe('FormCorrectionStep1 - ManageParties', () => {
     unmount = () => wrapper.unmount()
     const findButton = (label: string) => wrapper.findAll('button').find(b => b.text() === label)!
 
+    if (dates.cessationDate) {
+      await wrapper.find('[data-testid="parties-tab-ceased"]').trigger('click')
+      await flushPromises()
+    }
     await findButton('Correct').trigger('click')
     await flushPromises()
     return { wrapper, findButton }
@@ -137,8 +146,116 @@ describe('FormCorrectionStep1 - ManageParties', () => {
     await flushPromises()
 
     expect(store.formState.activeParty).toBeDefined()
-    expect(wrapper.text()).toContain('Appointment date cannot be in the future.')
+    expect(wrapper.text()).toContain('Date must be on or before')
     const row = useManageParties('manage-directors').tableState.value[0]!
     expect(row.new.roles[0]!.appointmentDate).toBe('2020-01-01')
+  })
+
+  describe('director date limits', () => {
+    async function openDirector(filingType: FilingType, dates?: Parameters<typeof getMockParty>[1]) {
+      useBusinessStore().business = {
+        // Oct 29 in Pacific time, already Oct 30 in UTC
+        foundingDate: '2019-10-30T05:00:00.000000+00:00'
+      } as BusinessData
+      const store = useCorrectionStore()
+      store.correctedFilingType = filingType
+      store.correctedFilingDate = '2019-11-03'
+
+      // by default the director was appointed on 2020-01-01, after the original filing
+      const { wrapper, findButton } = await mountSection(
+        CorrectionSection.DIRECTORS,
+        'manage-directors',
+        RoleTypeUi.DIRECTOR,
+        dates
+      )
+      const done = async () => {
+        await findButton('Done').trigger('click')
+        await flushPromises()
+        return useManageParties('manage-directors').tableState.value[0]!.new
+      }
+      // a ceased director has a start (appointment) and an end (cessation) date
+      const setDate = async (date: string, index = 0) => {
+        wrapper.findAllComponents({ name: 'ConnectInputDatePicker' })[index]!.vm.$emit('update:modelValue', date)
+        await flushPromises()
+      }
+      const setCessationDate = (date: string) => setDate(date, 1)
+      return { wrapper, store, findButton, setDate, setCessationDate, done }
+    }
+
+    const filingTypes = [
+      FilingType.CHANGE_OF_DIRECTORS,
+      FilingType.INCORPORATION_APPLICATION,
+      FilingType.CONTINUATION_IN,
+      FilingType.AMALGAMATION_APPLICATION
+    ]
+
+    it.each(filingTypes.flatMap(type => [
+      [type, 'the founding date', '2019-10-29'],
+      [type, 'a date in between', '2019-11-01'],
+      [type, 'the original filing date', '2019-11-03']
+    ] as const))('%s: should allow %s', async (type, _, date) => {
+      const { store, setDate, done } = await openDirector(type)
+      await setDate(date)
+      const director = await done()
+      expect(store.formState.activeParty).toBeUndefined()
+      expect(director.roles[0]!.appointmentDate).toBe(date)
+    })
+
+    it.each(filingTypes.flatMap(type => [
+      [type, 'before the founding date', '2019-10-28', 'cannot be before the business founding date.'],
+      [type, 'after the original filing date', '2019-11-04', 'Date must be on or before November 3, 2019']
+    ] as const))('%s: should not allow a date %s', async (type, _, date, message) => {
+      const { wrapper, store, setDate, done } = await openDirector(type)
+      await setDate(date)
+      const director = await done()
+      expect(store.formState.activeParty).toBeDefined()
+      expect(wrapper.text()).toContain(message)
+      expect(director.roles[0]!.appointmentDate).toBe('2020-01-01')
+    })
+
+    it.each([
+      ['before the founding date', '2017-07-12', 'cannot be before the business founding date.'],
+      ['after the original filing date', '2020-01-01', 'Date must be on or before November 3, 2019']
+    ])('should also validate an unchanged appointment date %s', async (_, appointmentDate, message) => {
+      const { wrapper, store, done } = await openDirector(FilingType.AMALGAMATION_APPLICATION, { appointmentDate })
+      await done()
+      expect(store.formState.activeParty).toBeDefined()
+      expect(wrapper.text()).toContain(message)
+    })
+
+    it.each([
+      ['before the founding date', '2019-10-28', 'cannot be before the business founding date.'],
+      ['after the original filing date', '2019-11-04', 'Date must be on or before November 3, 2019']
+    ])('should not allow a new director to be appointed %s', async (_, date, message) => {
+      const { wrapper, findButton, setDate, done } = await openDirector(FilingType.CHANGE_OF_DIRECTORS)
+      await findButton('Cancel').trigger('click')
+      await flushPromises()
+      await findButton('Add Director').trigger('click')
+      await flushPromises()
+      await setDate(date)
+      await done()
+      expect(wrapper.text()).toContain(message)
+      expect(useManageParties('manage-directors').tableState.value).toHaveLength(1)
+    })
+
+    // ceased by a later filing
+    const ceasedDates = { appointmentDate: '2019-10-30', cessationDate: '2020-02-01' }
+
+    it.each(filingTypes)('%s: should allow a cessation date up to the original filing date', async (type) => {
+      const { store, setCessationDate, done } = await openDirector(type, ceasedDates)
+      await setCessationDate('2019-11-03')
+      const director = await done()
+      expect(store.formState.activeParty).toBeUndefined()
+      expect(director.roles[0]!.cessationDate).toBe('2019-11-03')
+    })
+
+    it.each(filingTypes)('%s: should not allow a cessation date after the original filing date', async (type) => {
+      const { wrapper, store, setCessationDate, done } = await openDirector(type, ceasedDates)
+      await setCessationDate('2019-11-04')
+      const director = await done()
+      expect(store.formState.activeParty).toBeDefined()
+      expect(wrapper.text()).toContain('Date must be on or before November 3, 2019')
+      expect(director.roles[0]!.cessationDate).toBe('2020-02-01')
+    })
   })
 })

@@ -12,27 +12,20 @@ const custodianAllowedActions = [
   ManageAllowedAction.EMAIL_CHANGE
 ]
 
-// a director can't be appointed before the business existed or in the future, or ceased in the future -
+// a director can't be appointed before the business existed, or appointed or ceased after the original filing date -
 // founding date is a UTC datetime, so convert to the Pacific calendar date shown to users before using it as a bound
 const directorFormProps = computed(() => {
   const foundingDate = business.value?.foundingDate ? toDate(business.value.foundingDate) : undefined
+  const max = { date: store.correctedFilingDate || getToday() }
   return {
     effectiveDateBounds: {
       min: {
         date: foundingDate ? toDateStr(foundingDate) : undefined,
         message: t('validation.appointmentDateBeforeFounding')
       },
-      max: {
-        date: getToday(),
-        message: t('validation.appointmentDateInFuture')
-      }
+      max
     },
-    cessationDateBounds: {
-      max: {
-        date: getToday(),
-        message: t('validation.cessationDateInFuture')
-      }
-    }
+    cessationDateBounds: { max }
   }
 })
 
