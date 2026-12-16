@@ -52,6 +52,7 @@ const STAFF_FILINGS = [
 
 // drafts with a page to resume them in; any other draft can only be deleted
 const RESUMABLE_DRAFTS = [
+  FilingType.AGM_EXTENSION,
   FilingType.AGM_LOCATION_CHANGE,
   FilingType.ALTERATION,
   FilingType.AMALGAMATION_APPLICATION,

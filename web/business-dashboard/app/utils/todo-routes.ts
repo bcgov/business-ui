@@ -6,7 +6,7 @@ export interface TodoRouteContext {
   /** whether the list flag lists the business's legal type */
   isLegalTypeListed: (flag: LDFlag) => boolean
   /** filings that have moved to their new app for this business */
-  migrated: Record<'agmLocationChange' | 'annualReport' | 'courtOrder' | 'directorChange', boolean>
+  migrated: Record<'agmLocationChange' | 'agmExtension' | 'annualReport' | 'courtOrder' | 'directorChange', boolean>
   tempIdentifier: string
 }
 
@@ -58,6 +58,9 @@ const restorationRoute: TodoRouteBuilder = (todo, { identifier }) => {
 
 /** Where a started filing is resumed. */
 const RESUME_ROUTES: Partial<Record<FilingType, TodoRouteBuilder>> = {
+  [FilingType.AGM_EXTENSION]: (todo, ctx) => ctx.migrated.agmExtension
+    ? corpsDraft('agm-extension')(todo, ctx)
+    : filingsDraft('agm-extension')(todo, ctx),
   [FilingType.AGM_LOCATION_CHANGE]: (todo, ctx) => ctx.migrated.agmLocationChange
     ? corpsDraft('agm-location-change')(todo, ctx)
     : filingsDraft('agm-location-chg')(todo, ctx),

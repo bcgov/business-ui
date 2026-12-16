@@ -265,6 +265,10 @@ const componentExamples: DropdownMenuItem[] = [
         to: localePath('/examples/components/Form/ForeignJurisdiction')
       },
       {
+        label: 'FormReviewList',
+        to: localePath('/examples/components/Form/ReviewList')
+      },
+      {
         label: 'FormReviewWrapper',
         to: localePath('/examples/components/Form/ReviewWrapper')
       },

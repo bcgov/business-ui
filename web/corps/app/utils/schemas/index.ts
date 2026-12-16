@@ -1,4 +1,5 @@
 export * from './address-change'
+export * from './agm-extension'
 export * from './agm-location-change'
 export * from './annual-report'
 export * from './consent-amalgamation-out'

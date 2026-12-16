@@ -5,7 +5,8 @@ import {
   goToReviewStep,
   setupAgmLocationChangePage,
   navigateToAgmLocationChangePage,
-  assertFinalRedirect
+  assertFinalRedirect,
+  waitForFilingPost
 } from '../../test-utils'
 import { fillOutFolio } from '#business/tests/e2e/test-utils'
 import { AGMLC } from '~~/tests/mocks'
@@ -17,13 +18,6 @@ async function gotoAgmPage(page: Page, accountType: 'STAFF' | 'PREMIUM' = 'PREMI
   await navigateToAgmLocationChangePage(page, identifier)
   await page.waitForLoadState('networkidle')
   await expect(page.getByText(/loading/i)).not.toBeVisible({ timeout: 15000 })
-}
-
-function waitForFilingPost(page: Page) {
-  return page.waitForRequest(
-    req => req.url().includes(`/businesses/${identifier}/filings`) && req.method() === 'POST',
-    { timeout: 10000 }
-  )
 }
 
 test.describe('AGM Location Change - Filing Submit', () => {
@@ -59,7 +53,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
       name: /i confirm that the information provided is correct/i
     }).check()
 
-    const submitRequest = waitForFilingPost(page)
+    const submitRequest = waitForFilingPost(page, identifier)
     await page.getByRole('button', { name: 'File Now' }).click()
     const request = await submitRequest
     const body = request.postDataJSON()
@@ -125,7 +119,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
       name: /jane smith confirms that the information provided is correct/i
     }).check()
 
-    const submitRequest = waitForFilingPost(page)
+    const submitRequest = waitForFilingPost(page, identifier)
     await page.getByRole('button', { name: 'File Now' }).click()
     const request = await submitRequest
     const body = request.postDataJSON()
@@ -167,7 +161,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
       name: /i confirm that the information provided is correct/i
     }).check()
 
-    const submitRequest = waitForFilingPost(page)
+    const submitRequest = waitForFilingPost(page, identifier)
     await page.getByRole('button', { name: 'File Now' }).click()
     const body = (await submitRequest).postDataJSON()
 
@@ -284,7 +278,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
         + 'this filing on behalf of the BC Limited Company.'
     })).toBeVisible()
 
-    const submitRequest = waitForFilingPost(page)
+    const submitRequest = waitForFilingPost(page, identifier)
     await page.getByRole('button', { name: 'File Now' }).click()
 
     const request = await submitRequest

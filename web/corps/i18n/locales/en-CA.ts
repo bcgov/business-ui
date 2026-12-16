@@ -32,6 +32,7 @@ export default {
     delayFor: 'Delay For',
     editDirector: 'Edit Director',
     generalMeetingYear: 'General Meeting Year',
+    annualGeneralMeetingYear: 'Annual General Meeting Year',
     important: 'Important',
     missingInformation: 'Missing information',
     noCustodians: 'There are currently no custodians.',
@@ -47,6 +48,34 @@ export default {
     sixMonths: '6 Months'
   },
   page: {
+    agmExtension: {
+      desc: 'Request an extension for your Annual General Meeting (AGM).',
+      breadcrumb: 'AGM Extension Request',
+      feeCode: 'AGMDT',
+      feeLabel: 'Request AGM Extension',
+      h1: 'Annual General Meeting (AGM) Extension Request',
+      helpLabel: 'Help with Annual General Meeting Extension',
+      helpTitle: 'Help with Annual General Meeting Extension Request',
+      helpExceptions: [
+        'A company must have an annual general meeting (AGM) every calendar year, not more than 15 months after the previous year’s meeting. A company’s first AGM must happen within 18 months of recognition. The date of an AGM becomes the company’s annual reference date.',
+        'Shareholders entitled to vote may decide by unanimous resolution to postpone the AGM to a later date than the annual reference date. They can also decide by unanimous resolution to waive the AGM for that year. A unanimous resolution to postpone or waive the AGM must pass on or before the annual reference date. Shareholders must select a new annual reference date.',
+        'If a company does not pass a unanimous resolution before the required date, they must apply for an AGM extension.'
+      ],
+      title: 'AGM Extension - BC Registries and Online Services',
+      businessDetail: 'Business Detail',
+      extensionDetail: 'Extension Detail',
+      isFirstAgm: 'Is this the first AGM?',
+      no: 'No - Specify AGM year below',
+      prevAgmDate: 'Most recent annual reference date or AGM date',
+      isPrevExtension: 'Has an extension been requested for this AGM year already?',
+      currentExpiryDate: 'Current extension expiry date',
+      prevExpiryDate: 'Date of extension expiry',
+      businessGoodStanding: 'Business in Good Standing',
+      submit: 'Submit',
+      submitForReview: 'Submit for Review',
+      reviewH1: 'Review Annual General Meeting (AGM) Extension Request',
+      reviewDescription: 'Review the AGM extension request before filing.'
+    },
     agmLocationChange: {
       certifyDescription: 'Enter the legal name of the person authorized to complete and submit this filing.',
       feeCode: 'AGMLC',
@@ -171,6 +200,14 @@ export default {
     yesCreateLedgerItemForDissolution: 'Yes create a ledger item for this delay of dissolution'
   },
   validation: {
+    agmExtension: {
+      firstAgmRequired: 'Select whether this is the first AGM.',
+      yearRequired: 'Enter a valid four-digit AGM year.',
+      yearRange: 'AGM year must be between {minYear} and {maxYear}.',
+      previousAgmDate: 'Enter a valid date between the incorporation date and today.',
+      previousExtensionRequired: 'Select whether an extension has already been requested.',
+      previousExpiryDate: 'Enter an expiry date within the allowed extension period.'
+    },
     agmLocationChange: {
       yearRequired: 'AGM year field is required.',
       yearInvalid: 'Please enter a valid 4-digit year.',

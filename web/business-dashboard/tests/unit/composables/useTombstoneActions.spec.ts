@@ -283,4 +283,26 @@ describe('useTombstoneActions', () => {
       { external: true }
     )
   })
+
+  it('request AGM extension goes to the corps app when migrated', async () => {
+    const filings: ActionFiling[] = [{ name: FilingType.AGM_EXTENSION }]
+    mockApi({ couldFile: filings })
+    mockFlags.value = {
+      [LDFlag.EnableNewFeature]: 'migrated-agm-extension',
+      [LDFlag.SupportedAgmExtensionEntities]: 'BEN'
+    }
+
+    const actions = await setup(
+      { allowedActions: { filing: { filingTypes: filings } } as unknown as AllowedActions },
+      [AuthorizedAction.AGM_EXTENSION_FILING]
+    )
+    const item = actions.menu.value.flat().find(entry => entry.name === 'agmExtension')
+    item?.onSelect?.(new Event('select'))
+
+    expect(item?.disabled).toBe(false)
+    expect(mockNavigateTo).toHaveBeenCalledWith(
+      `http://corps/agm-extension/${identifier}?accountid=123&businessid=${identifier}`,
+      { external: true }
+    )
+  })
 })
