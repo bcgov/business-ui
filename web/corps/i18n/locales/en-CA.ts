@@ -26,7 +26,6 @@ export default {
     addToLedgerOpt: 'Add to ledger (Optional)',
     chooseAnEndDate: 'Choose an end date',
     confirm: 'Confirm',
-    confirmAndPay: 'Confirm and Pay',
     correctionComment: 'Correction Detail Comment',
     courtOrderDocument: 'Court Order Document',
     delayDate: 'Delay the Time of Dissolution or Cancellation',

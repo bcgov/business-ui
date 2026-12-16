@@ -5,10 +5,9 @@ const store = useAnnualReportStore()
 const { initializing } = storeToRefs(store)
 const businessStore = useBusinessStore()
 const staffPayFormRef = useTemplateRef<StaffPaymentFieldsetRef>('staff-pay-ref')
-const { t } = useI18n()
 
 definePageMeta({
-  // the Cancel / Confirm and Pay buttons sit under the fee summary, as in the design
+  // the Cancel / File and Pay buttons sit under the fee summary, as in the design
   layout: 'connect-pay-tombstone-buttons-stacked',
   middleware: ['connect-auth']
 })
@@ -26,13 +25,13 @@ const { filingText, onError, submitFiling } = useFilingPage({
   submitCondition: () => !initializing.value,
   submitGuard: 'silent',
   preferApiMessageOnError: true,
-  // there is no user input worth saving - Confirm and Pay / Cancel only
+  // there is no user input worth saving - File and Pay / Cancel only
   saveEnabled: false,
   staffPayRef: staffPayFormRef,
   watcher: {
     buttonLayout: 'stackedDefault',
     cancelFiling: { removeAlertSpacing: true },
-    submitFiling: { label: t('label.confirmAndPay'), removeAlertSpacing: true, class: 'min-w-[300px] justify-center' }
+    submitFiling: { removeAlertSpacing: true, class: 'min-w-[300px] justify-center' }
   }
 })
 </script>
