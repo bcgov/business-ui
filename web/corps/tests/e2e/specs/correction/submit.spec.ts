@@ -85,7 +85,7 @@ test.describe('Correction - Filing Submit', () => {
         req => req.url().includes(`/businesses/${identifier}/filings`) && req.method() === 'PUT',
         { timeout: 10000 }
       )
-      await page.getByRole('button', { name: 'Submit' }).click()
+      await page.getByRole('button', { name: 'File Now' }).click()
       const request = await submitRequest
       const requestBody = request.postDataJSON()
       const correction = requestBody.filing.correction
@@ -230,7 +230,7 @@ test.describe('Correction - Filing Submit', () => {
         req => req.url().includes(`/businesses/${identifier}/filings`) && req.method() === 'PUT',
         { timeout: 10000 }
       )
-      await page.getByRole('button', { name: 'Submit' }).click()
+      await page.getByRole('button', { name: 'File Now' }).click()
       await submitRequest
 
       // Should redirect to dashboard

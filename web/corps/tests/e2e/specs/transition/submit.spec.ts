@@ -275,7 +275,7 @@ test.describe('Transition - Filing Submit', () => {
       await accountSpecificStep2Actions(page)
 
       const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
-      await page.getByRole('button', { name: 'Submit' }).click()
+      await page.getByRole('button', { name: 'File Now' }).click()
       const request = await submitRequest
       const requestBody = request.postDataJSON() as FilingSubmissionBody<{ transition: TransitionPayload }>
 
@@ -308,7 +308,7 @@ test.describe('Transition - Filing Submit', () => {
     await page.getByRole('checkbox', { name: 'Priority (Add $100.00)' }).check()
 
     const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
-    await page.getByRole('button', { name: 'Submit' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     const request = await submitRequest
     const requestBody = request.postDataJSON() as FilingSubmissionBody<{ transition: TransitionPayload }>
 

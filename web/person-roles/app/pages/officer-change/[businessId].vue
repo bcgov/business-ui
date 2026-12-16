@@ -122,7 +122,8 @@ useFilingPageWatcher({
   draftId: urlParams.draft as string | undefined,
   saveFiling: { onClick: () => saveFiling() },
   cancelFiling: { onClick: cancelFiling },
-  submitFiling: { form: 'officer-filing' },
+  // officer changes are not a filing - keep Submit instead of the fee driven File Now / File and Pay
+  submitFiling: { form: 'officer-filing', label: t('label.submit') },
   breadcrumbs,
   setOnBeforeSessionExpired: async () => {
     if (canSave()) {

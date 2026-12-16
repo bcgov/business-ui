@@ -54,7 +54,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
     }).check()
 
     const submitRequest = waitForFilingPost(page, identifier)
-    await page.getByRole('button', { name: 'File and Pay' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     const request = await submitRequest
     const body = request.postDataJSON()
 
@@ -120,7 +120,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
     }).check()
 
     const submitRequest = waitForFilingPost(page, identifier)
-    await page.getByRole('button', { name: 'File and Pay' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     const request = await submitRequest
     const body = request.postDataJSON()
 
@@ -162,7 +162,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
     }).check()
 
     const submitRequest = waitForFilingPost(page, identifier)
-    await page.getByRole('button', { name: 'File and Pay' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     const body = (await submitRequest).postDataJSON()
 
     expect(body.filing.header.folioNumber).toBe('TXN-123')
@@ -230,7 +230,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
       }
     })
 
-    await page.getByRole('button', { name: 'File and Pay' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
 
     await expect(page.getByText('Please complete required information')).toBeVisible()
     expect(posted).toBe(false)
@@ -265,7 +265,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
       }
     })
 
-    await page.getByRole('button', { name: 'File and Pay' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
 
     await expect(page.getByText('Please enter the full legal name of the completing party')).toBeVisible()
     expect(posted).toBe(false)
@@ -279,7 +279,7 @@ test.describe('AGM Location Change - Filing Submit', () => {
     })).toBeVisible()
 
     const submitRequest = waitForFilingPost(page, identifier)
-    await page.getByRole('button', { name: 'File and Pay' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
 
     const request = await submitRequest
     const body = request.postDataJSON()

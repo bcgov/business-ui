@@ -547,6 +547,8 @@ export default {
     FUTUREEFFECTIVEFILING: 'FUTURE EFFECTIVE FILING',
     firstName: 'First Name',
     filedAndPending: 'Filed and Pending',
+    fileAndPay: 'File and Pay',
+    fileNow: 'File Now',
     filing: 'Filing',
     filingNameUnavailable: 'Filing Name Unavailable',
     filingPending: 'Filing Pending',

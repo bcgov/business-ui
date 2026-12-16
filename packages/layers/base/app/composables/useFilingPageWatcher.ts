@@ -31,7 +31,8 @@ interface FilingPageWatcherOptions<T> {
 export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
   const { t } = useNuxtApp().$i18n
   const accountStore = useConnectAccountStore()
-  const { setButtonControl } = useConnectButtonControl()
+  const { buttonControl, setButtonControl } = useConnectButtonControl()
+  const feeStore = useConnectFeeStore()
   const viewOnly = useFilingViewMode(
     options.filedByStaff,
     () => !!options.draftId,
@@ -79,6 +80,25 @@ export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
       block: 'start'
     })
   }
+
+  /** The default submit label: 'File and Pay' when the filing has a charge, otherwise 'File Now'. */
+  const submitLabel = () => feeStore.total > 0 ? t('label.fileAndPay') : t('label.fileNow')
+  /** A page or step label replaces the default. */
+  const hasCustomSubmitLabel = () =>
+    !!(options.submitFiling?.label || options.steps?.[currentStep.value - 1]?.submitFiling?.label)
+
+  // the fee total changes after the buttons are set (fees load after init, staff can waive them): refresh
+  // the submit label in place - rebuilding the button control would clear the button alerts
+  watch(() => feeStore.total, () => {
+    if (toValue(viewOnly) || hasCustomSubmitLabel()) {
+      return
+    }
+    // the primary button is always last in the right group, and `submit` typed only on the last step
+    const primary = buttonControl.value.rightGroup?.buttons?.at(-1)
+    if (primary?.type === 'submit') {
+      primary.label = submitLabel()
+    }
+  })
 
   function updateButtonControl() {
     if (toValue(viewOnly)) {
@@ -136,7 +156,7 @@ export function useFilingPageWatcher<T>(options: FilingPageWatcherOptions<T>) {
       }),
       ...((options.submitFiling !== null && step?.submitFiling !== null) && {
         primary: {
-          label: isLastStep ? t('label.submit') : t('label.next'),
+          label: isLastStep ? submitLabel() : t('label.next'),
           trailingIcon: 'i-mdi-chevron-right',
           type: isLastStep ? 'submit' : 'button',
           onClick: !isLastStep ? () => { nextStep() } : undefined,

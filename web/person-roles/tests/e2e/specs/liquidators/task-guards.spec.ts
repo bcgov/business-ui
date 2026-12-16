@@ -30,7 +30,7 @@ test.describe('Task Guards', () => {
     await expect(staffNoFeeRadio).toBeVisible()
     await staffNoFeeRadio.click()
 
-    await page.getByRole('button', { name: 'Submit' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     await expect(page.getByTestId('right-buttons')).toContainText('There are no changes to submit')
 
     await page.getByRole('button', { name: 'Save and Resume Later' }).click()
@@ -45,7 +45,7 @@ test.describe('Task Guards', () => {
 
     const liqSection = page.getByTestId('liquidator-info-section')
     const officeSection = page.getByTestId('records-office-section')
-    const submitBtn = page.getByRole('button', { name: 'Submit' })
+    const submitBtn = page.getByRole('button', { name: 'File Now' })
     const saveBtn = page.getByRole('button', { name: 'Save and Resume Later' })
     const liqSubForm = page.getByRole('group', { name: 'Changing TESTER TESTING' })
     const officeSubForm = page.getByRole('group', { name: 'Changing Liquidation Records Office' })
