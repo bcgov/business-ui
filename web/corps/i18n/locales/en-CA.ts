@@ -74,7 +74,49 @@ export default {
       submit: 'Submit',
       submitForReview: 'Submit for Review',
       reviewH1: 'Review Annual General Meeting (AGM) Extension Request',
-      reviewDescription: 'Review the AGM extension request before filing.'
+      reviewDescription: 'Review the AGM extension request before filing.',
+      staffReview: {
+        heading: 'Extension Request Review',
+        decision: 'Decision',
+        approve: 'Approve',
+        decline: 'Decline',
+        declineReason: 'Enter decline reason',
+        extensionDate: 'Select an AGM extension date',
+        extensionDateLabel: 'AGM extension date',
+        approveOnly: 'Select Approve to change the decision.',
+        eligible: {
+          first: {
+            title: 'Eligible for first extension:',
+            text: 'The business is eligible for an AGM extension until {date}.'
+          },
+          additional: {
+            title: 'Eligible for an additional six-month extension:',
+            text: 'The business is eligible for an additional AGM extension until {date}.'
+          },
+          additionalPartial: {
+            title: 'Eligible for an additional extension of less than six months:',
+            text: 'The business is eligible for an additional AGM extension until {date}, based on the remaining extension entitlement.'
+          }
+        },
+        notEligible: {
+          title: 'Extension cannot be granted:',
+          titleSeveral: 'The extension cannot be granted for the following reasons:',
+          reason: {
+            NOT_IN_GOOD_STANDING: 'The business is not in good standing.',
+            REQUEST_PERIOD_EXPIRED: 'The request period for this AGM has expired.',
+            MAXIMUM_EXTENSION_REACHED: 'The business has reached the maximum extension period allowed for this AGM.'
+          },
+          declineText: {
+            NOT_IN_GOOD_STANDING: 'The extension cannot be granted because the business is not in good standing.',
+            REQUEST_PERIOD_EXPIRED: 'The extension cannot be granted because the request period for this AGM has expired.',
+            MAXIMUM_EXTENSION_REACHED: 'The extension cannot be granted because the business has reached the maximum extension period allowed for this AGM.'
+          }
+        },
+        previousCorrespondence: 'Previous Correspondence',
+        requestApproved: 'Request Approved',
+        requestDeclined: 'Request Declined',
+        requestSubmitted: 'Request Submitted'
+      }
     },
     agmLocationChange: {
       certifyDescription: 'Enter the legal name of the person authorized to complete and submit this filing.',
@@ -206,7 +248,8 @@ export default {
       yearRange: 'AGM year must be between {minYear} and {maxYear}.',
       previousAgmDate: 'Enter a valid date between the incorporation date and today.',
       previousExtensionRequired: 'Select whether an extension has already been requested.',
-      previousExpiryDate: 'Enter an expiry date within the allowed extension period.'
+      previousExpiryDate: 'Enter an expiry date within the allowed extension period.',
+      extensionDateAfterDeadline: 'The AGM extension date must be after the current AGM deadline.'
     },
     agmLocationChange: {
       yearRequired: 'AGM year field is required.',

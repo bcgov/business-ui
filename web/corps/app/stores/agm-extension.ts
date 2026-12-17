@@ -75,6 +75,23 @@ export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
     }).plus({ months: 12 }).toISODate() ?? undefined
   })
 
+  /** Fills the extension answers from a saved AGM extension (a draft, or a submitted request). */
+  function setFormStateFromFiling(agmExtension: AgmExtensionPayload) {
+    formState.isFirstAgm = agmExtension.isFirstAgm ?? null
+    formState.year = agmExtension.year ?? ''
+    formState.prevAgmDate = typeof agmExtension.prevAgmRefDate === 'string'
+      ? agmExtension.prevAgmRefDate.slice(0, 10)
+      : ''
+
+    formState.isPrevExtension = typeof agmExtension.extReqForAgmYear === 'boolean'
+      ? agmExtension.extReqForAgmYear
+      : null
+
+    formState.prevExpiryDate = typeof agmExtension.expireDateCurrExt === 'string'
+      ? agmExtension.expireDateCurrExt.slice(0, 10)
+      : ''
+  }
+
   async function init(businessId: string, draftId?: string) {
     initializing.value = true
     $reset()
@@ -86,20 +103,7 @@ export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
 
     if (draftFiling?.filing?.agmExtension) {
       draftFilingState.value = draftFiling
-      const draft = draftFiling.filing.agmExtension
-      formState.isFirstAgm = draft.isFirstAgm ?? null
-      formState.year = draft.year ?? ''
-      formState.prevAgmDate = typeof draft.prevAgmRefDate === 'string'
-        ? draft.prevAgmRefDate.slice(0, 10)
-        : ''
-
-      formState.isPrevExtension = typeof draft.extReqForAgmYear === 'boolean'
-        ? draft.extReqForAgmYear
-        : null
-
-      formState.prevExpiryDate = typeof draft.expireDateCurrExt === 'string'
-        ? draft.expireDateCurrExt.slice(0, 10)
-        : ''
+      setFormStateFromFiling(draftFiling.filing.agmExtension)
     }
     formState.folio = {
       folioNumber: draftFiling?.filing.header.folioNumber || businessStore.businessFolio
@@ -181,6 +185,7 @@ export const useAgmExtensionStore = defineStore('agm-extension-store', () => {
     prevExpiryDateMin,
     prevExpiryDateMax,
     init,
+    setFormStateFromFiling,
     submit,
     $reset
   }

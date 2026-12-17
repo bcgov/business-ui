@@ -21,6 +21,8 @@ const mockKeys = {
   ledger: vi.fn(),
   linkedNameRequest: vi.fn(),
   parties: vi.fn(),
+  review: vi.fn(),
+  reviews: vi.fn(),
   shareClasses: vi.fn(),
   tasks: vi.fn()
 }
@@ -368,6 +370,42 @@ describe('useBusinessQuery', () => {
     const custom = partiesOptions(businessId, undefined, { staleTime: 5000 })
     expect(custom.staleTime).toBe(5000)
     expect(mockKeys.parties).toHaveBeenCalledWith(businessId, undefined)
+  })
+
+  it('reviewOptions should always be fresh', () => {
+    const { reviewOptions } = useBusinessQuery()
+
+    const options = reviewOptions(12)
+    options.query({} as any)
+    expect(mockBusinessApi).toHaveBeenCalledWith('admin/reviews/12')
+    expect(mockKeys.review).toHaveBeenCalledWith(12)
+    expect(options.staleTime).toBe(0)
+
+    const custom = reviewOptions(12, { staleTime: 5000 })
+    expect(custom.staleTime).toBe(5000)
+  })
+
+  it('reviewsOptions should always be fresh', () => {
+    const { reviewsOptions } = useBusinessQuery()
+    const query = { filingType: FilingType.AGM_EXTENSION, identifier: businessId }
+
+    const options = reviewsOptions(query)
+    options.query({} as any)
+    expect(mockBusinessApi).toHaveBeenCalledWith('admin/reviews', {
+      query: query
+    })
+    expect(mockKeys.reviews).toHaveBeenCalledWith(query)
+    expect(options.staleTime).toBe(0)
+
+    const noQuery = reviewsOptions()
+    noQuery.query({} as any)
+    expect(mockBusinessApi).toHaveBeenCalledWith('admin/reviews', {
+      query: undefined
+    })
+    expect(mockKeys.reviews).toHaveBeenCalledWith(undefined)
+
+    const custom = reviewsOptions(undefined, { staleTime: 5000 })
+    expect(custom.staleTime).toBe(5000)
   })
 
   it('shareClassOptions should have correct config', () => {

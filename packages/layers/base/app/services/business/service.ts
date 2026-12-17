@@ -297,6 +297,28 @@ export const useBusinessService = () => {
   }
 
   /**
+   * Fetches a staff review by its id.
+   * - always fresh unless `force` is false
+   * @param reviewId the id of the review
+   * @returns a promise to return the review, with its previous decisions
+   */
+  async function getReview<M = unknown>(reviewId: number | string, force = true): Promise<Review<M>> {
+    const options = query.reviewOptions<M>(reviewId)
+    return await getCachedOrFetch(options, force)
+  }
+
+  /**
+   * Fetches the staff reviews that match the query.
+   * - always fresh unless `force` is false
+   * @param reviewsQuery the query to add to the request (e.g., { filingType: 'agmExtension' })
+   * @returns a promise to return the matching page of reviews
+   */
+  async function getReviews<M = unknown>(reviewsQuery?: ReviewsQuery, force = true): Promise<ReviewsResponse<M>> {
+    const options = query.reviewsOptions<M>(reviewsQuery)
+    return await getCachedOrFetch(options, force)
+  }
+
+  /**
    * Fetches business share classes.
    * @param businessId the business identifier (aka entity inc no)
    * @param classId the specific share class to fetch
@@ -424,6 +446,16 @@ export const useBusinessService = () => {
   }
 
   /**
+   * Records a staff decision on a review.
+   * @param reviewId the id of the review
+   * @param body the decision, with the comment and any filing specific values that go with it
+   * @returns a promise that resolves the API response
+   */
+  async function postReview(reviewId: number | string, body: ReviewDecisionBody): Promise<{ message: string }> {
+    return $businessApi(`admin/reviews/${reviewId}`, { method: 'POST', body })
+  }
+
+  /**
     * Creates a new filing (POST) or updates an existing one (PUT).
     * This function handles both draft saves and final submissions based on the `isSubmission` flag.
     *
@@ -526,6 +558,8 @@ export const useBusinessService = () => {
     getLedger,
     getLinkedNameRequest,
     getResolutions,
+    getReview,
+    getReviews,
     getShareClasses,
     getTasks,
     getParties,
@@ -533,6 +567,7 @@ export const useBusinessService = () => {
     deleteDocument,
     postDocument,
     postFiling,
+    postReview,
     saveOrUpdateDraftFiling,
     deleteFiling,
     validateFilingSection

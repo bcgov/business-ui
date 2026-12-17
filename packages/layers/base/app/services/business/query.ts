@@ -428,6 +428,46 @@ export const useBusinessQuery = () => {
     )
   }
 
+  function reviewOptions<M = unknown>(
+    reviewId: MaybeRefOrGetter<string | number>,
+    options?: DefineOptions<Review<M>>
+  ) {
+    return defineQueryOptions({
+      query: () => $businessApi<Review<M>>(`admin/reviews/${toValue(reviewId)}`),
+      staleTime: 0, // staff decide on the review as it is now
+      ...options,
+      key: keys.review(toValue(reviewId))
+    })
+  }
+
+  function review<M = unknown>(
+    reviewId: MaybeRefOrGetter<string | number>,
+    options?: QueryOptions<Review<M>>
+  ) {
+    return useQuery(() => reviewOptions(reviewId, options as DefineOptions<Review<M>>))
+  }
+
+  function reviewsOptions<M = unknown>(
+    query?: ReviewsQuery,
+    options?: DefineOptions<ReviewsResponse<M>>
+  ) {
+    return defineQueryOptions({
+      query: () => $businessApi<ReviewsResponse<M>>('admin/reviews', {
+        query
+      }),
+      staleTime: 0, // staff decide on the review as it is now
+      ...options,
+      key: keys.reviews(query)
+    })
+  }
+
+  function reviews<M = unknown>(
+    query?: ReviewsQuery,
+    options?: QueryOptions<ReviewsResponse<M>>
+  ) {
+    return useQuery(() => reviewsOptions(query, options as DefineOptions<ReviewsResponse<M>>))
+  }
+
   function shareClassOptions(
     businessId: MaybeRefOrGetter<string>,
     classId?: string | number,
@@ -526,6 +566,10 @@ export const useBusinessQuery = () => {
     partiesOptions,
     resolutions,
     resolutionsOptions,
+    review,
+    reviewOptions,
+    reviews,
+    reviewsOptions,
     shareClasses,
     shareClassOptions,
     tasks,

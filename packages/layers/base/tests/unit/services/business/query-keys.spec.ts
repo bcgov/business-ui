@@ -66,6 +66,9 @@ describe('useBusinessQueryKeys', () => {
       ['ledger', [businessId, '2026-01-13'], ['business', accountId, businessId, 'ledger', { date: '2026-01-13' }]],
       ['linkedNameRequest', ['NR 123'], ['business', accountId, 'linked-name-request', 'NR 123']],
       ['parties', [businessId, { role: 'director' }], ['business', accountId, businessId, 'parties', { role: 'director' }]],
+      ['review', [12], ['business', accountId, 'review', 12]],
+      ['reviews', [], ['business', accountId, 'reviews', {}]],
+      ['reviews', [{ filingType: 'agmExtension', identifier: businessId }], ['business', accountId, 'reviews', { filingType: 'agmExtension', identifier: businessId }]],
       ['shareClasses', [businessId, 123], ['business', accountId, businessId, 'share-classes', 123]],
       ['tasks', [businessId], ['business', accountId, businessId, 'tasks']]
     ])('keys.%s should return the correct array structure', (methodName, args, expected) => {

@@ -19,6 +19,8 @@ const mockQuery = {
   ledgerOptions: vi.fn(),
   linkedNameRequestOptions: vi.fn(),
   partiesOptions: vi.fn(),
+  reviewOptions: vi.fn(),
+  reviewsOptions: vi.fn(),
   shareClassOptions: vi.fn(),
   tasksOptions: vi.fn(),
   authInfoOptions: vi.fn()
@@ -294,6 +296,35 @@ describe('useBusinessService', () => {
     expect(result).toEqual(mockData.parties)
   })
 
+  it('getReview should fetch fresh by default', async () => {
+    const mockData = { id: 12, status: ReviewStatus.AWAITING_REVIEW, results: [] }
+    mockGetCachedOrFetch.mockResolvedValue(mockData)
+
+    const result = await service.getReview(12)
+    const opts = mockQuery.reviewOptions
+    expect(opts).toHaveBeenCalledWith(12)
+    expect(mockGetCachedOrFetch).toHaveBeenCalledWith(opts(), true)
+    expect(result).toEqual(mockData)
+
+    await service.getReview(12, false)
+    expect(mockGetCachedOrFetch).toHaveBeenLastCalledWith(opts(), false)
+  })
+
+  it('getReviews should fetch fresh by default', async () => {
+    const mockData = { reviews: [{ id: 12 }], page: 1, limit: 10, total: 1 }
+    mockGetCachedOrFetch.mockResolvedValue(mockData)
+
+    const query = { filingType: FilingType.AGM_EXTENSION, identifier: businessId }
+    const result = await service.getReviews(query)
+    const opts = mockQuery.reviewsOptions
+    expect(opts).toHaveBeenCalledWith(query)
+    expect(mockGetCachedOrFetch).toHaveBeenCalledWith(opts(), true)
+    expect(result).toEqual(mockData)
+
+    await service.getReviews(query, false)
+    expect(mockGetCachedOrFetch).toHaveBeenLastCalledWith(opts(), false)
+  })
+
   it('deleteDocument should call the correct endpoint with DELETE', async () => {
     const mockFileKey = 'CORP-DS0100001003'
     const mockResponse = { success: true }
@@ -385,6 +416,19 @@ describe('useBusinessService', () => {
       expect(sentBody.filing.header.name).toBe('changeOfOfficers')
       expect(sentBody.filing.business.identifier).toBe('BC123')
       expect(sentBody.filing.changeOfOfficers).toEqual({ relationships: [{ entity: { givenName: 'Test' } }] })
+    })
+  })
+
+  describe('postReview', () => {
+    it('should call the correct endpoint with POST and the decision', async () => {
+      const body = { status: ReviewStatus.REJECTED, comment: 'The request period has expired.' }
+      mockBusinessApi.mockResolvedValue({ message: 'Review saved.' })
+
+      const result = await service.postReview(12, body)
+
+      expect(mockBusinessApi).toHaveBeenCalledOnce()
+      expect(mockBusinessApi).toHaveBeenCalledWith('admin/reviews/12', { method: 'POST', body })
+      expect(result).toEqual({ message: 'Review saved.' })
     })
   })
 
