@@ -121,7 +121,6 @@ const { currentStep, nextStep, viewOnly: isViewOnly } = useFilingPageWatcher({
     },
     {
       submitFiling: {
-        label: t('label.fileAndPay'),
         form: 'agm-location-change-filing-step-2',
         type: 'submit'
       }

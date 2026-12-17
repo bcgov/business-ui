@@ -19,8 +19,9 @@ describe('getCorrectionSchema', () => {
     const result = schema.safeParse({})
 
     expect(result.success).toBe(true)
-    // Client should have certify + staffPayment
+    // Client should have certify + completingParty + staffPayment
     expect(result.data).toHaveProperty('certify')
+    expect(result.data).toHaveProperty('completingParty')
     expect(result.data).toHaveProperty('staffPayment')
     // Client should NOT have courtOrder
     expect(result.data).not.toHaveProperty('courtOrder')

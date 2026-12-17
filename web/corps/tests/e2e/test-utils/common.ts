@@ -61,6 +61,14 @@ export async function goToReviewAndConfirm(page: Page, reviewStep: Locator) {
   await expect(reviewStep).toBeVisible({ timeout: 10000 })
 }
 
+/** Waits for the POST that saves or submits a filing for the given business. */
+export function waitForFilingPost(page: Page, identifier: string) {
+  return page.waitForRequest(
+    req => req.url().includes(`/businesses/${identifier}/filings`) && req.method() === 'POST',
+    { timeout: 10000 }
+  )
+}
+
 export async function fillCompletingPartyEmail(page: Page, email: string) {
   await page.getByTestId('completing-party-email-input').fill(email)
 }

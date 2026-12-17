@@ -65,7 +65,7 @@ test.describe('Manage Receivers - Submission', () => {
       await expect(staffNoFeeRadio).toBeVisible()
       await staffNoFeeRadio.click()
 
-      const submitBtn = page.getByRole('button', { name: 'Submit' })
+      const submitBtn = page.getByRole('button', { name: 'File Now' })
       await expect(submitBtn).toBeVisible()
       const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
       await submitBtn.click()
@@ -86,7 +86,7 @@ test.describe('Manage Receivers - Submission', () => {
       await expect(staffNoFeeRadio).toBeVisible()
       await staffNoFeeRadio.click()
 
-      const submitBtn = page.getByRole('button', { name: 'Submit' })
+      const submitBtn = page.getByRole('button', { name: 'File Now' })
       await expect(submitBtn).toBeVisible()
       const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
       await submitBtn.click()
@@ -122,7 +122,7 @@ test.describe('Manage Receivers - Submission', () => {
       await expect(staffNoFeeRadio).toBeVisible()
       await staffNoFeeRadio.click()
 
-      const submitBtn = page.getByRole('button', { name: 'Submit' })
+      const submitBtn = page.getByRole('button', { name: 'File Now' })
       await expect(submitBtn).toBeVisible()
       const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
       await submitBtn.click()
@@ -206,7 +206,7 @@ test.describe('Manage Receivers - Submission', () => {
       await expect(staffNoFeeRadio).toBeVisible()
       await staffNoFeeRadio.click()
 
-      const submitBtn = page.getByRole('button', { name: 'Submit' })
+      const submitBtn = page.getByRole('button', { name: 'File Now' })
       await expect(submitBtn).toBeVisible()
       const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
       await submitBtn.click()
