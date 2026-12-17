@@ -238,6 +238,59 @@ describe('FormCorrectionStep1 - ManageParties', () => {
       expect(useManageParties('manage-directors').tableState.value).toHaveLength(1)
     })
 
+    describe('future effective filing', () => {
+      // filed on Oct 20, effective (and founded) on Oct 29 in Pacific time
+      async function openFutureEffective(dates?: Parameters<typeof getMockParty>[1]) {
+        const director = await openDirector(FilingType.AMALGAMATION_APPLICATION, dates)
+        director.store.correctedFilingDate = '2019-10-20'
+        director.store.correctedFiling = {
+          filing: { header: { effectiveDate: '2019-10-30T05:00:00.000000+00:00' } }
+        } as unknown as typeof director.store.correctedFiling
+        await flushPromises()
+        return director
+      }
+
+      it('should allow an appointment date on the effective date', async () => {
+        const { store, setDate, done } = await openFutureEffective()
+        await setDate('2019-10-29')
+        const director = await done()
+        expect(store.formState.activeParty).toBeUndefined()
+        expect(director.roles[0]!.appointmentDate).toBe('2019-10-29')
+      })
+
+      it('should not allow an appointment date after the effective date', async () => {
+        const { wrapper, store, setDate, done } = await openFutureEffective()
+        await setDate('2019-10-30')
+        await done()
+        expect(store.formState.activeParty).toBeDefined()
+        expect(wrapper.text()).toContain('Date must be on or before October 29, 2019')
+      })
+
+      it.each([
+        ['2019-10-29', true],
+        ['2019-10-30', false]
+      ])('should limit a cessation date to the effective date: %s', async (date, isAllowed) => {
+        const { store, setCessationDate, done } = await openFutureEffective({
+          appointmentDate: '2019-10-29',
+          cessationDate: '2020-02-01'
+        })
+        await setCessationDate(date)
+        await done()
+        expect(!store.formState.activeParty).toBe(isAllowed)
+      })
+    })
+
+    it('should use the filing date when the effective date is earlier', async () => {
+      const { store, setDate, done } = await openDirector(FilingType.CHANGE_OF_DIRECTORS)
+      store.correctedFiling = {
+        filing: { header: { effectiveDate: '2019-11-01T07:00:00.000000+00:00' } }
+      } as unknown as typeof store.correctedFiling
+      await flushPromises()
+      await setDate('2019-11-03')
+      await done()
+      expect(store.formState.activeParty).toBeUndefined()
+    })
+
     // ceased by a later filing
     const ceasedDates = { appointmentDate: '2019-10-30', cessationDate: '2020-02-01' }
 
