@@ -12,32 +12,42 @@ const custodianAllowedActions = [
   ManageAllowedAction.EMAIL_CHANGE
 ]
 
-// convert a UTC datetime to the Pacific calendar date shown to users before using it as a bound
-function toPacificDateStr(dateTime?: ApiDateTimeUtc) {
-  const date = dateTime ? toDate(dateTime) : undefined
-  return date ? toDateStr(date) : undefined
-}
-
 // the later of the original filing's filing and effective dates - a future effective filing (e.g. an amalgamation)
 // takes effect after it was filed, and the business is founded on that effective date
 const latestDirectorDate = computed(() => {
   const filingDate = store.correctedFilingDate || getToday()
   const effectiveDate = toPacificDateStr(store.correctedFiling?.filing.header.effectiveDate)
-  return effectiveDate && effectiveDate > filingDate ? effectiveDate : filingDate
+  return effectiveDate && effectiveDate > filingDate
+    ? { date: effectiveDate, isEffectiveDate: true }
+    : { date: filingDate, isEffectiveDate: false }
 })
 
 // a director can't be appointed before the business existed, or appointed or ceased after the original filing
 const directorFormProps = computed(() => {
-  const max = { date: latestDirectorDate.value }
+  const foundingDate = toPacificDateStr(business.value?.foundingDate)
+  const { date, isEffectiveDate } = latestDirectorDate.value
+  const readableDate = { date: toReadableDate(date) }
   return {
     effectiveDateBounds: {
       min: {
-        date: toPacificDateStr(business.value?.foundingDate),
-        message: t('validation.appointmentDateBeforeFounding')
+        date: foundingDate,
+        message: t('validation.appointmentDateBeforeFounding', { date: toReadableDate(foundingDate ?? '') })
       },
-      max
+      max: {
+        date,
+        message: isEffectiveDate
+          ? t('validation.appointmentDateAfterEffective', readableDate)
+          : t('validation.appointmentDateAfterFiling', readableDate)
+      }
     },
-    cessationDateBounds: { max }
+    cessationDateBounds: {
+      max: {
+        date,
+        message: isEffectiveDate
+          ? t('validation.cessationDateAfterEffective', readableDate)
+          : t('validation.cessationDateAfterFiling', readableDate)
+      }
+    }
   }
 })
 

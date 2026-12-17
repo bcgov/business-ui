@@ -224,7 +224,11 @@ export default {
       regionMax: 'Region must be 2 characters or less.',
       locationOutsideBc: 'AGM location must be outside B.C.'
     },
-    appointmentDateBeforeFounding: 'Appointment date cannot be before the business founding date.',
+    appointmentDateAfterEffective: 'Appointment date cannot be after the original filing\'s effective date ({date}).',
+    appointmentDateAfterFiling: 'Appointment date cannot be after the original filing date ({date}).',
+    appointmentDateBeforeFounding: 'Appointment date cannot be before the business founding date ({date}).',
+    cessationDateAfterEffective: 'Cessation date cannot be after the original filing\'s effective date ({date}).',
+    cessationDateAfterFiling: 'Cessation date cannot be after the original filing date ({date}).',
     date: {
       invalid: 'Please enter a valid date.',
       invalidFormat: 'Date must be in YYYY-MM-DD format.',

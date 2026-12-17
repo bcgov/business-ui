@@ -146,12 +146,15 @@ describe('FormCorrectionStep1 - ManageParties', () => {
     await flushPromises()
 
     expect(store.formState.activeParty).toBeDefined()
-    expect(wrapper.text()).toContain('Date must be on or before')
+    expect(wrapper.text()).toContain('Appointment date cannot be after the original filing date')
     const row = useManageParties('manage-directors').tableState.value[0]!
     expect(row.new.roles[0]!.appointmentDate).toBe('2020-01-01')
   })
 
   describe('director date limits', () => {
+    const beforeFounding = 'Appointment date cannot be before the business founding date (October 29, 2019).'
+    const afterFiling = 'Appointment date cannot be after the original filing date (November 3, 2019).'
+
     async function openDirector(filingType: FilingType, dates?: Parameters<typeof getMockParty>[1]) {
       useBusinessStore().business = {
         // Oct 29 in Pacific time, already Oct 30 in UTC
@@ -202,8 +205,8 @@ describe('FormCorrectionStep1 - ManageParties', () => {
     })
 
     it.each(filingTypes.flatMap(type => [
-      [type, 'before the founding date', '2019-10-28', 'cannot be before the business founding date.'],
-      [type, 'after the original filing date', '2019-11-04', 'Date must be on or before November 3, 2019']
+      [type, 'before the founding date', '2019-10-28', beforeFounding],
+      [type, 'after the original filing date', '2019-11-04', afterFiling]
     ] as const))('%s: should not allow a date %s', async (type, _, date, message) => {
       const { wrapper, store, setDate, done } = await openDirector(type)
       await setDate(date)
@@ -214,8 +217,8 @@ describe('FormCorrectionStep1 - ManageParties', () => {
     })
 
     it.each([
-      ['before the founding date', '2017-07-12', 'cannot be before the business founding date.'],
-      ['after the original filing date', '2020-01-01', 'Date must be on or before November 3, 2019']
+      ['before the founding date', '2017-07-12', beforeFounding],
+      ['after the original filing date', '2020-01-01', afterFiling]
     ])('should also validate an unchanged appointment date %s', async (_, appointmentDate, message) => {
       const { wrapper, store, done } = await openDirector(FilingType.AMALGAMATION_APPLICATION, { appointmentDate })
       await done()
@@ -224,8 +227,8 @@ describe('FormCorrectionStep1 - ManageParties', () => {
     })
 
     it.each([
-      ['before the founding date', '2019-10-28', 'cannot be before the business founding date.'],
-      ['after the original filing date', '2019-11-04', 'Date must be on or before November 3, 2019']
+      ['before the founding date', '2019-10-28', beforeFounding],
+      ['after the original filing date', '2019-11-04', afterFiling]
     ])('should not allow a new director to be appointed %s', async (_, date, message) => {
       const { wrapper, findButton, setDate, done } = await openDirector(FilingType.CHANGE_OF_DIRECTORS)
       await findButton('Cancel').trigger('click')
@@ -263,20 +266,25 @@ describe('FormCorrectionStep1 - ManageParties', () => {
         await setDate('2019-10-30')
         await done()
         expect(store.formState.activeParty).toBeDefined()
-        expect(wrapper.text()).toContain('Date must be on or before October 29, 2019')
+        expect(wrapper.text()).toContain(
+          'Appointment date cannot be after the original filing\'s effective date (October 29, 2019).'
+        )
       })
 
       it.each([
         ['2019-10-29', true],
         ['2019-10-30', false]
       ])('should limit a cessation date to the effective date: %s', async (date, isAllowed) => {
-        const { store, setCessationDate, done } = await openFutureEffective({
+        const { wrapper, store, setCessationDate, done } = await openFutureEffective({
           appointmentDate: '2019-10-29',
           cessationDate: '2020-02-01'
         })
         await setCessationDate(date)
         await done()
         expect(!store.formState.activeParty).toBe(isAllowed)
+        expect(wrapper.text().includes(
+          'Cessation date cannot be after the original filing\'s effective date (October 29, 2019).'
+        )).toBe(!isAllowed)
       })
     })
 
@@ -307,7 +315,7 @@ describe('FormCorrectionStep1 - ManageParties', () => {
       await setCessationDate('2019-11-04')
       const director = await done()
       expect(store.formState.activeParty).toBeDefined()
-      expect(wrapper.text()).toContain('Date must be on or before November 3, 2019')
+      expect(wrapper.text()).toContain('Cessation date cannot be after the original filing date (November 3, 2019).')
       expect(director.roles[0]!.cessationDate).toBe('2020-02-01')
     })
   })
