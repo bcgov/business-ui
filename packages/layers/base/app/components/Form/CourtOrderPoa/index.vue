@@ -59,19 +59,8 @@ defineExpose({
             <UFormField
               name="courtOrderNumber"
               :description="$t('text.courtOrderNumberHint')"
-              :ui="{
-                description: 'text-base text-default mb-4',
-                error: courtOrderNumberError ? 'mt-1 flex items-center gap-1 text-xs text-error' : 'mt-0'
-              }"
+              :ui="{ description: 'text-base text-default mb-4' }"
             >
-              <template #error="{ error }">
-                <UIcon
-                  v-if="error"
-                  name="i-mdi-warning"
-                  class="size-4 shrink-0"
-                />
-                <span data-testid="court-order-number-error" aria-live="polite">{{ error || '' }}</span>
-              </template>
               <ConnectInput
                 id="court-order-number-input"
                 v-model="model.courtOrderNumber"

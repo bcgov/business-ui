@@ -234,6 +234,6 @@ export default {
       invalidFormat: 'Date must be in YYYY-MM-DD format.',
       tooSmall: 'The delay date must be a valid date after today.'
     },
-    waitForDocumentUploads: '< Wait for document uploads to finish'
+    waitForDocumentUploads: 'Wait for document uploads to finish'
   }
 }
