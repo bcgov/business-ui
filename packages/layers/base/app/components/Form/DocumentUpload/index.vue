@@ -170,7 +170,7 @@ function triggerInput(type: TriggerInputType) {
 
         <template #description>
           <div class="grid">
-            <span v-if="showValidationError" class="text-error">
+            <span v-if="showValidationError" class="error-message-icon error-message-icon-inline text-error">
               {{ $t('documentUpload.noDocumentsDescription') }}
             </span>
             <span class="text-neutral">{{ uploadDescription }}</span>

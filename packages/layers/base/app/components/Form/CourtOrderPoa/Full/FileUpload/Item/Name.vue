@@ -20,7 +20,7 @@ const iconProps = computed(() => {
     },
     [CourtOrderFileStatus.ERROR]: {
       class: 'text-error',
-      name: 'i-mdi-warning'
+      name: 'i-mdi-alert'
     },
     [CourtOrderFileStatus.SUCCESS]: {
       class: 'text-success',

@@ -167,7 +167,7 @@ defineExpose({
             class="flex gap-1 items-start"
             role="alert"
           >
-            <UIcon name="i-mdi-warning" class="text-error size-6 shrink-0" />
+            <UIcon name="i-mdi-alert" class="text-error size-6 shrink-0" />
             <p class="text-error text-base">
               {{ $t('validation.onlyOneCourtOrderPerFiling') }}
             </p>
@@ -178,7 +178,7 @@ defineExpose({
             class="flex gap-1 items-start"
             role="alert"
           >
-            <UIcon name="i-mdi-warning" class="text-error size-6 shrink-0" />
+            <UIcon name="i-mdi-alert" class="text-error size-6 shrink-0" />
             <p class="text-error text-base">
               {{ courtOrderFileError }}
             </p>
@@ -254,7 +254,7 @@ defineExpose({
           class="flex gap-1 items-start"
           role="alert"
         >
-          <UIcon name="i-mdi-warning" class="text-error size-6 shrink-0" />
+          <UIcon name="i-mdi-alert" class="text-error size-6 shrink-0" />
           <p class="text-error text-base">
             {{ supportingDocsError }}
           </p>
