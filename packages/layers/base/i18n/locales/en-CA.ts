@@ -1052,7 +1052,7 @@ export default {
     onlyNumbers: 'Only enter numbers',
     onlyOneCourtOrderPerFiling: 'Only one court order per filing.',
     onlyWholeNumbers: 'Only enter whole numbers',
-    pleaseCompleteRequiredInfo: '< Please complete required information',
+    pleaseCompleteRequiredInfo: 'Please complete required information',
     resolutionDate: {
       alreadyAdded: 'This date has already been added. You cannot enter it again.',
       cantBeInFuture: 'Date cannot be a future date.',
