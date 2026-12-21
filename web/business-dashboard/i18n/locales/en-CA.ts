@@ -211,6 +211,7 @@ export default {
       adminFreeze: 'Freeze Business',
       adminUnfreeze: 'Unfreeze Business',
       administrativeDissolution: 'Administrative Dissolution',
+      agmExtension: 'AGM Extension',
       amendReceiver: 'Amend Receiver',
       appointLiquidator: 'Appoint Liquidator',
       appointReceiver: 'Appoint Receiver',

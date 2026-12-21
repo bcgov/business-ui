@@ -15,6 +15,7 @@ export const useStaffFilings = () => {
     : getStaffFilingMenu({
       can,
       isFrozen: !!business.value.adminFreeze,
+      isMigrated,
       isVisible,
       showGroups: permissionsStore.isAuthorized(AuthorizedAction.STAFF_FILINGS) && businessStore.isBaseCompany()
     })
@@ -67,7 +68,9 @@ export const useStaffFilings = () => {
     recordConversion: () => goToFiling('recordConversion'),
     registrarsNotation: () => { openFormType.value = FilingType.REGISTRARS_NOTATION },
     registrarsOrder: () => { openFormType.value = FilingType.REGISTRARS_ORDER },
-    restoration: () => startRestoration(null, 'restoration')
+    restoration: () => startRestoration(null, 'restoration'),
+    // only listed once migrated, so always the corps page
+    staffAgmExtension: () => goToFiling('agmExtension', { isMigrated: true })
   }
 
   const run = (id: StaffFilingAction) => runs[id]()

@@ -139,6 +139,56 @@ test.describe('Add Staff Filing menu', () => {
     await expect(item(page, 'registrarsOrder')).not.toHaveAttribute('aria-disabled')
   })
 
+  test.describe('AGM Extension', () => {
+    const AGM_EXTENSION: ActionFiling[] = [{ name: 'agmExtension' }]
+
+    test('not listed until the feature is migrated', async ({ page }) => {
+      await setupDashboard(page, { businessOverrides: [allowedActions([...STAFF_FILINGS, ...AGM_EXTENSION])] })
+
+      await openMenu(page)
+
+      await expectAbsent(page, ['staffAgmExtension'])
+    })
+
+    test('migrated: staff open the corps app, also for a legal type the public action is off for', async ({ page }) => {
+      const path = /agm-extension\/BC1234567\?/
+      await mockFilingApp(page, path)
+      await setupDashboard(page, {
+        businessOverrides: [allowedActions([...STAFF_FILINGS, ...AGM_EXTENSION])],
+        flags: { 'enable-new-feature': 'migrated-agm-extension', 'supported-agm-extension-entities': 'BEN' }
+      })
+
+      await openMenu(page)
+      await expect(item(page, 'staffAgmExtension')).toHaveText('AGM Extension')
+      await item(page, 'staffAgmExtension').click()
+
+      await expect(page).toHaveURL(path)
+    })
+
+    test('migrated: no menu for a user who holds only the client permission', async ({ page }) => {
+      await setupDashboard(page, {
+        businessOverrides: [allowedActions(AGM_EXTENSION)],
+        flags: { 'enable-new-feature': 'migrated-agm-extension' },
+        permissions: ['AGM_EXTENSION_FILING']
+      })
+
+      await expect(page.getByTestId('ledger-history')).toHaveAttribute('aria-busy', 'false')
+      await expect(page.getByTestId('add-staff-filing')).not.toBeAttached()
+    })
+
+    test('migrated: disabled when the business cannot file it now', async ({ page }) => {
+      await setupDashboard(page, {
+        allowable: [...STAFF_FILINGS, ...AGM_EXTENSION],
+        businessOverrides: [allowedActions(STAFF_FILINGS)],
+        flags: { 'enable-new-feature': 'migrated-agm-extension' }
+      })
+
+      await openMenu(page)
+
+      await expect(item(page, 'staffAgmExtension')).toHaveAttribute('aria-disabled', 'true')
+    })
+  })
+
   test.describe('More Actions duplicates', () => {
     test('no menu when delay of dissolution is all it would list', async ({ page }) => {
       await setupDashboard(page, { permissions: ['DELAY_DISSOLUTION_FILING'] })
