@@ -7,7 +7,7 @@ import type { CourtOrderPoaSchema } from '#business/app/utils/schemas/court-orde
 const NUMBER_INPUT = '#court-order-number-input'
 const POA_CHECKBOX = 'button[role="checkbox"]'
 const HINT = '[data-slot="description"]'
-const ERROR = '[data-testid="court-order-number-error"]'
+const ERROR = '[data-slot="error"]'
 const HINT_TEXT = 'Court Order Number is required if one exists or if this filing is pursuant to a Plan of Arrangement.'
 const REQUIRED_TEXT = 'Court order number is required.'
 
@@ -55,9 +55,7 @@ describe('FormCourtOrderPoa', () => {
 
     expect(wrapper.find(NUMBER_INPUT).attributes('aria-required')).toBeUndefined()
     expect(wrapper.find(NUMBER_INPUT).attributes('aria-invalid')).toBe('false')
-    expect(wrapper.find(ERROR).text()).toBe('')
-    expect(wrapper.find(ERROR).attributes('aria-live')).toBe('polite')
-    expect(wrapper.find('.iconify').exists()).toBe(false)
+    expect(wrapper.find(ERROR).exists()).toBe(false)
   })
 
   it('should require the number and show the error right away when plan of arrangement is checked', async () => {
@@ -67,8 +65,8 @@ describe('FormCourtOrderPoa', () => {
 
     await vi.waitFor(() => expect(wrapper.find(ERROR).text()).toBe(REQUIRED_TEXT))
     // the error shows under the input with the caution icon, the hint is unchanged
-    const error = wrapper.find(ERROR).element.parentElement!
-    expect(error.querySelector('.iconify')).not.toBeNull()
+    const error = wrapper.find(ERROR).element
+    expect(error.classList).toContain('error-message-icon')
     expect(wrapper.find(NUMBER_INPUT).element.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING)
       .toBeTruthy()
     expect(wrapper.find(HINT).text()).toBe(HINT_TEXT)
@@ -87,7 +85,7 @@ describe('FormCourtOrderPoa', () => {
 
     await wrapper.find(POA_CHECKBOX).trigger('click')
 
-    await vi.waitFor(() => expect(wrapper.find(ERROR).text()).toBe(''))
+    await vi.waitFor(() => expect(wrapper.find(ERROR).exists()).toBe(false))
     expect(wrapper.find(HINT).text()).toBe(HINT_TEXT)
     expect(wrapper.find(NUMBER_INPUT).attributes('aria-required')).toBeUndefined()
     expect(wrapper.find(NUMBER_INPUT).attributes('aria-invalid')).toBe('false')
@@ -102,7 +100,7 @@ describe('FormCourtOrderPoa', () => {
 
     await wrapper.find(NUMBER_INPUT).setValue('12345-6789')
 
-    await vi.waitFor(() => expect(wrapper.find(ERROR).text()).toBe(''))
+    await vi.waitFor(() => expect(wrapper.find(ERROR).exists()).toBe(false))
     expect(wrapper.find(NUMBER_INPUT).attributes('aria-invalid')).toBe('false')
   })
 
@@ -112,7 +110,7 @@ describe('FormCourtOrderPoa', () => {
     await wrapper.find(POA_CHECKBOX).trigger('click')
     await new Promise(resolve => setTimeout(resolve, 50))
 
-    expect(wrapper.find(ERROR).text()).toBe('')
+    expect(wrapper.find(ERROR).exists()).toBe(false)
     expect(wrapper.find(NUMBER_INPUT).attributes('aria-required')).toBe('true')
   })
 
