@@ -34,65 +34,80 @@ async function onConfirm() {
     isConfirming.value = false
   }
 }
+// attributes on a modal's root do not reach the dialog element
+const dialogAttrs: Record<string, string> = { 'data-testid': 'dissolution-modal' }
 </script>
 
 <template>
-  <ModalImportant
+  <UModal
+    :close="false"
+    :content="dialogAttrs"
     :description="description"
-    test-prefix="dissolution-modal"
+    overlay
     :title="title"
   >
-    <template v-if="notInGoodStanding">
-      <p aria-hidden="true">
-        {{ $t('modal.dissolution.notGoodStanding.reason') }}
-      </p>
-      <p>{{ $t('modal.dissolution.notGoodStanding.contact') }}</p>
-      <BusinessHelpContact hide-header />
+    <template #content>
+      <div class="flex flex-col gap-6 p-10">
+        <h2
+          aria-hidden="true"
+          class="text-2xl font-semibold text-neutral-highlighted"
+          data-testid="dissolution-modal-title"
+        >
+          {{ title }}
+        </h2>
+        <template v-if="notInGoodStanding">
+          <p aria-hidden="true">
+            {{ $t('modal.dissolution.notGoodStanding.reason') }}
+          </p>
+          <p>{{ $t('modal.dissolution.notGoodStanding.contact') }}</p>
+          <BusinessHelpContact hide-header />
+        </template>
+        <template v-else>
+          <ConnectI18nHelper
+            aria-hidden="true"
+            as="p"
+            data-testid="dissolution-modal-description"
+            :name="name"
+            :translation-path="`${wording}.description`"
+          />
+          <p
+            v-if="hasFailed"
+            class="text-error"
+            data-testid="dissolution-modal-error"
+            role="alert"
+          >
+            {{ $t('modal.dissolution.draftError') }}
+          </p>
+        </template>
+        <div class="flex flex-wrap justify-center gap-4">
+          <UButton
+            v-if="notInGoodStanding"
+            data-testid="dissolution-modal-ok-btn"
+            :label="$t('modal.dissolution.ok')"
+            size="xl"
+            variant="outline"
+            @click="emit('close')"
+          />
+          <template v-else>
+            <UButton
+              data-testid="dissolution-modal-cancel-btn"
+              :disabled="isConfirming"
+              :label="$t('label.cancel')"
+              size="xl"
+              variant="outline"
+              @click="emit('close')"
+            />
+            <UButton
+              data-testid="dissolution-modal-confirm-btn"
+              :label="$t(`${wording}.button`)"
+              :loading="isConfirming"
+              size="xl"
+              trailing-icon="i-mdi-chevron-right"
+              @click="onConfirm"
+            />
+          </template>
+        </div>
+      </div>
     </template>
-    <template v-else>
-      <ConnectI18nHelper
-        aria-hidden="true"
-        as="p"
-        data-testid="dissolution-modal-description"
-        :name="name"
-        :translation-path="`${wording}.description`"
-      />
-      <p
-        v-if="hasFailed"
-        class="text-error"
-        data-testid="dissolution-modal-error"
-        role="alert"
-      >
-        {{ $t('modal.dissolution.draftError') }}
-      </p>
-    </template>
-    <template #actions>
-      <UButton
-        v-if="notInGoodStanding"
-        data-testid="dissolution-modal-ok-btn"
-        :label="$t('modal.dissolution.ok')"
-        size="xl"
-        variant="outline"
-        @click="emit('close')"
-      />
-      <template v-else>
-        <UButton
-          data-testid="dissolution-modal-cancel-btn"
-          :disabled="isConfirming"
-          :label="$t('label.cancel')"
-          size="xl"
-          variant="outline"
-          @click="emit('close')"
-        />
-        <UButton
-          data-testid="dissolution-modal-confirm-btn"
-          :label="$t(`${wording}.button`)"
-          :loading="isConfirming"
-          size="xl"
-          trailing-icon="i-mdi-chevron-right"
-          @click="onConfirm"
-        />
-      </template>
-    </template>
-  </ModalImportant>
+  </UModal>
 </template>

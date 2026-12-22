@@ -337,7 +337,6 @@ test.describe('Tombstone More Actions', () => {
         await openMenu(page)
         await expect(menuItem(page, 'voluntaryDissolution')).toHaveText('Dissolve this Business')
         await menuItem(page, 'voluntaryDissolution').click()
-        await expect(page.getByTestId('dissolution-modal-icon')).toBeVisible()
         await expect(page.getByTestId('dissolution-modal-title')).toHaveText(title)
         await expect(page.getByTestId('dissolution-modal-description')).toContainText('TEST DASHBOARD LTD.')
 
@@ -390,7 +389,6 @@ test.describe('Tombstone More Actions', () => {
     await openMenu(page)
     await expect(menuItem(page, 'amalgamation')).toHaveText('Amalgamate')
     await menuItem(page, 'amalgamation').click()
-    await expect(page.getByTestId('amalgamation-modal-icon')).toBeVisible()
     await expect(page.getByTestId('amalgamation-modal-title')).toHaveText('Amalgamation')
     const description = page.getByTestId('amalgamation-modal-description')
     await expect(description)

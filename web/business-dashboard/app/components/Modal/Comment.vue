@@ -32,7 +32,7 @@ const dialogAttrs: Record<string, string> = { 'data-testid': 'comment-modal' }
           :key="index"
           class="space-y-2 py-3"
         >
-          <p class="whitespace-pre-line break-words">
+          <p class="whitespace-pre-line wrap-break-word">
             {{ item.comment }}
           </p>
           <p class="text-sm italic">
