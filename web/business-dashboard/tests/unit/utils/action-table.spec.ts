@@ -42,6 +42,24 @@ describe('action table', () => {
       expect(isActionPermitted('courtOrder', [{ name: 'courtOrder' }], ctx)).toBe(true)
     })
 
+    describe('AGM extension', () => {
+      const filings = [{ name: 'agmExtension' }]
+      /** Holds only the given permission, on a legal type no entity flag lists. */
+      const unlisted = (held: AuthorizedAction): ActionContext =>
+        ({ ...allow, isAuthorized: action => action === held, isLegalTypeListed: () => false })
+
+      it('the staff entry needs STAFF_FILINGS, not the legal type in the entity flag', () => {
+        expect(isActionPermitted('staffAgmExtension', filings, unlisted(AuthorizedAction.STAFF_FILINGS))).toBe(true)
+        expect(isActionPermitted('staffAgmExtension', filings, unlisted(AuthorizedAction.AGM_EXTENSION_FILING)))
+          .toBe(false)
+      })
+
+      it('the public action still needs the legal type in the entity flag', () => {
+        expect(isActionPermitted('agmExtension', filings, allow)).toBe(true)
+        expect(isActionPermitted('agmExtension', filings, unlisted(AuthorizedAction.AGM_EXTENSION_FILING))).toBe(false)
+      })
+    })
+
     it('special resolution needs its flag on', () => {
       const filings = [{ name: 'specialResolution' }]
 

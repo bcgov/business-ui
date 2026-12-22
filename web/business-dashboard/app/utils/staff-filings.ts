@@ -33,7 +33,15 @@ export type StaffFilingAction = 'administrativeDissolution'
   | 'registrarsNotation'
   | 'registrarsOrder'
   | 'restoration'
+  | 'staffAgmExtension'
   | StaffFilingGroupAction
+
+export interface StaffFilingItem {
+  /** `enable-new-feature` item the entry needs */
+  feature?: string
+  id: Exclude<StaffFilingAction, StaffFilingGroupAction>
+  labelKey: string
+}
 
 export interface StaffFilingGroupItem {
   id: StaffFilingGroupAction
@@ -59,6 +67,8 @@ export interface StaffMenuEntry {
 export interface StaffMenuContext {
   can: (action: DashboardAction) => boolean
   isFrozen: boolean
+  /** whether the `enable-new-feature` flag lists the feature */
+  isMigrated: (feature: string) => boolean
   isVisible: (action: DashboardAction) => boolean
   /** STAFF_FILINGS and a base company */
   showGroups: boolean
@@ -67,7 +77,7 @@ export interface StaffMenuContext {
 const label = (key: string) => `staffFiling.menu.${key}`
 
 /** The top-level menu items, in menu order. */
-export const STAFF_FILING_ITEMS: Array<{ id: Exclude<StaffFilingAction, StaffFilingGroupAction>, labelKey: string }> = [
+export const STAFF_FILING_ITEMS: StaffFilingItem[] = [
   { id: 'registrarsNotation', labelKey: label('registrarsNotation') },
   { id: 'registrarsOrder', labelKey: label('registrarsOrder') },
   { id: 'courtOrder', labelKey: label('courtOrder') },
@@ -79,6 +89,7 @@ export const STAFF_FILING_ITEMS: Array<{ id: Exclude<StaffFilingAction, StaffFil
   { id: 'consentAmalgamationOut', labelKey: label('consentAmalgamationOut') },
   { id: 'consentContinuationOut', labelKey: label('consentContinuationOut') },
   { id: 'delayDissolution', labelKey: label('delayDissolution') },
+  { feature: 'migrated-agm-extension', id: 'staffAgmExtension', labelKey: label('agmExtension') },
   { id: 'limitedRestorationExtension', labelKey: label('limitedRestorationExtension') },
   { id: 'limitedRestorationToFull', labelKey: label('limitedRestorationToFull') }
 ]
@@ -123,12 +134,13 @@ export const MORE_ACTIONS_DUPLICATES: Array<StaffMenuEntry['id']> = [
 /**
  * The Add Staff Filing menu.
  * - item: shown when visible, disabled when it can't be filed now
+ * - item with a feature: left out until the feature is listed
  * - group: shown with `showGroups`; its items always listed, disabled when they can't be filed now
  * - 3 entries or fewer: the More Actions duplicates are dropped
  */
 export const getStaffFilingMenu = (ctx: StaffMenuContext): StaffMenuEntry[] => {
   const items = STAFF_FILING_ITEMS
-    .filter(item => ctx.isVisible(item.id))
+    .filter(item => (!item.feature || ctx.isMigrated(item.feature)) && ctx.isVisible(item.id))
     .map(item => ({
       disabled: !ctx.can(item.id),
       id: item.id,

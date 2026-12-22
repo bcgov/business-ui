@@ -65,6 +65,24 @@ describe('useStaffFilings', () => {
 
       expect(setup().menu.value).toEqual([])
     })
+
+    it('AGM extension once its feature is migrated', () => {
+      mockVisible.value = ['courtOrder', 'staffAgmExtension']
+      const { menu } = setup()
+
+      expect(menu.value.map(entry => entry.id)).toEqual(['courtOrder', 'receiverFilings', 'liquidatorFilings'])
+
+      mockMigrated.value = ['migrated-agm-extension']
+
+      expect(menu.value.map(entry => entry.id))
+        .toEqual(['courtOrder', 'staffAgmExtension', 'receiverFilings', 'liquidatorFilings'])
+    })
+  })
+
+  it('AGM extension opens the corps page', async () => {
+    await setup().run('staffAgmExtension')
+
+    expect(mockGoToFiling).toHaveBeenCalledWith('agmExtension', { isMigrated: true })
   })
 
   describe('court order', () => {
