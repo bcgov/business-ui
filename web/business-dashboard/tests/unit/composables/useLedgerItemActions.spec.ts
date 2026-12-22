@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { createPinia, setActivePinia } from 'pinia'
-import { ModalComment, ModalCorrection } from '#components'
+import { ModalAddDetail, ModalCorrection } from '#components'
 import { futureEffectiveFiling as futureEffective, ledgerFiling as filing } from '../test-utils'
 
 const identifier = 'BC1234567'
@@ -33,12 +33,10 @@ mockNuxtImport('useDashboardService', () => () => ({
 const mockGoToFiling = vi.fn()
 mockNuxtImport('useFilingRoutes', () => () => ({ goToFiling: mockGoToFiling }))
 
-const mockDetailComments = ref<BusinessComment[]>([])
 const mockLoadComments = vi.fn()
 const mockAddComment = vi.fn()
 mockNuxtImport('useBusinessLedger', () => () => ({
   addComment: mockAddComment,
-  detailComments: mockDetailComments,
   loadComments: mockLoadComments
 }))
 
@@ -87,7 +85,6 @@ describe('useLedgerItemActions', () => {
     mockIsManagedInColin.value = false
     mockCreateDraftFiling.mockResolvedValue(draftId)
     mockPostFilingComment.mockResolvedValue({ comment: { comment: 'new detail' } })
-    mockDetailComments.value = []
     useBusinessPermissionsStore().authorizedActions = Object.values(AuthorizedAction)
   })
 
@@ -251,34 +248,28 @@ describe('useLedgerItemActions', () => {
       expect(canAddDetail.value).toBe(false)
     })
 
-    const comments = [
-      { comment: 'later detail', timestamp: '2026-02-01T00:00:00+00:00' },
-      { comment: 'earlier detail', timestamp: '2026-01-01T00:00:00+00:00' }
-    ] as BusinessComment[]
-
-    const openComment = async () => {
-      mockDetailComments.value = comments
+    const openAddDetail = async () => {
       const { addDetail } = await setup(CorpTypeCd.BENEFIT_COMPANY)
       const done = addDetail(filing())
       await vi.waitFor(() => expect(mockOpenModal).toHaveBeenCalled())
       const [component, props] = mockOpenModal.mock.calls[0]!
-      return { component, done, props: props as { comments: BusinessComment[], save: (c: string) => Promise<unknown> } }
+      return { component, done, props: props as { save: (c: string) => Promise<unknown> } }
     }
 
-    it('opens the comment panel with the filing\'s detail comments', async () => {
+    it('opens the Add Detail modal, without the filing\'s earlier details', async () => {
       mockOpenModal.mockResolvedValue(false)
-      const { component, done, props } = await openComment()
+      const { component, done, props } = await openAddDetail()
 
       expect(mockLoadComments).toHaveBeenCalled()
-      expect(component).toBe(ModalComment)
-      expect(props.comments.map(item => item.comment)).toEqual(['later detail', 'earlier detail'])
+      expect(component).toBe(ModalAddDetail)
+      expect(Object.keys(props)).toEqual(['save'])
       await done
       expect(mockAddComment).not.toHaveBeenCalled()
     })
 
     it('saves to the filing and adds the saved comment to the item', async () => {
       mockOpenModal.mockResolvedValue(true)
-      const { done, props } = await openComment()
+      const { done, props } = await openAddDetail()
 
       await props.save('new detail')
       expect(mockPostFilingComment).toHaveBeenCalledWith(identifier, 112985, 'new detail')
@@ -286,13 +277,13 @@ describe('useLedgerItemActions', () => {
       await done
     })
 
-    it('the drop-down item opens the same panel', async () => {
+    it('the drop-down item opens the same modal', async () => {
       mockOpenModal.mockResolvedValue(false)
       const { getItemActions } = await setup(CorpTypeCd.BENEFIT_COMPANY)
 
       menuItem(getItemActions(filing()), 'ledger-action-detail').onSelect!(new Event('select'))
 
-      await vi.waitFor(() => expect(mockOpenModal).toHaveBeenCalledWith(ModalComment, expect.anything()))
+      await vi.waitFor(() => expect(mockOpenModal).toHaveBeenCalledWith(ModalAddDetail, expect.anything()))
     })
 
     it('nothing without a business', async () => {

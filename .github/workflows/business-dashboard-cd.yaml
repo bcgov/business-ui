@@ -1,7 +1,11 @@
 name: Business Dashboard UI CD
 
-# Manual only until the cutover from bcgov/business-dashboard-ui - do not add a push trigger before then
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/business-dashboard/**"
   workflow_dispatch:
     inputs:
       target:

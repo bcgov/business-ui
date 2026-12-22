@@ -1,4 +1,4 @@
-import { ModalComment, ModalCorrection } from '#components'
+import { ModalAddDetail, ModalCorrection } from '#components'
 
 const ACTION_ITEMS: Record<LedgerItemAction, { icon: string, label: string }> = {
   amalgamationOut: { icon: 'i-mdi-call-merge', label: 'ledgerAction.amalgamateOut' },
@@ -19,7 +19,7 @@ export const useLedgerItemActions = () => {
   const { getFlag, isFlagListed, isFlagOn } = useDashboardFlags()
   const { goToFiling } = useFilingRoutes()
   const overlay = useOverlay()
-  const commentModal = overlay.create(ModalComment)
+  const addDetailModal = overlay.create(ModalAddDetail)
   const correctionModal = overlay.create(ModalCorrection)
 
   const getFilingsConfig = (filingType: string, filingSubType?: string) => getSupportedFilingsConfig(
@@ -61,17 +61,16 @@ export const useLedgerItemActions = () => {
     await goToFiling('correction', { filingId: draftId, isMigrated })
   }
 
-  /** Opens the comment panel for the filing; a saved comment is added to the item, with no reload. */
+  /** Opens the Add Detail modal for the filing; a saved detail is added to the item, with no reload. */
   async function addDetail(filing: BusinessLedgerItem) {
     const businessId = businessStore.businessIdentifier
     if (!businessId) {
       return
     }
-    const { addComment, detailComments, loadComments } = useBusinessLedger(filing)
+    const { addComment, loadComments } = useBusinessLedger(filing)
+    // loaded first: an item that already holds a comment does not fetch the earlier ones
     await loadComments()
-    await commentModal.open({
-      comments: detailComments.value,
-      overLedger: true,
+    await addDetailModal.open({
       save: async comment => addComment((await service.postFilingComment(businessId, filing.filingId, comment)).comment)
     })
   }

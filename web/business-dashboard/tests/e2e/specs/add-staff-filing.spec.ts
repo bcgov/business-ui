@@ -221,6 +221,7 @@ test.describe('Freeze / unfreeze', () => {
     await expect(dialog(page)).toContainText('Freeze Business')
     await expect(page.getByTestId('freeze-modal')).toContainText('This filing will not appear in Filing History.')
     await expect(page.getByRole('dialog').locator('div').first()).toHaveCSS('background-color', 'rgb(0, 51, 102)')
+    await expect(page.getByTestId('freeze-modal').getByRole('button')).toHaveText(['Cancel', 'File'])
     await page.getByTestId('freeze-cancel').click()
 
     await expect(dialog(page)).not.toBeAttached()
@@ -286,6 +287,7 @@ test.describe('Staff filing form', () => {
     await expect(page.getByTestId('staff-filing-notation')).toBeVisible()
     await expect(page.getByTestId('staff-filing-court-order-number')).toBeVisible()
     await expect(page.getByTestId('staff-filing-plan-of-arrangement')).toBeVisible()
+    await expect(modal.getByRole('button', { name: /^(Cancel|Save)$/ })).toHaveText(['Cancel', 'Save'])
 
     await page.getByTestId('staff-filing-submit').click()
     await expect(modal).toContainText('Enter a Registrar\'s Notation')

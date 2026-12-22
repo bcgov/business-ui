@@ -118,17 +118,17 @@ async function submit() {
         />
         <div class="flex justify-end gap-2">
           <UButton
-            data-testid="staff-filing-submit"
-            :label="$t('label.save')"
-            :loading="isSubmitting"
-            type="submit"
-          />
-          <UButton
             data-testid="staff-filing-cancel"
             :disabled="isSubmitting"
             :label="$t('label.cancel')"
             variant="outline"
             @click="emit('close')"
+          />
+          <UButton
+            data-testid="staff-filing-submit"
+            :label="$t('label.save')"
+            :loading="isSubmitting"
+            type="submit"
           />
         </div>
       </UForm>
