@@ -2,7 +2,11 @@
 defineProps<{
   order?: number | string
   initializing: boolean
+  /** Drops the numbered section title: one card with the field labelled "Staff Payment" */
+  hideTitle?: boolean
 }>()
+
+const [DefinePaymentField, PaymentField] = createReusableTemplate<{ label: string }>()
 
 const formRef = useTemplateRef<StaffPaymentFormRef>('staff-pay-ref')
 const staffPayment = defineModel<StaffPaymentSchema>({ required: true })
@@ -14,14 +18,9 @@ defineExpose({
 </script>
 
 <template>
-  <ConnectFieldset
-    data-testid="staff-payment-section"
-    :label="order ? `${order}. ${$t('label.staffPayment')}` : $t('label.staffPayment')"
-    body-variant="card"
-    orientation="vertical"
-  >
+  <DefinePaymentField v-slot="{ label }">
     <ConnectFieldset
-      :label="$t('label.payment')"
+      :label
       orientation="horizontal"
       padding-class="xy-default"
       :show-error-msg="formRef?.formRef?.getErrors()[0]?.message === $t('validation.selectAPaymentOption')"
@@ -37,5 +36,22 @@ defineExpose({
         :hide-no-option-error-text="true"
       />
     </ConnectFieldset>
+  </DefinePaymentField>
+
+  <div
+    v-if="hideTitle"
+    data-testid="staff-payment-section"
+    class="bg-white rounded"
+  >
+    <PaymentField :label="$t('label.staffPayment')" />
+  </div>
+  <ConnectFieldset
+    v-else
+    data-testid="staff-payment-section"
+    :label="order ? `${order}. ${$t('label.staffPayment')}` : $t('label.staffPayment')"
+    body-variant="card"
+    orientation="vertical"
+  >
+    <PaymentField :label="$t('label.payment')" />
   </ConnectFieldset>
 </template>

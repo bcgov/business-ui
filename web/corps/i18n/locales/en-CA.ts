@@ -134,10 +134,12 @@ export default {
       title: 'Continuation Out - BC Registries and Online Services'
     },
     correction: {
-      desc: 'This filing will correct the information in the original {boldStart}{filing-type}{boldEnd} filing from {boldStart}{filing-date}{boldEnd}. Changes made in this correction will be applied to the business record.',
       feeCode: 'CRCTN',
       feeLabel: 'Correction',
       h1: 'Correction',
+      h1Filing: 'Correct {filing}',
+      h1Review: 'Review and Confirm Correction',
+      h1ReviewFiling: 'Review and Confirm Correct {filing}',
       title: 'Correction - BC Registries and Online Services'
     },
     courtOrder: {
@@ -183,7 +185,6 @@ export default {
     confirmDirectorsCorrect: 'I confirm that the director information listed for this business is correct.',
     confirmOfficesCorrect: 'I confirm that the office address information listed for this business is correct.',
     consentNoCorrectionsAfterSubmission: '{boldStart}Important:{boldEnd} Make sure the information you are providing is correct. Corrections cannot be made after submission. You will need to resubmit if there are any errors.',
-    correctionCommentDescription: 'Enter a detail comment that describes the reason for this correction.',
     correctionReviewDescription: 'Review the changes below. Only sections that have been modified will appear.',
     currentDirectorsMustBeCorrect: 'Current directors must be correct before filing your application.',
     delayDateDescription: 'Select how long the dissolution or cancellation will be delayed for.',
@@ -196,6 +197,7 @@ export default {
     reviewImportedDataImportant: 'Review and fill in the specified incorrect or incomplete information',
     receiversMustBeCorrect: 'Receiver information must be correct before filing your application.',
     reviewCorrectionChanges: 'Review the correction changes below before submitting.',
+    transitionDocumentDeliveryDescription: 'Copies of the transition documents will be sent to the email addresses listed below.',
     shareStructureMustContainAtleastOneClass: 'Your share structure must contain at least one share class.',
     yesCreateLedgerItemForDissolution: 'Yes create a ledger item for this delay of dissolution'
   },

@@ -19,10 +19,16 @@ const {
   hasOfficeChange,
   hasShareStructureChange,
   hasCourtOrderChange,
-  hasAmalgamationChange
+  hasAmalgamationChange,
+  hasYourCompanyChange,
+  hasNameTranslationChange
 } = useCorrectionHelper()
 
+/** Client corrections are always authorized by the completing party, staff corrections only for corps */
 const requiresAuthorization = computed(() => {
+  if (!store.isStaffCorrectionType) {
+    return true
+  }
   const legalType = businessStore.business?.legalType as CorpTypeCd | undefined
   return legalType ? CORPS.includes(legalType) : false
 })
@@ -52,17 +58,12 @@ function onError(event: FormErrorEvent) {
     class="space-y-6 sm:space-y-10"
     @error="onError"
   >
-    <!-- Review Section: Only show changed sections -->
+    <!-- Review Section: Only show changed sections (its heading and description are in the page header) -->
     <section class="space-y-6" data-testid="review-section">
-      <div>
-        <h2 class="text-base">
-          1. {{ $t('label.reviewAndConfirm') }}
-        </h2>
-        <p>{{ $t('text.correctionReviewDescription') }}</p>
-      </div>
-
-      <!-- Your Company (readonly, always displayed) -->
+      <!-- Your Company (readonly, only if a company field or a name translation changed) -->
       <ManageYourCompany
+        v-if="hasYourCompanyChange || hasNameTranslationChange"
+        data-testid="review-your-company-section"
         :loading="store.initializing"
         :business
         :contact="businessContact"
@@ -157,41 +158,31 @@ function onError(event: FormErrorEvent) {
       />
     </section>
 
-    <!-- Section 2: Correction Detail Comment -->
+    <!-- Correction Detail Comment: unnumbered card -->
     <FormDetail
       v-model="store.correctionComment"
       name="comment"
-      order="2"
+      :filing-name="store.correctedFilingName"
       :filing-date="store.correctedFilingDateDisplay"
-      :description="$t('text.correctionCommentDescription')"
       :max-length="CORRECTION_DETAIL_COMMENT_MAX_LENGTH"
       data-testid="correction-comment-section"
     />
 
-    <!-- Section 3: Document Delivery -->
+    <!-- Document Delivery: titled inside the card, not numbered -->
     <FormDocumentDelivery
       v-if="store.formState.documentDelivery"
       v-model="store.formState.documentDelivery"
-      order="3"
       name="documentDelivery"
       :loading="store.initializing"
       :registered-office-email="businessStore.businessContact?.email"
     />
 
-    <!-- Section 4 (client): Completing Party -->
-    <FormCompletingParty
-      v-if="!store.isStaffCorrectionType && store.formState.completingParty"
-      v-model="store.formState.completingParty"
-      order="4"
-      name="completingParty"
-    />
-
-    <!-- Section 5 (client): Certify -->
+    <!-- Certify (client), then Authorization (staff, corps only) or Completing Authorization (client):
+      cards titled inside the card and not numbered -->
     <FormCertify
       v-if="!store.isStaffCorrectionType && store.formState.certify"
       v-model="store.formState.certify"
       :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
-      order="5"
       name="certify"
     />
 
@@ -199,16 +190,16 @@ function onError(event: FormErrorEvent) {
       v-if="requiresAuthorization && store.formState.authorization"
       v-model="store.formState.authorization"
       :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
-      :order="store.isStaffCorrectionType ? 4 : 6"
+      :include-completing-party="!store.isStaffCorrectionType"
       name="authorization"
     />
 
-    <!-- Staff Payment (always present, order is dynamic) -->
+    <!-- Staff Payment: untitled card, field labelled "Staff Payment" -->
     <StaffPaymentFieldset
       v-if="store.formState.staffPayment"
       ref="staff-pay-ref"
       v-model="store.formState.staffPayment"
-      :order="store.isStaffCorrectionType ? 5 : 7"
+      hide-title
       :initializing="store.initializing"
     />
   </UForm>

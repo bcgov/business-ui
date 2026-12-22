@@ -95,7 +95,6 @@ const { filingText, onError, submitFiling } = useFilingPage({
         data-testid="form-section-authorization"
         :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
         name="authorization"
-        :order="store.isStaff ? 2 : 3"
       />
 
       <StaffPaymentFieldset

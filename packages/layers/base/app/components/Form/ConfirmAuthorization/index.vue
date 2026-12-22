@@ -4,18 +4,24 @@ import type { FormError, Form } from '@nuxt/ui'
 const props = defineProps<{
   name?: string
   entityType?: string
-  order?: string | number
-  /** Staff only: shows the Completing Party name field and uses the completing party wording */
+  /** Staff only: shows the Completing Party name in its own section, above the Authorization section */
   showCompletingParty?: boolean
+  /** Staff only: one card titled "Completing Authorization" with the Completing Party name */
+  includeCompletingParty?: boolean
 }>()
 
 const { t } = useI18n()
 
+/** Either layout collects the name and uses the completing party wording */
+const hasCompletingParty = computed(() => props.showCompletingParty || props.includeCompletingParty)
+
 const confirmAuthorizationSchema = computed(() =>
-  props.showCompletingParty ? getConfirmAuthorizationStaffSchema() : getConfirmAuthorizationSchema()
+  hasCompletingParty.value ? getConfirmAuthorizationStaffSchema() : getConfirmAuthorizationSchema()
 )
 
 const model = defineModel<ConfirmAuthorizationSchema>({ required: true })
+
+const [DefineCompletingPartyField, CompletingPartyField] = createReusableTemplate()
 
 const formRef = useTemplateRef<Form<ConfirmAuthorizationSchema>>('confirm-authorization-form')
 
@@ -26,19 +32,11 @@ const completingPartyError = computed<FormError | undefined>(() =>
   formRef.value?.getErrors()?.find(e => e.name === 'completingParty')
 )
 
-// Completing Party takes the given order; Authorization follows it when shown
-const authorizationOrder = computed(() => {
-  if (!props.order) {
-    return undefined
-  }
-  return props.showCompletingParty ? Number(props.order) + 1 : props.order
-})
-
 const entityType = computed(() => props.entityType || '[entity type]')
 const completingPartyName = computed(() => model.value.completingParty?.trim() || '[Completing Party]')
 
 const authorizationLabel = computed(() =>
-  props.showCompletingParty
+  hasCompletingParty.value
     ? t('text.confirmAuthorizationIsAuthorizedStaff', {
       completingParty: completingPartyName.value,
       entityType: entityType.value
@@ -62,49 +60,54 @@ defineExpose({
     nested
     :name
   >
+    <DefineCompletingPartyField>
+      <ConnectFieldset
+        :label="$t('label.completingParty')"
+        :error="completingPartyError"
+        :show-error-msg="false"
+        padding-class="padding-x-default py-8"
+      >
+        <ConnectFormInput
+          v-model="model.completingParty"
+          input-id="completing-party-input"
+          :label="$t('label.legalNameOfCompletingParty')"
+          name="completingParty"
+          data-testid="completing-party-input"
+        />
+      </ConnectFieldset>
+    </DefineCompletingPartyField>
+
     <!-- Completing Party (staff only) -->
     <div
-      v-if="props.showCompletingParty"
+      v-if="props.showCompletingParty && !props.includeCompletingParty"
       class="space-y-6 bg-shade rounded pb-6"
       data-testid="completing-party-section"
     >
-      <h2>
-        {{ props.order ? `${props.order}. ${$t('label.completingParty')}` : $t('label.completingParty') }}
-      </h2>
+      <h2>{{ $t('label.completingParty') }}</h2>
       <div class="bg-white rounded w-full">
-        <ConnectFieldset
-          :label="$t('label.completingParty')"
-          :error="completingPartyError"
-          :show-error-msg="false"
-          padding-class="padding-x-default py-8"
-        >
-          <ConnectFormInput
-            v-model="model.completingParty"
-            input-id="completing-party-input"
-            :label="$t('label.legalNameOfCompletingParty')"
-            name="completingParty"
-            data-testid="completing-party-input"
-          />
-        </ConnectFieldset>
+        <CompletingPartyField />
       </div>
     </div>
 
     <!-- Authorization -->
-    <div class="space-y-6 bg-shade rounded">
-      <div class="space-y-2">
-        <h2>
-          {{ authorizationOrder ? `${authorizationOrder}. ${$t('label.authorization')}` : $t('label.authorization') }}
-        </h2>
-        <p>
-          {{
-            props.showCompletingParty
-              ? $t('text.confirmAuthorizationDescriptionStaff', { entityType })
-              : $t('text.confirmAuthorizationDescription', { entityType })
-          }}
-        </p>
-      </div>
-
+    <div class="bg-shade rounded">
       <div class="bg-white rounded w-full">
+        <div class="padding-x-default pt-8 space-y-8">
+          <h2 class="flex items-center gap-2.5 text-base border-b border-line-highlighted pb-4">
+            <UIcon name="i-mdi-shield-check-outline" class="size-6 shrink-0 text-midnightBlue-900" />
+            {{ props.includeCompletingParty ? $t('label.completingAuthorization') : $t('label.authorization') }}
+          </h2>
+          <p>
+            {{
+              hasCompletingParty
+                ? $t('text.confirmAuthorizationDescriptionStaff', { entityType })
+                : $t('text.confirmAuthorizationDescription', { entityType })
+            }}
+          </p>
+        </div>
+        <div v-if="props.includeCompletingParty" data-testid="completing-party-section">
+          <CompletingPartyField />
+        </div>
         <ConnectFieldset
           :label="$t('label.confirmAuthorization')"
           :error="formError"

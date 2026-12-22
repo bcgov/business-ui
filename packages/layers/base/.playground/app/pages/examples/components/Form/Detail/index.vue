@@ -49,8 +49,8 @@ async function onSubmit(event: FormSubmitEvent<unknown>) {
             ref="detail-ref"
             v-model="state.correctionDetail"
             name="correctionDetail"
-            order="1"
             :max-length="200"
+            filing-name="Change of Directors"
             :filing-date="correctionDate"
           />
         </div>

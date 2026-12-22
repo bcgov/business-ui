@@ -84,7 +84,6 @@ const { filingText, onError, submitFiling } = useFilingPage({
         data-testid="form-section-authorization"
         :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
         name="authorization"
-        :order="store.isStaff ? 3 : 4"
       />
 
       <!-- FUTURE: the staff court order section -->

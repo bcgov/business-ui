@@ -4,7 +4,6 @@ import type { FormError, Form } from '@nuxt/ui'
 const props = defineProps<{
   name?: string
   entityType?: string
-  order?: string | number
 }>()
 
 const certifySchema = getCertifySchema()
@@ -26,13 +25,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="space-y-6 bg-shade rounded pt-6">
-    <div class="space-y-2">
-      <h2>{{ props.order ? `${props.order}. ${$t('label.certify')}` : $t('label.certify') }}</h2>
-      <p>
-        {{ $t('text.certifyDescription', { entityType: props.entityType || '[entity type]' }) }}
-      </p>
-    </div>
+  <div class="bg-shade rounded">
     <UForm
       ref="certify-form"
       class="bg-white rounded w-full"
@@ -40,8 +33,15 @@ defineExpose({
       nested
       :name
     >
+      <div class="padding-x-default pt-8 space-y-8">
+        <h2 class="flex items-center gap-2.5 text-base border-b border-line-highlighted pb-4">
+          <UIcon name="i-mdi-shield-check-outline" class="size-6 shrink-0 text-midnightBlue-900" />
+          {{ $t('label.certify') }}
+        </h2>
+        <p>{{ $t('text.certifyDescription', { entityType: props.entityType || '[entity type]' }) }}</p>
+      </div>
       <ConnectFieldset
-        :label="$t('label.certify')"
+        :label="$t('label.certifyConfirmation')"
         :error="formError"
         :show-error-msg="true"
         padding-class="padding-x-default py-8"
@@ -58,6 +58,7 @@ defineExpose({
               <UCheckbox
                 v-model="model.isCertified"
                 aria-describedby="certify-description"
+                :ui="{ label: 'group-has-[button[aria-invalid=true]]:text-inherit' }"
                 :label="$t('text.certifyIsAuthorized', { entitytype: props.entityType || '[entity type]' })"
               />
             </div>

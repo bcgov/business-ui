@@ -171,7 +171,6 @@ watch(() => store.directors, async (directors) => {
         data-testid="form-section-authorization"
         :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
         name="authorization"
-        :order="store.isStaff ? 3 : 4"
       />
 
       <!-- coops certify with a legal name instead of the authorization checkbox -->
@@ -181,7 +180,6 @@ watch(() => store.directors, async (directors) => {
         :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
         data-testid="form-section-certify"
         name="certify"
-        :order="4"
       />
 
       <StaffPaymentFieldset

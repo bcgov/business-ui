@@ -216,6 +216,7 @@ function onActionPrevented() {
       :heading="{
         label: tableTitle,
         icon: 'i-mdi-account-supervisor',
+        iconClass: 'size-6 shrink-0 text-midnightBlue-900',
         ui: showCeasedTab
           ? 'bg-shade-secondary pl-0 pr-4 pt-3 pb-0 sm:pl-0 sm:pr-6 rounded-t-md text-base'
           : 'bg-shade-secondary px-4 py-3 sm:px-6 rounded-t-md text-base',
@@ -257,7 +258,7 @@ function onActionPrevented() {
               <UIcon
                 v-if="tab.icon"
                 :name="tab.icon"
-                class="size-6 shrink-0 text-primary"
+                class="size-6 shrink-0 text-midnightBlue-900"
               />
               {{ tab.label }}
             </button>

@@ -138,6 +138,7 @@ const isReadonly = computed(() => ({
     :heading="{
       label: $t('label.yourCompany'),
       icon: 'i-mdi-domain',
+      iconClass: 'size-6 shrink-0 text-midnightBlue-900',
       ui: 'bg-shade-secondary px-4 py-4 sm:px-6 rounded-t-md'
     }"
     ui-body="p-0 sm:p-0"

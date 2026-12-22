@@ -120,7 +120,8 @@ function onActionPrevented() {
     <ConnectPageSection
       :heading="{
         label: tableTitle || $t('label.courtOrdersPlanofArrangement'),
-        icon: 'i-mdi-gavel',
+        icon: 'i-ic-baseline-gavel',
+        iconClass: 'size-7 shrink-0 text-midnightBlue-900',
         ui: 'bg-shade-secondary px-4 py-3 sm:px-6 rounded-t-md text-base',
         level: sectionTitle ? 'h3' : 'h2'
       }"
