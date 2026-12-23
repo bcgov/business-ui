@@ -50,6 +50,9 @@ export default {
     fileAWithdrawal: 'File a Withdrawal'
   },
   modal: {
+    addDetail: {
+      required: 'Enter a detail.'
+    },
     amalgamation: {
       continue: 'Continue with Amalgamation',
       description: 'You are about to amalgamate {boldStart}{name}{boldEnd} with one or more companies; once this process is completed and the required documents are filed, {boldStart}a new company will be created{boldEnd} and all of {boldStart}the amalgamating companies will become historical{boldEnd}, with historical companies {boldStart}permanently ceasing{boldEnd} to be incorporated companies under the {italicStart}Business Corporations Act{italicEnd}.',
@@ -76,10 +79,8 @@ export default {
     comment: {
       label: 'Comment',
       required: 'Enter a comment.',
-      save: 'Save',
       saveError: 'The comment could not be saved. Try again.',
-      title: 'Comments ({count}) | Comment ({count}) | Comments ({count})',
-      tooLong: '{count} character over the limit | {count} characters over the limit'
+      title: 'Comments ({count}) | Comment ({count}) | Comments ({count})'
     },
     correction: {
       client: 'Client Error',

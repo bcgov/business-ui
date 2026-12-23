@@ -89,17 +89,16 @@ test.describe('Temporary registration dashboard', () => {
 
         await page.goto('./en-CA/BC1234567')
 
-        const dialog = page.getByTestId('error-modal')
-        await expect(dialog.getByTestId('error-modal-icon')).toBeVisible()
+        const dialog = page.getByRole('dialog')
         if (status === 401) {
-          await expect(dialog.getByTestId('error-modal-title')).toHaveText('Session Expired')
+          await expect(dialog).toHaveAccessibleName('Session Expired')
           await expect(dialog).toContainText('your session has expired')
           await expect(dialog.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', /decide-business$/)
           // logging out clears the account, which must not load the business again (a second dialog)
           await page.route('**/protocol/openid-connect/logout**', () => {})
           await dialog.getByRole('button', { name: 'Log In' }).click({ noWaitAfter: true })
         } else {
-          await expect(dialog.getByTestId('error-modal-title')).toHaveText('Access Restricted')
+          await expect(dialog).toHaveAccessibleName('Access Restricted')
           await expect(dialog).toContainText('permission to access this business')
           await expect(dialog.getByRole('button')).toHaveCount(0)
           await expect(dialog.getByRole('link')).toHaveCount(1)

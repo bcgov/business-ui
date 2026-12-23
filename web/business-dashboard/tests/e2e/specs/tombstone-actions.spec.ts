@@ -143,6 +143,8 @@ test.describe('Tombstone links', () => {
       await link(page, 'comments-btn').click()
       await expect(page.getByTestId('comment-modal')).toBeVisible()
       await expect(page.getByTestId('comment-list')).toContainText('Testing')
+      await expect(page.getByTestId('comment-modal').getByRole('button', { name: /^(Cancel|Save)$/ }))
+        .toHaveText(['Cancel', 'Save'])
 
       await page.getByTestId('comment-textarea').fill('Test comment')
       const post = page.waitForRequest(request =>
@@ -157,7 +159,7 @@ test.describe('Tombstone links', () => {
       expect(fetches).toBe(1)
     })
 
-    test('an empty or too long comment is not saved, and the panel closes with its X', async ({ page }) => {
+    test('an empty comment is not saved, the text stops at the limit, and X closes the panel', async ({ page }) => {
       const posts: string[] = []
       page.on('request', (request) => {
         if (request.method() === 'POST' && request.url().endsWith('/businesses/BC1234567/comments')) {
@@ -171,12 +173,14 @@ test.describe('Tombstone links', () => {
       await page.getByTestId('comment-save-btn').click()
       await expect(panel).toContainText('Enter a comment.')
 
-      await page.getByTestId('comment-textarea').fill('a'.repeat(2002))
-      await expect(panel).not.toContainText('Enter a comment.')
-      await expect(panel).toContainText('2 characters over the limit')
-      await page.getByTestId('comment-save-btn').click()
       await expect(panel).toBeVisible()
       expect(posts).toEqual([])
+
+      // the text box stops at the limit
+      await page.getByTestId('comment-textarea').fill('a'.repeat(2002))
+      await expect(panel).not.toContainText('Enter a comment.')
+      await expect(page.getByTestId('comment-textarea')).toHaveValue('a'.repeat(2000))
+      await expect(panel).toContainText('2000 / 2000')
 
       await panel.getByRole('button', { name: 'Close' }).click()
       await expect(panel).not.toBeAttached()
@@ -333,7 +337,6 @@ test.describe('Tombstone More Actions', () => {
         await openMenu(page)
         await expect(menuItem(page, 'voluntaryDissolution')).toHaveText('Dissolve this Business')
         await menuItem(page, 'voluntaryDissolution').click()
-        await expect(page.getByTestId('dissolution-modal-icon')).toBeVisible()
         await expect(page.getByTestId('dissolution-modal-title')).toHaveText(title)
         await expect(page.getByTestId('dissolution-modal-description')).toContainText('TEST DASHBOARD LTD.')
 
@@ -386,7 +389,6 @@ test.describe('Tombstone More Actions', () => {
     await openMenu(page)
     await expect(menuItem(page, 'amalgamation')).toHaveText('Amalgamate')
     await menuItem(page, 'amalgamation').click()
-    await expect(page.getByTestId('amalgamation-modal-icon')).toBeVisible()
     await expect(page.getByTestId('amalgamation-modal-title')).toHaveText('Amalgamation')
     const description = page.getByTestId('amalgamation-modal-description')
     await expect(description)

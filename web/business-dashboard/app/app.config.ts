@@ -11,12 +11,6 @@ export default defineAppConfig({
         content: 'max-h-(--reka-dropdown-menu-content-available-height) min-w-32 rounded-sm shadow-lg'
       }
     },
-    modal: {
-      variants: {
-        // the old dashboard's dialog width
-        fullscreen: { false: { content: 'max-w-[720px]' } }
-      }
-    },
     toast: {
       slots: {
         // the old dashboard's dark notification
