@@ -72,6 +72,7 @@ function onError(event: FormErrorEvent) {
           v-model="store.formState.authorization"
           data-testid="form-section-authorization"
           :entity-type="entityType"
+          :show-completing-party="store.isStaff"
           name="authorization"
         />
 
