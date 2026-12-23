@@ -4,6 +4,12 @@ import type { ExpandedState } from '@tanstack/vue-table'
 import { omit } from 'es-toolkit'
 import { FormLiquidatorDetails, FormPartyDetails } from '#components'
 
+const props = withDefaults(defineProps<ManagePartiesProps & {
+  effectiveDate?: string
+}>(), {
+  showFormerName: true
+})
+
 const {
   roleType,
   subject,
@@ -15,8 +21,10 @@ const {
   modelName = 'activeSubject',
   preventActions = false,
   actionPreventedSignal = 0,
-  showFormerName = true
-} = defineProps<ManagePartiesProps>()
+  showFormerName = true,
+  showCeasedTab = false,
+  showCeasedTabWhenEmpty = false
+} = props
 
 const emit = defineEmits<{
   'action-prevented': []
@@ -47,7 +55,6 @@ const {
 })
 
 const {
-  isCorrectVariant,
   shouldPreventActions,
   tableAllowedActions,
   tableLabels,
@@ -73,8 +80,14 @@ const detailsForm = roleType === RoleTypeUi.LIQUIDATOR ? FormLiquidatorDetails :
 
 type PartyTab = 'active' | 'ceased'
 
-// ceased parties only apply to corrections - show them in their own tab when correcting a role type that can be ceased
-const showCeasedTab = isCorrectVariant.value && hasCeasedTab(roleType)
+const hasCeasedTabForRole = hasCeasedTab(roleType)
+
+const showCeasedTabForRole = computed(() =>
+  showCeasedTab
+  && hasCeasedTabForRole
+  && (showCeasedTabWhenEmpty || tableState.value.some(isRowCeased))
+)
+
 const selectedTab = ref<PartyTab>('active')
 const isCeasedTab = computed(() => selectedTab.value === 'ceased')
 
@@ -83,7 +96,7 @@ function isRowCeased(party: TableBusinessState<PartySchema>) {
   return !!roleType && isPartyCeased(party.old ?? party.new, roleType)
 }
 
-const displayedTableState = computed(() => showCeasedTab
+const displayedTableState = computed(() => showCeasedTabForRole.value
   ? tableState.value.filter(party => isRowCeased(party) === isCeasedTab.value)
   : tableState.value
 )
@@ -98,6 +111,22 @@ const partyAllowedActions = computed(() => {
   }
   return tableAllowedActions.value
 })
+
+const getAllowedActions = (row: TableBusinessRow<PartySchema>) => {
+  const actions = [...(partyAllowedActions.value ?? Object.values(ManageAllowedAction))]
+  const effectiveDate = props.effectiveDate
+
+  const roles = row.original.new.roles ?? []
+  const isFutureCeased = !!effectiveDate && roles.some(role =>
+    !!role.cessationDate && role.cessationDate > effectiveDate
+  )
+
+  if (isFutureCeased) {
+    return actions.filter(action => action !== ManageAllowedAction.REMOVE)
+  }
+
+  return actions
+}
 
 const headerActions = computed(() => {
   const allowAddSubject = !tableAllowedActions.value || tableAllowedActions.value.includes(ManageAllowedAction.ADD)
@@ -118,8 +147,8 @@ const headerActions = computed(() => {
 })
 
 const tabs = computed<{ value: PartyTab, label?: string, icon?: string }[]>(() => [
-  { value: 'active', label: tableTitle, icon: 'i-mdi-account-supervisor-circle-outline' },
-  { value: 'ceased', label: t('label.ceasedSubject', { subject: tableTitle }) }
+  { value: 'active', label: tableTitle, icon: 'i-mdi-account' },
+  { value: 'ceased', label: t('label.ceasedSubject', { subject: tableTitle }), icon: 'i-mdi-account-off' }
 ])
 
 function selectTab(tab: PartyTab) {
@@ -216,14 +245,14 @@ function onActionPrevented() {
       :heading="{
         label: tableTitle,
         icon: 'i-mdi-account-supervisor',
-        ui: showCeasedTab
+        ui: showCeasedTabForRole
           ? 'bg-shade-secondary pl-0 pr-4 pt-3 pb-0 sm:pl-0 sm:pr-6 rounded-t-md text-base'
           : 'bg-shade-secondary px-4 py-3 sm:px-6 rounded-t-md text-base',
         level: sectionTitle ? 'h3' : 'h2'
       }"
       :actions="headerActions"
     >
-      <template v-if="showCeasedTab" #header>
+      <template v-if="showCeasedTabForRole" #header>
         <component :is="sectionTitle ? 'h3' : 'h2'" class="sr-only">
           {{ tableTitle }}
         </component>
@@ -289,14 +318,16 @@ function onActionPrevented() {
         <!-- e.g. a notice above the table (review imported data's "fill in the missing information" alert) -->
         <slot name="before-table" />
         <TableParty
-          :id="showCeasedTab ? `${stateKey}-tabpanel` : undefined"
+          :id="showCeasedTabForRole ? `${stateKey}-tabpanel` : undefined"
           v-model:expanded="expandedState"
-          :role="showCeasedTab ? 'tabpanel' : undefined"
-          :aria-labelledby="showCeasedTab ? `${stateKey}-tab-${selectedTab}` : undefined"
+          :role="showCeasedTabForRole ? 'tabpanel' : undefined"
+          :aria-labelledby="showCeasedTabForRole ? `${stateKey}-tab-${selectedTab}` : undefined"
           :data="displayedTableState"
           :loading
           :empty-text="isCeasedTab ? $t('label.noCeasedSubject', { subject: tableTitle }) : emptyText"
           :allowed-actions="partyAllowedActions"
+          :get-allowed-actions="getAllowedActions"
+          :as-of-date="props.effectiveDate"
           :prevent-actions="shouldPreventActions"
           :label-overrides="tableLabels"
           :columns="columnsToDisplay"
@@ -317,7 +348,7 @@ function onActionPrevented() {
               v-if="activeSubject"
               v-model="activeSubject"
               v-bind="partyFormProps"
-              :allowed-actions="partyAllowedActions"
+              :allowed-actions="getAllowedActions(row)"
               :original-name="row.original.old?.name"
               :hide-remove="partyFormProps?.hideRemove || isCeasedTab"
               :name="modelName"

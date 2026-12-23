@@ -72,8 +72,8 @@ test.describe('ManageParties - director change preset', () => {
 
     const subForm = page.getByTestId('party-details-form')
     await expect(subForm).toBeVisible()
-    // added directors get the (required) appointment date field
-    await expect(subForm.getByText('Effective Date').first()).toBeVisible()
+    // Added directors should not have the Effective Date field
+    await expect(subForm.getByText('Effective Date')).toHaveCount(0)
     // and never the name-change confirmation
     const lastName = subForm.getByTestId('form-group-last-name').locator('input')
     await lastName.fill('Director')

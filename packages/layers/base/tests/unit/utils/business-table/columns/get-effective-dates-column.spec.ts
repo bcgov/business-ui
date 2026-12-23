@@ -69,7 +69,7 @@ describe('getEffectiveDatesColumn', () => {
 
     expect(cell.type).toBe('span')
     expect(cell.props.class).toEqual('min-w-40 max-w-40 overflow-clip')
-    expect(cell.children).toBe('April 12, 2025 to current')
+    expect(cell.children).toBe('Apr 12, 2025 to current')
   })
 
   it('cell should render "Not Available" text if missing an appointment date', () => {
@@ -103,8 +103,8 @@ describe('getEffectiveDatesColumn', () => {
     // ceased rows are shown in grey
     expect(cell.props.class).toEqual('min-w-40 max-w-40 overflow-clip opacity-55 flex flex-col')
     expect(cell.children).toHaveLength(3)
-    expect(cell.children[0].children).toBe('August 16, 2023')
+    expect(cell.children[0].children).toBe('Aug 16, 2023')
     expect(cell.children[1].children).toBe('to')
-    expect(cell.children[2].children).toBe('April 12, 2025')
+    expect(cell.children[2].children).toBe('Apr 12, 2025')
   })
 })

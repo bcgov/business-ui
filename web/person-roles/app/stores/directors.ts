@@ -6,6 +6,7 @@ export const useDirectorsStore = defineStore('directors-store', () => {
   const businessStore = useBusinessStore()
   const feeStore = useConnectFeeStore()
   const { tableState } = useManageParties()
+  const { getBusinessParties } = useBusinessParty()
   const {
     formatFilingPayloadApi,
     hydratePaymentState,
@@ -23,6 +24,9 @@ export const useDirectorsStore = defineStore('directors-store', () => {
   )
   const initialDirectors = shallowRef<TableBusinessState<PartySchema>[]>([])
   const draftFilingState = shallowRef<CODDraftState>({} as CODDraftState)
+  const businessId = ref<string>()
+  const loadingDirectors = ref(false)
+  let directorsRequestId = 0
 
   /**
    * The date the director changes take effect — required.
@@ -30,15 +34,16 @@ export const useDirectorsStore = defineStore('directors-store', () => {
    * `enable-backdated-cod` allows), coops latest(lastDirectorChangeDate, lastAnnualReportDate).
    * Upper bound is today.
    */
-  const effectiveDate = ref<IsoDatePacific>(getToday())
+  const effectiveDate = ref<IsoDatePacific | ''>('')
 
-  async function init(businessId: string, draftId?: string) {
+  async function init(id: string, draftId?: string) {
     initializing.value = true
     // reset any previous state (ex: user switches accounts) and init loading state
     $reset()
+    businessId.value = id
 
-    const { draftFiling, parties = [] } = await initFiling<CODFiling>(
-      businessId,
+    const { draftFiling } = await initFiling<CODFiling>(
+      id,
       FilingType.CHANGE_OF_DIRECTORS,
       { draftId, parties: { roleType: RoleType.DIRECTOR } }
     )
@@ -71,15 +76,66 @@ export const useDirectorsStore = defineStore('directors-store', () => {
       hydratePaymentState(draftFiling.filing.header, formState)
       // restore the effective date from the draft header
       if (draftFiling.filing.header?.effectiveDate) {
-        effectiveDate.value = (draftFiling.filing.header.effectiveDate.split('T')[0]
-          ?? getToday()) as IsoDatePacific
+        effectiveDate.value = (
+          draftFiling.filing.header.effectiveDate.split('T')[0] ?? ''
+        ) as IsoDatePacific
       }
     }
 
-    tableState.value = parties
+    // Wait for the user to select a date before loading directors.
+    tableState.value = []
+    initialDirectors.value = []
 
     await snapshotInitialState()
-    initialDirectors.value = cloneDeep(tableState.value)
+  }
+
+  /**
+   * Load directors effective on the selected date.
+   * Force a fresh request so changing the date retrieves the correct parties.
+   */
+  async function loadDirectorsForDate(date: IsoDatePacific) {
+    if (!businessId.value || !date) {
+      return
+    }
+
+    const requestId = ++directorsRequestId
+    loadingDirectors.value = true
+
+    try {
+      const parties = await getBusinessParties(
+        businessId.value,
+        undefined,
+        RoleType.DIRECTOR,
+        false,
+        date,
+        true
+      )
+
+      // Ignore responses from earlier date selections.
+      if (requestId !== directorsRequestId) {
+        return
+      }
+
+      if (parties) {
+        tableState.value = parties
+        initialDirectors.value = cloneDeep(parties)
+      }
+    } finally {
+      if (requestId === directorsRequestId) {
+        loadingDirectors.value = false
+      }
+    }
+  }
+
+  /**
+   * Clear the director list when the effective date is cleared.
+   * Invalidate any pending requests so an earlier response cannot restore the list.
+   */
+  function clearDirectors() {
+    directorsRequestId++
+    loadingDirectors.value = false
+    tableState.value = []
+    initialDirectors.value = []
   }
 
   /**
@@ -111,13 +167,13 @@ export const useDirectorsStore = defineStore('directors-store', () => {
   async function submit(isSubmission: boolean) {
     const codPayload: CODPayload = {
       relationships: formatChangeOfDirectorsRelationshipsApi(tableState.value, {
-        removedCessationDate: effectiveDate.value
+        removedCessationDate: effectiveDate.value as IsoDatePacific
       })
     }
 
     const headerPayload = {
       // NB: the validator requires an effective date and legal-api enforces the date-time format
-      effectiveDate: toApiDateTime(effectiveDate.value),
+      effectiveDate: toApiDateTime(effectiveDate.value as IsoDatePacific),
       ...(config.value.certify === 'authorization'
         ? { authorizationReceived: Boolean(formState.authorization?.isAuthorized) }
         : {}),
@@ -145,6 +201,11 @@ export const useDirectorsStore = defineStore('directors-store', () => {
   }
 
   function $reset() {
+    // invalidate any pending director requests
+    directorsRequestId++
+    loadingDirectors.value = false
+    businessId.value = undefined
+
     // cleared before the reset snapshot - the sub form key is absent from the schema defaults
     formState.activeParty = undefined
     config.value = getDirectorsConfig()
@@ -152,7 +213,7 @@ export const useDirectorsStore = defineStore('directors-store', () => {
     draftFilingState.value = {} as CODDraftState
     tableState.value = []
     initialDirectors.value = []
-    effectiveDate.value = getToday()
+    effectiveDate.value = ''
   }
 
   return {
@@ -164,8 +225,11 @@ export const useDirectorsStore = defineStore('directors-store', () => {
     initialDirectors,
     initialFormState,
     initializing,
+    loadingDirectors,
+    clearDirectors,
     isStaff,
     init,
+    loadDirectorsForDate,
     submit,
     $reset
   }

@@ -2,6 +2,8 @@ import type { ManageBaseProps } from '#business/app/interfaces'
 
 interface PartyFormProps {
   hideRemove?: boolean
+  hideEffectiveDate?: boolean
+  defaultEffectiveDate?: IsoDatePacific | ''
   /** passed through to the party sub form's FormAddress */
   addressFormProps?: AddressFormProps
   partyNameProps?: {
@@ -25,6 +27,8 @@ export type ManagePartiesProps = ManageBaseProps & {
   labelOverrides?: TableLabelOverrides
   // former name shows for NAME_CHANGED parties in every party table; pass false to opt out
   showFormerName?: boolean
+  showCeasedTab?: boolean
+  showCeasedTabWhenEmpty?: boolean
 } & (
   | {
     variant?: 'default' | 'correct'

@@ -397,6 +397,10 @@ export default {
       title: 'Remove Share Class with Series',
       description: 'This share class has one or more share series. Removing this share class will also remove any associated share series.'
     },
+    resetDirectorList: {
+      title: 'Reset Director List',
+      description: 'Changing the date will reset your director list. Any changes you have made will be lost.'
+    },
     unsavedChanges: {
       title: 'Unsaved changes',
       description: 'You have unsaved changes. Are you sure you want to exit your filing?'
@@ -447,6 +451,7 @@ export default {
     cancel: 'Cancel',
     cancelUploadOfFilename: 'Cancel upload of {filename}',
     cashOrCheque: 'Cash or Cheque',
+    cease: 'Cease',
     ceasedSubject: 'Ceased {subject}',
     ceasedDirectors: 'Ceased Directors',
     certify: 'Certify',
@@ -658,6 +663,7 @@ export default {
     remove: 'Remove',
     requestACopy: 'Request a Copy',
     requestType: 'Request Type',
+    resetDirectors: 'Reset Directors',
     resolutionOrCourtOrderDate: 'Resolution or Court Order Date',
     resolutionsOrCourtOrdersRegardingShares: 'Resolutions or Court Orders Regarding Shares',
     retrieveBusinessInformation: 'Retrieve Business Information',
@@ -937,7 +943,7 @@ export default {
     noChangesToSubmit: 'There are no changes to submit.',
     noDataToDisplay: 'No data to display',
     noDocumentsAvailable: 'No documents available',
-    effectiveDateFormat: 'Format: Month DD, YYYY (eg., January 1, 2026, Jan 1, 2026) or YYYY-MM-DD (e.g., 2026-01-01)',
+    effectiveDateFormat: 'Format: YYYY-MM-DD (e.g., 2026-01-22)',
     effectiveDateRangeDescription: 'The dates the individual {boldStart}became and ceased{boldEnd} to be a {role}.',
     noLongerWishToFileWithdraw: ['If you no longer wish to file this {filing}, you must submit a', 'and a $20.00 fee to BC Registries. You must provide BC Registries with enough time to process the withdrawal before the effective date and time. If you withdraw this record, your filing fees will not be refunded.'],
     maxFileSizeAndAcceptedTypesDescription: 'Max file size {max}. Accepted file types: {types}.',

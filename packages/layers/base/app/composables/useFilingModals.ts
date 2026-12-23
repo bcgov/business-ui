@@ -138,6 +138,32 @@ export const useFilingModals = () => {
     })
   }
 
+  async function openResetDirectorListModal(
+    onReset: () => Promise<void>,
+    onCancel: () => void
+  ) {
+    await baseModal.open({
+      title: t('modal.resetDirectorList.title'),
+      description: t('modal.resetDirectorList.description'),
+      dismissible: false,
+      buttons: [
+        {
+          label: t('label.cancel'),
+          variant: 'outline',
+          size: 'xl',
+          shouldClose: true,
+          onClick: onCancel
+        },
+        {
+          label: t('label.resetDirectors'),
+          size: 'xl',
+          shouldClose: true,
+          onClick: onReset
+        }
+      ]
+    })
+  }
+
   return {
     openUnsavedChangesModal,
     openDraftStaleModal,
@@ -146,6 +172,7 @@ export const useFilingModals = () => {
     openGetDraftFilingErrorModal,
     openGetDraftChangesErrorModal,
     openInitFilingErrorModal,
-    openFilingNotAvailableModal
+    openFilingNotAvailableModal,
+    openResetDirectorListModal
   }
 }

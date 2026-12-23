@@ -20,6 +20,8 @@ const props = defineProps<{
   cessationDateBounds?: DateBounds
   originalName?: PartyNameSchema
   addressFormProps?: AddressFormProps
+  hideEffectiveDate?: boolean
+  defaultEffectiveDate?: IsoDatePacific | ''
 }>()
 
 const emit = defineEmits<{
@@ -106,6 +108,13 @@ async function onDone() {
       }
     }
   } else {
+    if (props.hideEffectiveDate && props.defaultEffectiveDate) {
+      model.value.roles = model.value.roles.map(role =>
+        ROLE_FIELD_CONFIG[role.roleType]?.effectiveDate && !role.appointmentDate
+          ? { ...role, appointmentDate: props.defaultEffectiveDate }
+          : role
+      )
+    }
     emit('done')
   }
 }
@@ -128,7 +137,9 @@ const isRoleChangeAllowed = computed(() =>
 const isAddressChangeAllowed = computed(() => isAllowedAction(ManageAllowedAction.ADDRESS_CHANGE))
 const isEmailChangeAllowed = computed(() => isAllowedAction(ManageAllowedAction.EMAIL_CHANGE))
 const isEffectiveDateChangeAllowed = computed(() => isAllowedAction(ManageAllowedAction.EFFECTIVE_DATE_CHANGE))
-const isEffectiveDateVisible = computed(() => rolesWithEffectiveDate.value.length > 0)
+const isEffectiveDateVisible = computed(() =>
+  !props.hideEffectiveDate && rolesWithEffectiveDate.value.length > 0
+)
 const isEffectiveDateRequired = computed(() =>
   rolesWithEffectiveDate.value.some(
     role => ROLE_FIELD_CONFIG[role.roleType]?.effectiveDate === RoleFieldRequirement.REQUIRED
