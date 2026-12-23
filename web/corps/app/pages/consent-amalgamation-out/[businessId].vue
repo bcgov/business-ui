@@ -62,7 +62,6 @@ const { filingText, onError, submitFiling } = useFilingPage({
         v-model="store.formState.documentDelivery"
         data-testid="form-section-document-delivery"
         name="documentDelivery"
-        :order="2"
         :loading="initializing"
         :registered-office-email="businessStore.businessContact?.email"
       />

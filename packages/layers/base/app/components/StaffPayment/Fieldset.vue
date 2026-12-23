@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// the reusable template makes this multi-root, so attrs are bound to the rendered card explicitly
+defineOptions({ inheritAttrs: false })
+
 defineProps<{
   order?: number | string
   initializing: boolean
@@ -42,6 +45,7 @@ defineExpose({
     v-if="hideTitle"
     data-testid="staff-payment-section"
     class="bg-white rounded"
+    v-bind="$attrs"
   >
     <PaymentField :label="$t('label.staffPayment')" />
   </div>
@@ -51,6 +55,7 @@ defineExpose({
     :label="order ? `${order}. ${$t('label.staffPayment')}` : $t('label.staffPayment')"
     body-variant="card"
     orientation="vertical"
+    v-bind="$attrs"
   >
     <PaymentField :label="$t('label.payment')" />
   </ConnectFieldset>
