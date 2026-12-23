@@ -83,4 +83,10 @@ export interface CorrectionFiling {
   correction: CorrectionPayload
 }
 
-export type CorrectionDraftState = FilingGetByIdResponse<CorrectionFiling>
+/** Correction specific filing header fields (not part of the shared filing header). */
+export interface CorrectionHeader {
+  // the completing party email from Document Delivery - NOT the business contact (correction.contactPoint)
+  documentOptionalEmail: string
+}
+
+export type CorrectionDraftState = FilingDraftState<CorrectionFiling, CorrectionHeader>

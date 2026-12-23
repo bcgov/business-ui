@@ -96,7 +96,7 @@ test.describe('Correction - Filing Submit', () => {
       expect(correction.correctedFilingType).toBe('incorporationApplication')
       expect(correction.type).toBe('STAFF')
       expect(correction.comment).toBe('Correcting director address from original incorporation')
-      expect(correction.contactPoint).toHaveProperty('email', 'correction-test@example.com')
+      expect(requestBody.filing.header.documentOptionalEmail).toBe('correction-test@example.com')
 
       // Verify only the corrected party is sent as a relationship (unchanged parties are excluded)
       expect(correction.relationships).toHaveLength(1)
