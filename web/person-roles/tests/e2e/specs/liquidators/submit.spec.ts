@@ -307,7 +307,7 @@ test.describe('Manage Liquidators - Submission', () => {
       await page.getByRole('radio', { name: 'No Fee' }).click()
 
       const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
-      await page.getByRole('button', { name: 'Submit' }).click({ delay: 500 })
+      await page.getByRole('button', { name: 'File Now' }).click({ delay: 500 })
       const request = await submitRequest
       const requestBody = request.postDataJSON() as FilingSubmissionBody<ChangeOfLiquidators>
       expect(requestBody.filing.changeOfLiquidators.liquidationReportYear).toBe(2025)
