@@ -277,6 +277,7 @@ test.describe('Manage Liquidators - Submission', () => {
       await page.waitForLoadState('networkidle')
       await page.getByTestId('liquidator-info-section').getByRole('checkbox').first().check()
       await page.getByTestId('records-office-section').getByRole('checkbox').first().check()
+      await page.getByTestId('form-section-authorization').getByRole('checkbox').check()
       const staffNoFeeRadio = page.getByRole('radio', { name: 'No Fee' })
       await expect(staffNoFeeRadio).toBeVisible()
       await staffNoFeeRadio.click()
@@ -292,6 +293,26 @@ test.describe('Manage Liquidators - Submission', () => {
       expect(col.changeOfLiquidatorsDate).toBe('2025-12-30')
       expect(col).not.toHaveProperty('offices')
       expect(col).not.toHaveProperty('relationships')
+    })
+
+    test('liquidationReport - year from the To Do', async ({ page }) => {
+      const networkResponse = page.waitForResponse('*/**/businesses/**/*')
+      await page.goto(`./en-CA/manage-liquidators/${identifier}/${LiquidateType.REPORT}?year=2025`)
+      await networkResponse
+      await expect(page.getByText('1. Liquidator Information').first()).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await page.getByTestId('liquidator-info-section').getByRole('checkbox').first().check()
+      await page.getByTestId('records-office-section').getByRole('checkbox').first().check()
+      await page.getByTestId('form-section-authorization').getByRole('checkbox').check()
+      await page.getByRole('radio', { name: 'No Fee' }).click()
+
+      const submitRequest = page.waitForRequest(`**/businesses/${identifier}/filings`, { timeout: 10000 })
+      await page.getByRole('button', { name: 'File Now' }).click({ delay: 500 })
+      const request = await submitRequest
+      const requestBody = request.postDataJSON() as FilingSubmissionBody<ChangeOfLiquidators>
+      expect(requestBody.filing.changeOfLiquidators.liquidationReportYear).toBe(2025)
+      expect(requestBody.filing.header).toMatchObject({ authorizationReceived: true })
+      expect(requestBody.filing.header).not.toHaveProperty('certifiedBy')
     })
   })
 })

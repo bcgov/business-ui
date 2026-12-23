@@ -499,3 +499,52 @@ describe('buildAffiliationTodo', () => {
     })
   })
 })
+
+describe('liquidation report to-dos', () => {
+  const lrTask = (year: number, order = 1, enabled = true): TaskItem => ({
+    ...newTask(FilingType.CHANGE_OF_LIQUIDATORS, {
+      liquidationReportYear: year,
+      lrDueDate: `${year}-05-03`,
+      subType: FilingSubType.LIQUIDATION_REPORT
+    }, enabled),
+    order
+  })
+  const withYear: Translate = (key, named) => named?.year ? `${key}:${named.year}` : key
+
+  it('every outstanding year can be filed, in any order, with its own title and due date', () => {
+    const todos = buildTodos([lrTask(2024), lrTask(2025, 2)], context({ t: withYear }))
+
+    expect(todos.map(todo => todo.title)).toEqual([
+      'todo.title.liquidationReport:2024',
+      'todo.title.liquidationReport:2025'
+    ])
+    expect(todos[1]).toMatchObject({
+      button: { action: 'file', disabled: false, label: 'todo.button.fileLiquidationReport' },
+      displayName: `${FilingType.CHANGE_OF_LIQUIDATORS}.${FilingSubType.LIQUIDATION_REPORT}`,
+      dueDate: 'May 3, 2025',
+      enabled: true,
+      liquidationReportYear: 2025,
+      subType: FilingSubType.LIQUIDATION_REPORT
+    })
+    expect(todos[1]!.description).toBeUndefined()
+    expect(todos[1]!.checkbox).toBeUndefined()
+  })
+
+  it('is left out without staff filing permission', () => {
+    const todos = buildTodos([lrTask(2025)], context({
+      isAuthorized: action => action !== AuthorizedAction.STAFF_FILINGS
+    }))
+    expect(todos).toEqual([])
+  })
+
+  it.each([
+    ['the task is disabled', lrTask(2025, 1, false), {}],
+    ['the business is managed in COLIN', lrTask(2025), { isManagedInColin: true }],
+    ['the business may not file it', lrTask(2025), { can: () => false }]
+  ])('disabled when %s', (_case, item, overrides) => {
+    const todo = build(item, overrides)
+
+    expect(todo.button?.disabled).toBe(true)
+    expect(todo.dueDate).toBe('May 3, 2025')
+  })
+})

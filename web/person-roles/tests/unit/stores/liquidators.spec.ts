@@ -286,6 +286,78 @@ describe('useLiquidatorStore', () => {
     })
   })
 
+  describe('init liquidationReport draft', () => {
+    const lrDraft = (lrYear?: number) => ({
+      filing: {
+        header: {},
+        changeOfLiquidators: {
+          type: LiquidateType.REPORT,
+          ...(lrYear && { liquidationReportYear: lrYear })
+        }
+      }
+    })
+
+    it('takes the report year from a resumed draft', async () => {
+      store.lrYear = undefined
+      mockInitFiling.mockResolvedValue({ draftFiling: lrDraft(2025), parties: [] })
+
+      await store.init(identifier, LiquidateType.REPORT, 'draft-id')
+
+      expect(store.lrYear).toBe(2025)
+    })
+
+    it('keeps the year from the url over the draft', async () => {
+      store.lrYear = 2024
+      mockInitFiling.mockResolvedValue({ draftFiling: lrDraft(2025), parties: [] })
+
+      await store.init(identifier, LiquidateType.REPORT, 'draft-id')
+
+      expect(store.lrYear).toBe(2024)
+    })
+
+    it('has no year when the draft has none', async () => {
+      store.lrYear = undefined
+      mockInitFiling.mockResolvedValue({ draftFiling: lrDraft(), parties: [] })
+
+      await store.init(identifier, LiquidateType.REPORT, 'draft-id')
+
+      expect(store.lrYear).toBeUndefined()
+    })
+  })
+
+  describe('submit liquidationReport', () => {
+    it('adds the report year and authorization to the payload and removes certifiedBy', async () => {
+      store.liquidateSubType = LiquidateType.REPORT
+      store.lrYear = 2025
+      store.formState.authorization = { isAuthorized: true }
+      mockFormatFilingPayloadApi.mockReturnValue({ filing: { header: { certifiedBy: 'Test User' } } })
+      mockPostFiling.mockResolvedValue({ filing: { header: { filingId: 'final-id' } } })
+
+      await store.submit(true)
+
+      expect(mockFormatFilingPayloadApi).toHaveBeenCalledWith(
+        expect.anything(),
+        FilingType.CHANGE_OF_LIQUIDATORS,
+        { changeOfLiquidators: expect.objectContaining({ type: LiquidateType.REPORT, liquidationReportYear: 2025 }) },
+        expect.objectContaining({ authorizationReceived: true })
+      )
+      expect(mockPostFiling).toHaveBeenCalledWith(identifier, { filing: { header: {} } })
+    })
+
+    it('does not add the report year or authorization to other liquidator filings', async () => {
+      store.liquidateSubType = LiquidateType.INTENT
+      store.lrYear = 2025
+      mockFormatFilingPayloadApi.mockReturnValue({ filing: { header: {} } })
+      mockPostFiling.mockResolvedValue({ filing: { header: { filingId: 'final-id' } } })
+
+      await store.submit(true)
+
+      const [, , data, header] = mockFormatFilingPayloadApi.mock.calls[0]!
+      expect(data.changeOfLiquidators).not.toHaveProperty('liquidationReportYear')
+      expect(header).not.toHaveProperty('authorizationReceived')
+    })
+  })
+
   describe('$reset', () => {
     it('restores defaults from schema', () => {
       // mutate form state

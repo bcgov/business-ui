@@ -12,7 +12,8 @@ export interface TodoRouteContext {
 
 type Todo = Pick<
   DashboardTodo,
-  'arFilingYear' | 'correctedFilingSubType' | 'correctedFilingType' | 'filingId' | 'name' | 'subType'
+  'arFilingYear' | 'correctedFilingSubType' | 'correctedFilingType' | 'filingId' | 'liquidationReportYear' | 'name'
+  | 'subType'
 >
 type TodoRouteBuilder = (todo: Todo, ctx: TodoRouteContext) => FilingRoute | undefined
 
@@ -111,6 +112,12 @@ const FILE_ROUTES: Partial<Record<FilingType, TodoRouteBuilder>> = {
   [FilingType.ANNUAL_REPORT]: (todo, ctx) => ctx.migrated.annualReport
     ? { app: 'corps', path: `annual-report/${ctx.identifier}` }
     : annualReportRoute(todo, ctx),
+  // liquidation reports can be filed in any order, so the report's year is passed
+  [FilingType.CHANGE_OF_LIQUIDATORS]: (todo, { identifier }) => ({
+    app: 'personRoles',
+    path: `manage-liquidators/${identifier}/${FilingSubType.LIQUIDATION_REPORT}`,
+    ...(todo.liquidationReportYear && { query: { year: String(todo.liquidationReportYear) } })
+  }),
   [FilingType.CONVERSION]: (_todo, { identifier }) => FILING_ROUTES.recordConversion({ identifier }),
   [FilingType.REVIEW_IMPORTED_DATA]: (_todo, { identifier }) =>
     ({ app: 'corps', path: `review-imported-data/${identifier}` }),

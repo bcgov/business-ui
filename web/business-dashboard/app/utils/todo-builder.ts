@@ -161,6 +161,19 @@ function addAnnualReport(input: NewTodoInput) {
   fileButton('todo.button.fileAnnualReport', !enabled || !ctx.can('annualReport'), input)
 }
 
+/** Liquidation reports can be filed in any order, so every year's report is enabled. */
+function addLiquidationReport(input: NewTodoInput) {
+  const { ctx, header, task, todo } = input
+  const enabled = task.enabled && !ctx.isManagedInColin
+  todo.enabled = enabled
+  todo.subType = FilingSubType.LIQUIDATION_REPORT
+  todo.liquidationReportYear = header.liquidationReportYear
+  todo.displayName = ctx.filingName(FilingType.CHANGE_OF_LIQUIDATORS, FilingSubType.LIQUIDATION_REPORT)
+  todo.title = ctx.t('todo.title.liquidationReport', { year: header.liquidationReportYear })
+  todo.dueDate = header.lrDueDate ? toReadableDate(header.lrDueDate) : undefined
+  fileButton('todo.button.fileLiquidationReport', !enabled || !ctx.can('liquidationReport'), input)
+}
+
 function addConversion(input: NewTodoInput) {
   input.todo.warnings = warningMessages(input.ctx.business)
   input.todo.expansion = 'conversion'
@@ -186,6 +199,7 @@ function addTransition(input: NewTodoInput) {
 
 const NEW_TODOS: Partial<Record<FilingType, { add: (input: NewTodoInput) => void, authAction: AuthorizedAction }>> = {
   [FilingType.ANNUAL_REPORT]: { add: addAnnualReport, authAction: AuthorizedAction.ANNUAL_REPORT_FILING },
+  [FilingType.CHANGE_OF_LIQUIDATORS]: { add: addLiquidationReport, authAction: AuthorizedAction.STAFF_FILINGS },
   [FilingType.CONVERSION]: { add: addConversion, authAction: AuthorizedAction.FIRM_CONVERSION_FILING },
   [FilingType.REVIEW_IMPORTED_DATA]: {
     add: addReviewImportedData,

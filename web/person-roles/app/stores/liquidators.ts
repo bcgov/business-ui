@@ -11,6 +11,7 @@ export const useLiquidatorStore = defineStore('liquidator-store', () => {
   const initializing = ref<boolean>(false)
   const draftFilingState = shallowRef<LiquidatorDraftState>({} as LiquidatorDraftState)
   const liquidateSubType = ref<LiquidateType>(LiquidateType.INTENT)
+  const lrYear = ref<number | undefined>(undefined)
   const formState = reactive<LiquidatorFormSchema>(liquidatorSchema.parse({}))
   const initialFormState = shallowRef<LiquidatorFormSchema>({} as LiquidatorFormSchema)
   const initialLiquidators = shallowRef<TableBusinessState<PartySchema>[]>([])
@@ -47,6 +48,10 @@ export const useLiquidatorStore = defineStore('liquidator-store', () => {
       draftFilingState.value = draftFiling
       formState.staffPayment = formatStaffPaymentUi(draftFiling.filing.header)
       formState.courtOrder = formatCourtOrderUi(draft.courtOrder)
+      // a resumed liquidation report draft has no ?year in its url, so its year comes from the draft
+      if (filingSubType === LiquidateType.REPORT && !lrYear.value && draft.liquidationReportYear) {
+        lrYear.value = draft.liquidationReportYear
+      }
     }
 
     if (parties) {
@@ -65,19 +70,29 @@ export const useLiquidatorStore = defineStore('liquidator-store', () => {
   }
 
   async function submit(isSubmission: boolean) {
+    const isReport = liquidateSubType.value === LiquidateType.REPORT
     const liquidatorPayload = formatLiquidatorsApi(
       tableState.value,
       liquidateSubType.value,
       formatCommonFilingDataApi(formState.courtOrder),
       tableOffices.value
     )
+    if (isReport && lrYear.value) {
+      liquidatorPayload.liquidationReportYear = lrYear.value
+    }
 
     const payload = formatFilingPayloadApi<ChangeOfLiquidators>(
       businessStore.business!,
       FilingType.CHANGE_OF_LIQUIDATORS,
       { changeOfLiquidators: liquidatorPayload },
-      formatStaffPaymentApi(formState.staffPayment)
+      {
+        ...formatStaffPaymentApi(formState.staffPayment),
+        ...(isReport && { authorizationReceived: Boolean(formState.authorization?.isAuthorized) })
+      }
     )
+    if (isReport) {
+      applyAuthorizationCertify(payload.filing.header as Record<string, unknown>, isSubmission)
+    }
 
     const filingResp = await saveOrSubmitFiling<ChangeOfLiquidators>(businessStore.businessIdentifier!, payload, {
       isSubmission,
@@ -100,6 +115,7 @@ export const useLiquidatorStore = defineStore('liquidator-store', () => {
     formState,
     initializing,
     liquidateSubType,
+    lrYear,
     draftFilingState,
     initialFormState,
     initialLiquidators,
