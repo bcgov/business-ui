@@ -132,3 +132,30 @@ testCases.forEach(({ testName, type, h1, inLiquidation }) => {
     })
   })
 })
+
+test.describe('Manage Liquidators - Page init report from the To Do', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockCommonApiCallsForFiling(
+      page,
+      identifier,
+      getPartiesMock([{ index: 0, key: 'roleType', value: 'Liquidator' }]),
+      undefined,
+      getBusinessAddressesMock(),
+      undefined,
+      undefined,
+      [{ key: 'inLiquidation', value: true }]
+    )
+  })
+
+  test('shows the report year, court order and authorization sections', async ({ page }) => {
+    const networkResponse = page.waitForResponse('*/**/businesses/**/*')
+    await page.goto(`./en-CA/manage-liquidators/${identifier}/${LiquidateType.REPORT}?year=2025`)
+    await networkResponse
+    await page.waitForLoadState('networkidle')
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('2025 Liquidation Report')
+    await expect(page.getByTestId('court-order-section')).toBeVisible()
+    await expect(page.getByTestId('form-section-authorization')).toBeVisible()
+    await expect(page.getByText('4. Authorization')).toBeVisible()
+  })
+})

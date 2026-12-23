@@ -128,6 +128,7 @@ export default {
         feeCode: 'LIQUR',
         feeLabel: 'Liquidation Report',
         h1: 'Liquidation Report',
+        h1WithYear: '{year} Liquidation Report',
         title: 'Liquidation Report - People Roles - BC Registries and Online Services'
       }
     },

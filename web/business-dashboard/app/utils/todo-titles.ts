@@ -7,6 +7,9 @@ export type TodoHeader = FilingHeaderResponse & {
   arMaxDate?: string
   correctedFilingSubType?: FilingSubType
   correctedFilingType?: FilingType
+  liquidationReportYear?: number
+  lrDueDate?: string
+  subType?: FilingSubType
 }
 
 export interface TodoTextContext {

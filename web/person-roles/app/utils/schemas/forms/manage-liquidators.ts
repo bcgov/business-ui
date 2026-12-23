@@ -17,7 +17,9 @@ export function getLiquidatorsSchema() {
     activeParty: getActivePartySchema(RoleTypeUi.LIQUIDATOR),
     activeOffice: getActiveOfficesSchema(),
     confirmOffices: z.boolean().default(false),
-    confirmParties: z.boolean().default(false)
+    confirmParties: z.boolean().default(false),
+    // liquidationReport only
+    authorization: getConfirmAuthorizationSchema().default(() => ({ isAuthorized: false as unknown as true }))
   })
 }
 

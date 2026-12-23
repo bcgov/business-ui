@@ -170,3 +170,22 @@ describe('getTodoRoute file', () => {
     expect(file(FilingType.CHANGE_OF_ADDRESS)).toBeUndefined()
   })
 })
+
+describe('getTodoRoute file liquidation report', () => {
+  it('starts in the person roles app with the report year', () => {
+    const lrTodo = { liquidationReportYear: 2025, name: FilingType.CHANGE_OF_LIQUIDATORS }
+
+    expect(getTodoRoute('file', lrTodo, context())).toEqual({
+      app: 'personRoles',
+      path: `manage-liquidators/${ID}/${FilingSubType.LIQUIDATION_REPORT}`,
+      query: { year: '2025' }
+    })
+  })
+
+  it('has no year without one from the api', () => {
+    expect(getTodoRoute('file', { name: FilingType.CHANGE_OF_LIQUIDATORS }, context())).toEqual({
+      app: 'personRoles',
+      path: `manage-liquidators/${ID}/${FilingSubType.LIQUIDATION_REPORT}`
+    })
+  })
+})
