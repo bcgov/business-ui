@@ -122,6 +122,8 @@ export const ACTION_TABLE = {
   specialResolution: rule(AuthorizedAction.SPECIAL_RESOLUTION_FILING, FilingType.SPECIAL_RESOLUTION, undefined, {
     flag: LDFlag.SpecialResolutionUIEnabled
   }),
+  // the staff menu's entry: no entity flag, so staff keep it when the public action is off for the legal type
+  staffAgmExtension: rule(AuthorizedAction.STAFF_FILINGS, FilingType.AGM_EXTENSION),
   transition: rule(AuthorizedAction.TRANSITION_FILING, FilingType.TRANSITION),
   voluntaryDissolution: rule(
     AuthorizedAction.VOLUNTARY_DISSOLUTION_FILING,

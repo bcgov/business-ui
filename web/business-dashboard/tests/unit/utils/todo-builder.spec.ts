@@ -243,7 +243,6 @@ describe('draft filings', () => {
   })
 
   it.each([
-    ['a type with no page to resume it', filingTask(FilingType.AGM_EXTENSION), {}],
     ['an administrative dissolution', filingTask(FilingType.DISSOLUTION, {}, administrative), {}],
     ['a special resolution when not in good standing', filingTask(FilingType.SPECIAL_RESOLUTION), {
       business: business({ goodStanding: false })

@@ -14,6 +14,7 @@ export const useTransitionStore = defineStore('transition-store', () => {
   const formState = reactive<TransitionFormSchema>({} as TransitionFormSchema)
   const initialFormState = shallowRef<TransitionFormSchema>({} as TransitionFormSchema)
   const initialDirectors = shallowRef<TableBusinessState<PartySchema>[]>([])
+  const initialOffices = shallowRef<TableBusinessState<OfficesSchema>[]>([])
   const initialShareClasses = shallowRef<TableBusinessState<ShareClassSchema>[]>([])
 
   const isStaff = useIsStaff()
@@ -29,7 +30,6 @@ export const useTransitionStore = defineStore('transition-store', () => {
         draftId,
         parties: { roleType: RoleType.DIRECTOR },
         offices: [OfficeType.RECORDS, OfficeType.REGISTERED],
-        mergeDraftOffices: false, // offices are not editable in a transition
         shareClasses: true
       }
     )
@@ -62,6 +62,7 @@ export const useTransitionStore = defineStore('transition-store', () => {
     await nextTick()
     initialFormState.value = cloneDeep(formState)
     initialDirectors.value = cloneDeep(tableParties.value)
+    initialOffices.value = cloneDeep(tableOffices.value)
     initialShareClasses.value = cloneDeep(tableShareClasses.value)
     initializing.value = false
   }
@@ -114,12 +115,14 @@ export const useTransitionStore = defineStore('transition-store', () => {
     const defaults = getTransitionSchema(isStaff.value).parse({})
     Object.assign(formState, defaults)
     formState.activeDirector = undefined
+    formState.activeOffice = undefined
     formState.activeShareStructure = undefined
     formState.confirmDirectors = false
     formState.confirmOffices = false
 
     initialFormState.value = cloneDeep(formState)
     initialDirectors.value = []
+    initialOffices.value = []
     initialShareClasses.value = []
   }
 
@@ -132,6 +135,7 @@ export const useTransitionStore = defineStore('transition-store', () => {
     shareClasses: tableShareClasses,
     initialFormState,
     initialDirectors,
+    initialOffices,
     initialShareClasses,
     isStaff,
     init,

@@ -39,6 +39,16 @@ export default defineAppConfig({
         }
       ]
     },
+    modal: {
+      variants: {
+        // desktop: as wide as its one-line button row needs, from the default width (512px) up to 720px
+        fullscreen: {
+          false: {
+            content: 'sm:w-min sm:min-w-lg sm:max-w-[min(720px,calc(100vw-2rem))] sm:[&_.flex-wrap.justify-center]:flex-nowrap'
+          }
+        }
+      }
+    },
     radioGroup: {
       slots: {
         base: 'ring-2 ring-neutral'

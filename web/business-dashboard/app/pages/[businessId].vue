@@ -15,25 +15,23 @@ useDashboardBreadcrumbs()
 useDashboardTombstone(loading)
 provideDashboardRefresh(() => load(true))
 
-// the toaster (app.config) and the filing comment panel line up with the main column
-const MAIN_EDGES = ['--dashboard-main-left', '--dashboard-main-right'] as const
+// the toaster (app.config) lines up with the main column's right edge
+const MAIN_RIGHT = '--dashboard-main-right'
 const main = useTemplateRef<HTMLElement>('main')
-const { left: mainLeft, right: mainRight } = useElementBounding(main)
+const { right: mainRight } = useElementBounding(main)
 const { width: windowWidth } = useWindowSize({ includeScrollbar: false })
-const clearMainEdges = () => MAIN_EDGES.forEach(edge => document.documentElement.style.removeProperty(edge))
+const clearMainRight = () => document.documentElement.style.removeProperty(MAIN_RIGHT)
 watchEffect(() => {
   if (!import.meta.client) {
     return
   }
   if (!mainRight.value) {
-    clearMainEdges()
+    clearMainRight()
     return
   }
-  const style = document.documentElement.style
-  style.setProperty('--dashboard-main-left', `${mainLeft.value}px`)
-  style.setProperty('--dashboard-main-right', `${windowWidth.value - mainRight.value}px`)
+  document.documentElement.style.setProperty(MAIN_RIGHT, `${windowWidth.value - mainRight.value}px`)
 })
-onUnmounted(clearMainEdges)
+onUnmounted(clearMainRight)
 
 onMounted(() => load())
 </script>

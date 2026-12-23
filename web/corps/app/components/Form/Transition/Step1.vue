@@ -12,6 +12,10 @@ const schema = z.object({
 
 type TAStep1Schema = z.output<typeof schema>
 
+// offices and directors are edited within the transition filing (no separate ledger item)
+// existing directors can be edited (name / address) but not appointed or ceased in a transition
+const directorAllowedActions = [ManageAllowedAction.NAME_CHANGE, ManageAllowedAction.ADDRESS_CHANGE]
+
 const formRef = useTemplateRef<Form<TAStep1Schema>>('ta-form-step-1')
 
 const confirmErrors = computed(() => {
@@ -39,12 +43,18 @@ defineExpose({
   >
     <div class="space-y-4" data-testid="office-addresses-section">
       <ManageOffices
-        variant="readonly"
+        v-model:active-subject="store.formState.activeOffice"
+        model-name="activeOffice"
         :loading="store.initializing"
         :empty-text="$t('label.noOffices')"
         :section-title="`1. ${$t('label.officeAddresses')}`"
         :section-description="$t('text.officeAddressesMustBeCorrect')"
         :table-title="$t('label.offices')"
+        subject=""
+        :allowed-actions="[ManageAllowedAction.ADDRESS_CHANGE]"
+        :label-overrides="{ editLabel: $t('label.changeAddress') }"
+        hide-remove
+        :address-form-props="{ bcCanadaOnly: 'delivery', noPoBox: true }"
       />
 
       <ConnectFormFieldWrapper
@@ -73,10 +83,12 @@ defineExpose({
         :subject="$t('label.director')"
         :columns-to-display="['name', 'mailing', 'delivery', 'effectiveDates', 'actions']"
         :role-type="RoleTypeUi.DIRECTOR"
-        :allowed-actions="[ManageAllowedAction.ADDRESS_CHANGE]"
+        :allowed-actions="directorAllowedActions"
         model-name="activeDirector"
-        :label-overrides="{ editLabel: $t('label.changeAddress') }"
-        :party-form-props="{ hideRemove: true }"
+        :party-form-props="{
+          hideRemove: true,
+          partyNameProps: { allowBusinessName: false, requireNameChangeConfirmation: true }
+        }"
       />
 
       <ConnectFormFieldWrapper

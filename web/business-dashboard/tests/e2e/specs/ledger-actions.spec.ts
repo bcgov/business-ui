@@ -170,19 +170,26 @@ test.describe('Ledger item actions', () => {
 
       await openActions(page)
       await action(page, 'detail').click()
-      const modal = page.getByTestId('comment-modal')
-      await expect(modal.getByTestId('comment-list')).toBeAttached()
-      // over the filing history, from its left edge
-      const mainLeft = (await page.getByTestId('dashboard-main').boundingBox())!.x
-      await expect.poll(async () => (await modal.boundingBox())!.x).toBeCloseTo(mainLeft, 0)
-      await modal.getByTestId('comment-textarea').fill('a new detail')
+      const modal = page.getByTestId('add-detail-modal')
+      await expect(modal.getByRole('heading', { name: 'Add Detail' })).toBeVisible()
+      await expect(modal.getByLabel('Details')).toBeVisible()
+      // no earlier details in the modal
+      await expect(modal.getByRole('listitem')).toHaveCount(0)
+      await expect(modal.getByRole('button', { name: /Cancel|Save/ })).toHaveText(['Cancel', 'Save'])
+      // centred, not docked to the left
+      const viewportWidth = page.viewportSize()!.width
+      await expect.poll(async () => {
+        const box = (await modal.boundingBox())!
+        return box.x + box.width / 2
+      }).toBeCloseTo(viewportWidth / 2, 0)
+      await modal.getByTestId('add-detail-textarea').fill('a new detail')
       const ledgerReloads: string[] = []
       page.on('request', (request) => {
         if (request.method() === 'GET' && request.url().endsWith('/businesses/BC1234567/filings')) {
           ledgerReloads.push(request.url())
         }
       })
-      await modal.getByTestId('comment-save-btn').click()
+      await modal.getByTestId('add-detail-save-btn').click()
 
       await expect(modal).not.toBeAttached()
       expect(posted).toEqual([{ comment: { comment: 'a new detail', filingId: DIRECTOR_CHANGE_ID } }])
@@ -193,24 +200,37 @@ test.describe('Ledger item actions', () => {
       expect(ledgerReloads).toEqual([])
     })
 
-    test('the comment panel can be closed without saving', async ({ page }) => {
+    test('an empty detail or a failed save keeps the modal open, and Cancel closes it', async ({ page }) => {
       await setupDashboard(page, { ledgerItems: [ledgerItem('changeOfDirectors')] })
+      await page.route('**/api/v2/businesses/BC1234567/filings/*/comments', async (route) => {
+        if (route.request().method() !== 'POST') {
+          return route.fallback()
+        }
+        await route.fulfill({ json: {}, status: 500 })
+      })
 
       await openActions(page)
       await action(page, 'detail').click()
-      const modal = page.getByTestId('comment-modal')
-      await modal.getByTestId('comment-cancel-btn').click()
+      const modal = page.getByTestId('add-detail-modal')
+      await modal.getByTestId('add-detail-save-btn').click()
+      await expect(modal).toContainText('Enter a detail.')
 
+      await modal.getByTestId('add-detail-textarea').fill('a new detail')
+      await modal.getByTestId('add-detail-save-btn').click()
+      await expect(modal.getByTestId('add-detail-error')).toHaveText('The comment could not be saved. Try again.')
+      await expect(modal.getByTestId('add-detail-textarea')).toHaveValue('a new detail')
+
+      await modal.getByTestId('add-detail-cancel-btn').click()
       await expect(modal).not.toBeAttached()
     })
 
-    test('the Add Detail button of an open filing opens the same panel', async ({ page }) => {
+    test('the Add Detail button of an open filing opens the same modal', async ({ page }) => {
       await setupDashboard(page, { ledgerItems: [ledgerItem('changeOfAddress')] })
 
       await openLedgerItem(ledgerItems(page).first())
       await ledgerItems(page).first().getByTestId('ledger-add-detail-btn').click()
 
-      await expect(page.getByTestId('comment-modal')).toBeVisible()
+      await expect(page.getByTestId('add-detail-modal')).toBeVisible()
     })
   })
 

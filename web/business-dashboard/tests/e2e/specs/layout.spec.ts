@@ -64,8 +64,7 @@ test.describe('Dashboard layout', () => {
 
     await page.goto(`./en-CA/${DEFAULT_IDENTIFIER}`)
 
-    const dialog = page.getByTestId('error-modal')
-    await expect(dialog.getByTestId('error-modal-title')).toHaveText('Invalid Link')
+    const dialog = page.getByRole('dialog', { name: 'Invalid Link' })
     await expect(dialog.getByRole('button')).toHaveCount(0)
     await expect(dialog.getByRole('link')).toHaveCount(1)
     await expect(dialog.getByRole('link', { name: 'Go to My Business Registry' }))
@@ -78,8 +77,7 @@ test.describe('Dashboard layout', () => {
 
     await page.goto(`./en-CA/${DEFAULT_IDENTIFIER}`)
 
-    const dialog = page.getByTestId('error-modal')
-    await expect(dialog.getByTestId('error-modal-title')).toBeVisible()
+    const dialog = page.getByRole('dialog')
     await expect(dialog.getByRole('link', { name: 'Exit' })).toHaveAttribute('href', /dashboard$/)
     await expect(dialog.getByRole('button', { name: 'Refresh Page' })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0)

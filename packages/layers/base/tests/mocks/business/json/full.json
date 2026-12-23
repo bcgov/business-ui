@@ -140,6 +140,11 @@
                   "displayName": "AGM Location Change",
                   "feeCode": "AGMLC",
                   "name": "agmLocationChange"
+                },
+                {
+                  "displayName": "AGM Extension",
+                  "feeCode": "AGMDT",
+                  "name": "agmExtension"
                 }
             ]
         },

@@ -1,6 +1,6 @@
 {
   "name": "corps",
-  "version": "0.2.20",
+  "version": "0.2.25",
   "private": true,
   "type": "module",
   "engines": {

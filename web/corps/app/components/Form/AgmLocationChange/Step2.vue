@@ -38,20 +38,15 @@ const reviewRows = computed(() => [
         data-testid="review-location-change-detail"
         :heading="{ label: $t('page.agmLocationChange.locationChangeDetail'), icon: 'i-mdi-domain' }"
       >
-        <dl class="divide-y divide-line-muted padding-x-default py-8">
-          <div
+        <FormReviewList>
+          <FormReviewRow
             v-for="row in reviewRows"
             :key="row.label"
-            class="flex flex-col gap-2 py-6 first:pt-0 last:pb-0 sm:flex-row sm:gap-6"
+            :label="row.label"
           >
-            <dt class="font-bold text-neutral-highlighted sm:w-48 sm:shrink-0">
-              {{ row.label }}
-            </dt>
-            <dd class="whitespace-pre-line break-words">
-              {{ row.value }}
-            </dd>
-          </div>
-        </dl>
+            {{ row.value }}
+          </FormReviewRow>
+        </FormReviewList>
       </ConnectPageSection>
 
       <template #submission-fields>

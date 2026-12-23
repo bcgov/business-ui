@@ -122,7 +122,7 @@ test.describe('Court Order - Page init', () => {
     await expect(page.getByTestId('review-court-order-section').getByRole('button', { name: /Delete|Remove/ }))
       .toHaveCount(0)
     await expect(page.getByTestId('staff-payment-section')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'File and Pay' })).toBeVisible()
     await expect(page.getByTestId('form-section-court-order')).not.toBeVisible()
 
     await page.getByRole('button', { name: 'Back' }).click()

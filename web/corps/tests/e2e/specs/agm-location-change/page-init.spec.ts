@@ -91,7 +91,7 @@ test.describe('AGM Location Change - Page init', () => {
     await expect(page.getByTestId('completing-party-section')).not.toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Legal name of completing party' })).not.toBeVisible()
     await expect(page.getByTestId('form-section-authorization')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'File and Pay' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'File Now' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Save and Resume Later' })).not.toBeVisible()
   })
 

@@ -10,7 +10,8 @@ export const COURT = {
     gst: 0.0,
     pst: 0.0
   },
-  total: 20.0
+  // includes the priority fee - pay-api is asked for the fee with priority and future effective
+  total: 120.0
 }
 
 export const COURT_NO_FEE = {

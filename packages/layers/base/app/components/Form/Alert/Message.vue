@@ -12,6 +12,6 @@ defineProps<{
     role="alert"
     class="text-error"
   >
-    {{ message }}
+    <span class="error-message-icon error-message-icon-inline">{{ message }}</span>
   </div>
 </template>

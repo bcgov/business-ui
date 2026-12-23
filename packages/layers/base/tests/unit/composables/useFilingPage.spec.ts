@@ -7,6 +7,7 @@ import { useFilingPage } from '#business/app/composables/useFilingPage'
 const identifier = 'BC1234567'
 const staff = ref(false)
 mockNuxtImport('useIsStaff', () => () => staff)
+mockNuxtImport('useConnectFeeStore', () => () => ({ total: 0 }))
 mockNuxtImport('useConnectLaunchDarkly', () => () => ({
   getFeatureFlag: (flag: LDFlag) => ({
     value: flag === LDFlag.EnableNewFeature

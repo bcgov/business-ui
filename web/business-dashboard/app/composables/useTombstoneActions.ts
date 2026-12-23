@@ -105,7 +105,7 @@ export const useTombstoneActions = () => {
   }
 
   const onSelect: Record<TombstoneMenuAction, () => unknown> = {
-    agmExtension: () => goToFiling('agmExtension'),
+    agmExtension: () => goToFiling('agmExtension', { isMigrated: isMigrated('migrated-agm-extension') }),
     agmLocationChange: () =>
       goToFiling('agmLocationChange', { isMigrated: isMigrated('migrated-agm-location-change') }),
     amalgamation: openAmalgamation,

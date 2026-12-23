@@ -31,7 +31,7 @@ test.describe('Court Order - Filing Submit', () => {
     await page.getByRole('radio', { name: 'No Fee' }).click()
 
     const submitRequest = waitForFilingPut(page)
-    await page.getByRole('button', { name: 'Submit' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     const request = await submitRequest
     const body = request.postDataJSON()
 
@@ -58,7 +58,7 @@ test.describe('Court Order - Filing Submit', () => {
     await page.getByRole('radio', { name: 'No Fee' }).click()
 
     const submitRequest = waitForFilingPut(page)
-    await page.getByRole('button', { name: 'Submit' }).click()
+    await page.getByRole('button', { name: 'File Now' }).click()
     const request = await submitRequest
     const body = request.postDataJSON()
 
@@ -79,7 +79,7 @@ test.describe('Court Order - Filing Submit', () => {
       await page.getByTestId('routingslipinput').fill('123456789')
 
       const submitRequest = waitForFilingPut(page)
-      await page.getByRole('button', { name: 'Submit' }).click()
+      await page.getByRole('button', { name: 'File and Pay' }).click()
       const request = await submitRequest
       const body = request.postDataJSON()
 
@@ -108,7 +108,7 @@ test.describe('Court Order - Filing Submit', () => {
       await page.getByRole('checkbox', { name: 'Priority (Add $100.00)' }).check()
 
       const submitRequest = waitForFilingPut(page)
-      await page.getByRole('button', { name: 'Submit' }).click()
+      await page.getByRole('button', { name: 'File and Pay' }).click()
       const request = await submitRequest
       const body = request.postDataJSON()
 
@@ -138,7 +138,7 @@ test.describe('Court Order - Filing Submit', () => {
       await expect(page.getByTestId('fee-widget').getByText('No Fee')).toBeVisible()
 
       const submitRequest = waitForFilingPut(page)
-      await page.getByRole('button', { name: 'Submit' }).click()
+      await page.getByRole('button', { name: 'File Now' }).click()
       const request = await submitRequest
       const body = request.postDataJSON()
 

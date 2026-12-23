@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 const ctx = (overrides: Partial<StaffMenuContext> = {}): StaffMenuContext => ({
   can: () => true,
   isFrozen: false,
+  isMigrated: () => true,
   isVisible: () => true,
   showGroups: true,
   ...overrides
@@ -68,6 +69,36 @@ describe('staff filings', () => {
 
     it('no groups without showGroups', () => {
       expect(ids(getStaffFilingMenu(ctx({ isVisible: () => false, showGroups: false })))).toEqual([])
+    })
+
+    describe('AGM extension', () => {
+      it('listed after delay of dissolution when its feature is listed', () => {
+        const menu = ids(getStaffFilingMenu(ctx({ isMigrated: feature => feature === 'migrated-agm-extension' })))
+
+        expect(menu[menu.indexOf('delayDissolution') + 1]).toBe('staffAgmExtension')
+      })
+
+      it('left out until its feature is listed, the other items stay', () => {
+        const menu = getStaffFilingMenu(ctx({ isMigrated: feature => feature !== 'migrated-agm-extension' }))
+
+        expect(ids(menu)).toEqual([
+          ...STAFF_FILING_ITEMS.map(item => item.id).filter(id => id !== 'staffAgmExtension'),
+          'receiverFilings',
+          'liquidatorFilings'
+        ])
+      })
+
+      it('disabled when the business cannot file it now', () => {
+        const entry = (can: StaffMenuContext['can']) =>
+          getStaffFilingMenu(ctx({ can })).find(item => item.id === 'staffAgmExtension')
+
+        expect(entry(() => true)).toEqual({
+          disabled: false,
+          id: 'staffAgmExtension',
+          labelKey: 'staffFiling.menu.agmExtension'
+        })
+        expect(entry(only('courtOrder'))?.disabled).toBe(true)
+      })
     })
 
     describe('More Actions duplicates', () => {

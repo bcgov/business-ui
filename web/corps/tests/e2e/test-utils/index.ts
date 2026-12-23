@@ -1,3 +1,4 @@
+export * from './agm-extension'
 export * from './agm-location-change'
 export * from './common'
 export * from './correction'
