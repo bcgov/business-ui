@@ -66,21 +66,13 @@ function onError(event: FormErrorEvent) {
       <FormPreExistingCompanyProvisions order="2" data-testid="provisions-section" />
 
       <template #submission-fields>
-        <!-- TEMPORARY: numbered heading and description until the transition design is updated -->
-        <div v-if="store.formState.documentDelivery" class="flex flex-col gap-4 sm:gap-6">
-          <div class="flex flex-col gap-1">
-            <h2 class="text-base">
-              3. {{ $t('label.documentDelivery') }}
-            </h2>
-            <p>{{ $t('text.transitionDocumentDeliveryDescription') }}</p>
-          </div>
-          <FormDocumentDelivery
-            v-model="store.formState.documentDelivery"
-            name="documentDelivery"
-            :loading="store.initializing"
-            :registered-office-email="businessStore.businessContact?.email"
-          />
-        </div>
+        <FormDocumentDelivery
+          v-if="store.formState.documentDelivery"
+          v-model="store.formState.documentDelivery"
+          name="documentDelivery"
+          :loading="store.initializing"
+          :registered-office-email="businessStore.businessContact?.email"
+        />
 
         <FormFolio
           v-if="!store.isStaff && store.formState.folio"
