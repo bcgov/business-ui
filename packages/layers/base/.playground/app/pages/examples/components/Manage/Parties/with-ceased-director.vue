@@ -9,6 +9,7 @@ definePageMeta({
 const { tableState } = useManageParties()
 const { tableState: noCeasedTableState } = useManageParties('manage-parties-no-ceased')
 const { tableState: noTabTableState } = useManageParties('manage-parties-no-tab')
+const { tableState: reviewTableState } = useManageParties('manage-parties-review')
 
 function toTableState(json: typeof mockParties) {
   return json.map((p) => {
@@ -21,14 +22,15 @@ function toTableState(json: typeof mockParties) {
   })
 }
 
-// ceased directors only apply to corrections, so the consumer filters them out when it doesn't need them
+// Use the same mock directors without any ceased roles to demonstrate the empty Ceased tab.
 const activeMockParties = mockParties.filter(p => p.roles.every(r => !r.cessationDate))
 
 tableState.value = toTableState(mockParties)
-// same directors minus the ceased ones - the ceased tab still shows (it's configured for the role) but is empty
+// The Ceased tab is configured to remain visible even when there are no ceased directors.
 noCeasedTableState.value = toTableState(activeMockParties)
-// outside of a correction there's no ceased tab, so only the active directors are passed in
+// The Ceased tab is not enabled, so only the supplied active directors are displayed.
 noTabTableState.value = toTableState(activeMockParties)
+reviewTableState.value = toTableState(mockParties)
 
 const activeParty = ref<ActivePartySchema | undefined>(undefined)
 const noCeasedActiveParty = ref<ActivePartySchema | undefined>(undefined)
@@ -50,7 +52,7 @@ const columnsToDisplay: TablePartyColumnName[] = ['name', 'mailing', 'delivery',
 <template>
   <UContainer class="space-y-10">
     <ConnectPageSection
-      :heading="{ label: 'Manage Parties - With Ceased Director' }"
+      :heading="{ label: 'Correction - With Ceased Directors' }"
       ui-body="p-10"
     >
       <ManageParties
@@ -61,13 +63,15 @@ const columnsToDisplay: TablePartyColumnName[] = ['name', 'mailing', 'delivery',
         subject="Director"
         variant="correct"
         :role-type="RoleTypeUi.DIRECTOR"
+        :show-ceased-tab="true"
+        :show-ceased-tab-when-empty="true"
         :allowed-actions="allowedActions"
         :columns-to-display="columnsToDisplay"
       />
     </ConnectPageSection>
 
     <ConnectPageSection
-      :heading="{ label: 'Manage Parties - With No Ceased Director' }"
+      :heading="{ label: 'Correction - No Ceased Directors' }"
       ui-body="p-10"
     >
       <ManageParties
@@ -79,15 +83,39 @@ const columnsToDisplay: TablePartyColumnName[] = ['name', 'mailing', 'delivery',
         subject="Director"
         variant="correct"
         :role-type="RoleTypeUi.DIRECTOR"
+        :show-ceased-tab="true"
+        :show-ceased-tab-when-empty="true"
         :allowed-actions="allowedActions"
         :columns-to-display="columnsToDisplay"
       />
     </ConnectPageSection>
 
     <ConnectPageSection
-      :heading="{ label: 'Manage Parties - Not Correcting (No Ceased Tab)' }"
+      :heading="{ label: 'Change of Directors Review' }"
       ui-body="p-10"
     >
+      <p class="mb-4">
+        In the Change of Directors review, the Ceased tab is displayed only when at least one ceased director exists.
+      </p>
+      <ManageParties
+        state-key="manage-parties-review"
+        :loading="loading"
+        :empty-text="loading ? `Loading...` : 'No directors'"
+        table-title="Directors"
+        variant="readonly"
+        :role-type="RoleTypeUi.DIRECTOR"
+        :show-ceased-tab="true"
+        :columns-to-display="columnsToDisplay"
+      />
+    </ConnectPageSection>
+
+    <ConnectPageSection
+      :heading="{ label: 'Standard Manage Parties - No Ceased Tab' }"
+      ui-body="p-10"
+    >
+      <p class="mb-4">
+        Without enabling the Ceased tab, Manage Parties displays the supplied parties in a single table.
+      </p>
       <ManageParties
         v-model:active-subject="noTabActiveParty"
         state-key="manage-parties-no-tab"

@@ -55,7 +55,11 @@ export default {
     officerInfo: 'Officer Information',
     receiverInfo: 'Receiver Information',
     liquidatorInfo: 'Liquidator Information',
-    roles: 'Roles'
+    roles: 'Roles',
+    reviewAndConfirm: 'Review and Confirm',
+    changeDate: 'Change Date',
+    directorChangeDate: 'Director Change Date',
+    directorsAsOf: 'Directors as of {date}'
   },
   text: {
     confirmLiquidatorsCorrect: 'I confirm that the liquidator information listed for this business is correct.',
@@ -70,7 +74,8 @@ export default {
     liquidationRecordsOfficeAddressDesc: 'This is where the Liquidation Records Office is located.',
     officerInfoDescription: 'You can only view current officers. Keep current and former officer information in the company’s records.',
     trackFolio: 'This is meant for your own tracking purposes and will appear on your receipt.',
-    updateAtleastOneReceiverToSubmit: 'Update at least one Receiver to submit.'
+    updateAtleastOneReceiverToSubmit: 'Update at least one Receiver to submit.',
+    directorChangeDateDesc: 'Director changes can be made as far back as {date}.'
   },
   validation: {
     name: {
@@ -86,12 +91,13 @@ export default {
   page: {
     // Below sections are named based on filing type and filing sub type
     changeOfDirectors: {
-      desc: 'Select the date of your director changes and update the directors table. If director changes occurred on different dates, you will need to file multiple Director Changes.',
+      desc: 'Select a date to make changes to your directors as of that date. If you have director changes that occurred on different dates, you will need to perform multiple Director Change filings — one for each unique date.',
       directorsLabel: 'Directors',
       // the corps code - the store swaps in the coop code for CP businesses (see getDirectorsConfig)
       feeCode: 'BCCDR',
       feeLabel: 'Director Change',
       h1: 'Director Change',
+      reviewH1: 'Review Director Change',
       title: 'Director Change - People Roles - BC Registries and Online Services'
     },
     changeOfLiquidators: {
