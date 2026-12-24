@@ -58,7 +58,7 @@ function onError(event: FormErrorEvent) {
     class="space-y-6 sm:space-y-10"
     @error="onError"
   >
-    <!-- Review Section: Only show changed sections (its heading and description are in the page header) -->
+    <!-- Review Section: only changed sections are shown -->
     <section class="space-y-6" data-testid="review-section">
       <!-- Your Company (readonly, only if a company field or a name translation changed) -->
       <ManageYourCompany
@@ -72,7 +72,6 @@ function onError(event: FormErrorEvent) {
       />
 
       <!-- Office Addresses (readonly, only if changed) -->
-      <!-- Section 2: Office Addresses -->
       <ManageOffices
         v-if="hasOfficeChange"
         data-testid="review-office-addresses-section"
@@ -158,7 +157,7 @@ function onError(event: FormErrorEvent) {
       />
     </section>
 
-    <!-- Correction Detail Comment: unnumbered card -->
+    <!-- Correction Detail Comment -->
     <FormDetail
       v-model="store.correctionComment"
       name="comment"
@@ -168,7 +167,7 @@ function onError(event: FormErrorEvent) {
       data-testid="correction-comment-section"
     />
 
-    <!-- Document Delivery: titled inside the card, not numbered -->
+    <!-- Document Delivery -->
     <FormDocumentDelivery
       v-if="store.formState.documentDelivery"
       v-model="store.formState.documentDelivery"
@@ -177,8 +176,7 @@ function onError(event: FormErrorEvent) {
       :registered-office-email="businessStore.businessContact?.email"
     />
 
-    <!-- Certify (client), then Authorization (staff, corps only) or Completing Authorization (client):
-      cards titled inside the card and not numbered -->
+    <!-- Certify (client only) -->
     <FormCertify
       v-if="!store.isStaffCorrectionType && store.formState.certify"
       v-model="store.formState.certify"
@@ -186,6 +184,7 @@ function onError(event: FormErrorEvent) {
       name="certify"
     />
 
+    <!-- Authorization (staff, corps only) or Completing Authorization (client) -->
     <FormConfirmAuthorization
       v-if="requiresAuthorization && store.formState.authorization"
       v-model="store.formState.authorization"
@@ -194,7 +193,7 @@ function onError(event: FormErrorEvent) {
       name="authorization"
     />
 
-    <!-- Staff Payment: untitled card, field labelled "Staff Payment" -->
+    <!-- Staff Payment -->
     <StaffPaymentFieldset
       v-if="store.formState.staffPayment"
       ref="staff-pay-ref"

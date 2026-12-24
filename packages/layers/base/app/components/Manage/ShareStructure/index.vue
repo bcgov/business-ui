@@ -320,7 +320,7 @@ function onActionPrevented() {
       :heading="{
         label: tableTitle || $t('label.shareStructure'),
         icon: 'i-mdi-sitemap',
-        iconClass: 'size-6 shrink-0 text-midnightBlue-900',
+        iconClass: SECTION_ICON_CLASS,
         ui: 'bg-shade-secondary px-4 py-4 sm:px-6 rounded-t-md'
       }"
       :actions="addClassButton"

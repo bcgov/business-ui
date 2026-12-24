@@ -94,7 +94,7 @@ defineExpose({
       <div class="bg-white rounded w-full">
         <div class="padding-x-default pt-8 space-y-8">
           <h2 class="flex items-center gap-2.5 text-base border-b border-line-highlighted pb-4">
-            <UIcon name="i-mdi-shield-check-outline" class="size-6 shrink-0 text-midnightBlue-900" />
+            <UIcon name="i-mdi-shield-check-outline" :class="SECTION_ICON_CLASS" />
             {{ props.includeCompletingParty ? $t('label.completingAuthorization') : $t('label.authorization') }}
           </h2>
           <p>

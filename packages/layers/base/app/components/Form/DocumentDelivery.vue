@@ -37,7 +37,7 @@ defineExpose({
       nested
     >
       <h2 class="flex items-center gap-2.5 text-base border-b border-line-highlighted pb-4">
-        <UIcon name="i-ic-outline-task" class="size-6 shrink-0 text-midnightBlue-900" />
+        <UIcon name="i-ic-outline-task" :class="SECTION_ICON_CLASS" />
         {{ $t('label.documentDelivery') }}
       </h2>
       <div class="flex flex-col gap-6">
