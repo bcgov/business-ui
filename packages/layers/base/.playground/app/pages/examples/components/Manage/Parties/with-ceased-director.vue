@@ -95,7 +95,7 @@ const columnsToDisplay: TablePartyColumnName[] = ['name', 'mailing', 'delivery',
       ui-body="p-10"
     >
       <p class="mb-4">
-       In the Change of Directors review, the Ceased tab is displayed only when at least one ceased director exists.
+        In the Change of Directors review, the Ceased tab is displayed only when at least one ceased director exists.
       </p>
       <ManageParties
         state-key="manage-parties-review"

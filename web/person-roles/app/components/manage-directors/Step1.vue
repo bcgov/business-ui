@@ -2,6 +2,8 @@
 import { z } from 'zod'
 import { DateTime } from 'luxon'
 
+const { t } = useI18n()
+
 const store = useDirectorsStore()
 const { initializing, loadingDirectors } = storeToRefs(store)
 const businessStore = useBusinessStore()
@@ -55,6 +57,7 @@ watch(effectiveDateModel, async (val) => {
     const cancelReset = () => {
       pendingEffectiveDate.value = undefined
       effectiveDateModel.value = { dateInput: store.effectiveDate }
+      effectiveDateInputKey.value++
     }
 
     const confirmReset = async () => {
@@ -126,7 +129,7 @@ const directorsTableTitle = computed(() => {
 
   const date = DateTime.fromISO(store.effectiveDate)
 
-  return `Directors as of ${date.toFormat('MMMM d, yyyy')}`
+  return t('label.directorsAsOf', { date: date.toFormat('MMMM d, yyyy') })
 })
 
 const incorporationDateLabel = computed(() => {
@@ -135,6 +138,8 @@ const incorporationDateLabel = computed(() => {
     ? DateTime.fromISO(date).toFormat('MMMM d, yyyy')
     : ''
 })
+
+const effectiveDateInputKey = ref(0)
 </script>
 
 <template>
@@ -162,6 +167,7 @@ const incorporationDateLabel = computed(() => {
     >
       <FormEffectiveDate
         v-if="!initializing"
+        :key="effectiveDateInputKey"
         ref="effective-date-form"
         v-model="effectiveDateModel"
         :bounds="effectiveDateBounds"

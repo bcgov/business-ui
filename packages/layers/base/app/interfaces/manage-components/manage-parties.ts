@@ -29,6 +29,7 @@ export type ManagePartiesProps = ManageBaseProps & {
   showFormerName?: boolean
   showCeasedTab?: boolean
   showCeasedTabWhenEmpty?: boolean
+  effectiveDate?: string
 } & (
   | {
     variant?: 'default' | 'correct'

@@ -451,7 +451,6 @@ export default {
     cancel: 'Cancel',
     cancelUploadOfFilename: 'Cancel upload of {filename}',
     cashOrCheque: 'Cash or Cheque',
-    cease: 'Cease',
     ceasedSubject: 'Ceased {subject}',
     ceasedDirectors: 'Ceased Directors',
     certify: 'Certify',

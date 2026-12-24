@@ -80,11 +80,11 @@ export const useDirectorsStore = defineStore('directors-store', () => {
           draftFiling.filing.header.effectiveDate.split('T')[0] ?? ''
         ) as IsoDatePacific
       }
+    } else {
+      // Wait for the user to select a date before loading directors.
+      tableState.value = []
+      initialDirectors.value = []
     }
-
-    // Wait for the user to select a date before loading directors.
-    tableState.value = []
-    initialDirectors.value = []
 
     await snapshotInitialState()
   }

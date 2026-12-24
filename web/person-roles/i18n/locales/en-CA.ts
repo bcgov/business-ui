@@ -58,7 +58,8 @@ export default {
     roles: 'Roles',
     reviewAndConfirm: 'Review and Confirm',
     changeDate: 'Change Date',
-    directorChangeDate: 'Director Change Date'
+    directorChangeDate: 'Director Change Date',
+    directorsAsOf: 'Directors as of {date}'
   },
   text: {
     confirmLiquidatorsCorrect: 'I confirm that the liquidator information listed for this business is correct.',

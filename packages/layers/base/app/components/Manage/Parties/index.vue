@@ -4,16 +4,13 @@ import type { ExpandedState } from '@tanstack/vue-table'
 import { omit } from 'es-toolkit'
 import { FormLiquidatorDetails, FormPartyDetails } from '#components'
 
-const props = withDefaults(defineProps<ManagePartiesProps & {
-  effectiveDate?: string
-}>(), {
+const props = withDefaults(defineProps<ManagePartiesProps>(), {
   showFormerName: true
 })
 
 const {
   roleType,
   subject,
-  tableTitle,
   stateKey = 'manage-parties',
   allowedActions,
   labelOverrides,
@@ -25,6 +22,8 @@ const {
   showCeasedTab = false,
   showCeasedTabWhenEmpty = false
 } = props
+
+const tableTitle = computed(() => props.tableTitle)
 
 const emit = defineEmits<{
   'action-prevented': []
@@ -147,8 +146,8 @@ const headerActions = computed(() => {
 })
 
 const tabs = computed<{ value: PartyTab, label?: string, icon?: string }[]>(() => [
-  { value: 'active', label: tableTitle, icon: 'i-mdi-account' },
-  { value: 'ceased', label: t('label.ceasedSubject', { subject: tableTitle }), icon: 'i-mdi-account-off' }
+  { value: 'active', label: tableTitle.value, icon: 'i-mdi-account' },
+  { value: 'ceased', label: t('label.ceasedSubject', { subject: tableTitle.value }), icon: 'i-mdi-account-off' }
 ])
 
 function selectTab(tab: PartyTab) {
