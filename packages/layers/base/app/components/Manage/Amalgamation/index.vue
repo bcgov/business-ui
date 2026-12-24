@@ -125,6 +125,7 @@ function onActionPrevented() {
       :heading="{
         label: tableTitle || $t('label.amalgamation'),
         icon: 'i-mdi-set-center',
+        iconClass: SECTION_ICON_CLASS,
         ui: 'bg-shade-secondary px-4 py-3 sm:px-6 rounded-t-md text-base',
         level: sectionTitle ? 'h3' : 'h2'
       }"

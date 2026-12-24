@@ -3,12 +3,10 @@ import type { FormError, Form } from '@nuxt/ui'
 
 const {
   name,
-  order,
   registeredOfficeEmail = useNuxtApp().$i18n.t('label.notAvailable'),
   loading
 } = defineProps<{
   name?: string
-  order?: string | number
   registeredOfficeEmail?: string
   loading?: boolean
 }>()
@@ -30,23 +28,23 @@ defineExpose({
 </script>
 
 <template>
-  <UForm
-    ref="doc-delivery-form"
-    data-testid="document-delivery-section"
-    :schema
-    :name
-    nested
-  >
-    <ConnectFieldset
-      :label="order ? `${order}. ${$t('label.documentDelivery')}` : $t('label.documentDelivery')"
-      :description="$t('text.documentDeliveryDescription')"
-      body-variant="card"
-      orientation="vertical"
+  <div class="bg-shade rounded" data-testid="document-delivery-section">
+    <UForm
+      ref="doc-delivery-form"
+      class="bg-white rounded w-full padding-x-default py-8 space-y-8"
+      :schema
+      :name
+      nested
     >
-      <div class="flex flex-col gap-6 py-6">
+      <h2 class="flex items-center gap-2.5 text-base border-b border-line-highlighted pb-4">
+        <UIcon name="i-ic-outline-task" :class="SECTION_ICON_CLASS" />
+        {{ $t('label.documentDelivery') }}
+      </h2>
+      <div class="flex flex-col gap-6">
         <ConnectFormFieldWrapper
           :label="$t('officeType.registeredOffice')"
           orientation="horizontal"
+          padding-class=""
         >
           <USkeleton v-if="loading" class="h-6 w-48" />
           <span v-else>{{ registeredOfficeEmail }}</span>
@@ -54,6 +52,7 @@ defineExpose({
         <ConnectFormFieldWrapper
           :label="$t('label.completingParty')"
           orientation="horizontal"
+          padding-class=""
           :error="formError"
         >
           <ConnectFormInput
@@ -64,6 +63,6 @@ defineExpose({
           />
         </ConnectFormFieldWrapper>
       </div>
-    </ConnectFieldset>
-  </UForm>
+    </UForm>
+  </div>
 </template>

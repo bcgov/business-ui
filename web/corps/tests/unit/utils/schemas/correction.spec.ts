@@ -9,9 +9,9 @@ describe('getCorrectionSchema', () => {
     // Staff should have courtOrder + staffPayment
     expect(result.data).toHaveProperty('courtOrder')
     expect(result.data).toHaveProperty('staffPayment')
-    // Staff should NOT have certify + completingParty
+    // Staff should NOT have the client certify + authorization defaults
     expect(result.data).not.toHaveProperty('certify')
-    expect(result.data).not.toHaveProperty('completingParty')
+    expect(result.data).not.toHaveProperty('authorization')
   })
 
   it('should produce a valid client schema with expected shape', () => {
@@ -19,9 +19,9 @@ describe('getCorrectionSchema', () => {
     const result = schema.safeParse({})
 
     expect(result.success).toBe(true)
-    // Client should have certify + completingParty + staffPayment
-    expect(result.data).toHaveProperty('certify')
-    expect(result.data).toHaveProperty('completingParty')
+    // Client should have certify + authorization (incl. the completing party name) + staffPayment
+    expect(result.data).toHaveProperty('certify', { isCertified: false })
+    expect(result.data).toHaveProperty('authorization', { isAuthorized: false, completingParty: '' })
     expect(result.data).toHaveProperty('staffPayment')
     // Client should NOT have courtOrder
     expect(result.data).not.toHaveProperty('courtOrder')

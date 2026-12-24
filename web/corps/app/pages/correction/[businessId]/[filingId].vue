@@ -46,14 +46,6 @@ useHead({
   title: t('page.correction.title')
 })
 
-/** Display name of the original filing being corrected */
-const originalFilingName = computed(() => {
-  if (!store.correctedFilingType || store.correctedFilingType === FilingType.UNKNOWN) {
-    return ''
-  }
-  return getFilingName(store.correctedFilingType) ?? store.correctedFilingType
-})
-
 function reviewAndConfirm() {
   setBtnCtrlAlert(undefined)
   if (triggerActiveSubFormAlerts()) {
@@ -146,6 +138,15 @@ const { currentStep, nextStep } = useFilingPageWatcher({
   ],
   buttonLayout: 'stackedDefault'
 })
+
+/** Step 1: "Correct {filing}", step 2: "Review and Confirm Correct {filing}" */
+const heading = computed(() => {
+  const filing = store.correctedFilingName
+  if (currentStep.value === 2) {
+    return filing ? t('page.correction.h1ReviewFiling', { filing }) : t('page.correction.h1Review')
+  }
+  return filing ? t('page.correction.h1Filing', { filing }) : t('page.correction.h1')
+})
 </script>
 
 <template>
@@ -153,17 +154,14 @@ const { currentStep, nextStep } = useFilingPageWatcher({
     <ConnectSpinner v-if="store.initializing" fullscreen />
     <div class="space-y-2">
       <h1 id="filing-h1">
-        {{ $t('page.correction.h1') }}
+        {{ heading }}
       </h1>
-      <p v-if="store.correctedFilingDateDisplay">
+      <p v-if="currentStep === 2" class="text-sm">
+        {{ $t('text.correctionReviewDescription') }}
+      </p>
+      <p v-else-if="store.correctedFilingDateDisplay" class="text-sm">
         <strong>{{ $t('label.originalFilingDate') }}:</strong> {{ store.correctedFilingDateDisplay }}
       </p>
-      <ConnectI18nHelper
-        as="p"
-        translation-path="page.correction.desc"
-        :filing-type="originalFilingName"
-        :filing-date="store.correctedFilingDateDisplay"
-      />
     </div>
     <AlertDraftRebase />
     <FormCorrectionStep1

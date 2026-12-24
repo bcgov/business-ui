@@ -60,8 +60,9 @@ test.describe('FormConfirmAuthorization', () => {
       })).toBeVisible()
     })
 
-    test('Should number the authorization heading with the given order', async ({ page }) => {
-      await expect(page.getByRole('heading', { name: '1. Authorization', exact: true })).toBeVisible()
+    test('Should show the authorization title inside the card, with no number', async ({ page }) => {
+      await expect(page.getByRole('heading', { name: 'Authorization', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: /^\d+\. Authorization$/ })).toHaveCount(0)
     })
 
     test('Should show the date in bold long format', async ({ page }) => {
@@ -103,12 +104,12 @@ test.describe('FormConfirmAuthorization', () => {
     })
   })
 
-  test.describe('staff variant (show-completing-party)', () => {
+  test.describe('staff variant (include-completing-party)', () => {
     test.beforeEach(async ({ page }) => {
       await getElements(page).staffToggle.check()
     })
 
-    test('Should render the completing party field above the authorization section', async ({ page }) => {
+    test('Should render the completing party field above the authorization checkbox', async ({ page }) => {
       const { completingPartySection, completingPartyInput } = getElements(page)
 
       await expect(completingPartySection).toBeVisible()
@@ -131,9 +132,10 @@ test.describe('FormConfirmAuthorization', () => {
       })).toBeVisible()
     })
 
-    test('Should number both sections consecutively', async ({ page }) => {
-      await expect(page.getByRole('heading', { name: '1. Completing Party', exact: true })).toBeVisible()
-      await expect(page.getByRole('heading', { name: '2. Authorization', exact: true })).toBeVisible()
+    test('Should show one card titled "Completing Authorization"', async ({ page }) => {
+      await expect(page.getByRole('heading', { name: 'Completing Authorization', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Authorization', exact: true })).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Completing Party', exact: true })).toHaveCount(0)
     })
 
     test('Should interpolate the name into the checkbox label and fall back when blank', async ({ page }) => {
@@ -190,7 +192,7 @@ test.describe('FormConfirmAuthorization', () => {
       await staffToggle.uncheck()
 
       await expect(completingPartySection).toHaveCount(0)
-      await expect(page.getByRole('heading', { name: '1. Authorization', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Authorization', exact: true })).toBeVisible()
       await expect(nonStaffCheckbox).toBeVisible()
     })
   })

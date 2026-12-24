@@ -38,39 +38,35 @@ async function onSubmit(event: FormSubmitEvent<unknown>) {
 </script>
 
 <template>
-  <div class="py-10 flex flex-col gap-10 items-center">
-    <ConnectPageSection
-      :heading="{ label: 'Certify (default/nested)' }"
-      ui-body="p-10"
-      class="w-full max-w-5xl"
-    >
-      <UForm
-        ref="form-ref"
-        :state="state"
-        :schema="schema"
-        novalidate
-        class="gap-6 flex flex-col"
-        @submit="onSubmit"
-        @error="onFormSubmitError"
-      >
-        <ConnectFieldset label="Entity Type" :error="entityTypeError">
-          <ConnectFormInput
-            v-model="state.entityType"
-            label="Entity Type"
-            input-id="entity-type-input"
-            name="entityType"
-            required
-          />
-        </ConnectFieldset>
-
+  <UForm
+    ref="form-ref"
+    :state="state"
+    :schema="schema"
+    novalidate
+    class="py-10 flex flex-col gap-10 items-center"
+    @submit="onSubmit"
+    @error="onFormSubmitError"
+  >
+    <div class="w-full max-w-5xl bg-white rounded p-4">
+      <ConnectFieldset label="Entity Type" :error="entityTypeError">
+        <ConnectFormInput
+          v-model="state.entityType"
+          label="Entity Type"
+          input-id="entity-type-input"
+          name="entityType"
+          required
+        />
+      </ConnectFieldset>
+    </div>
+    <div class="w-full max-w-5xl bg-white rounded pb-8">
+      <div class="gap-6 flex flex-col">
         <FormCertify
           ref="certify-ref"
           v-model="state.certify"
           :entity-type="state.entityType"
-          order="X"
           name="certify"
         />
-        <div class="flex gap-6 justify-end">
+        <div class="flex gap-6 justify-end padding-x-default">
           <UButton type="submit" :label="$t('label.done')" />
           <UButton
             variant="outline"
@@ -78,7 +74,7 @@ async function onSubmit(event: FormSubmitEvent<unknown>) {
             @click="formRef?.clear()"
           />
         </div>
-      </UForm>
-    </ConnectPageSection>
-  </div>
+      </div>
+    </div>
+  </UForm>
 </template>

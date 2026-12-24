@@ -11,9 +11,9 @@ export async function mockDraftChangesNotFound(page: Page, identifier: string, f
 /** Asserts the page shell every filing page renders (header, breadcrumb, tombstone, heading, fees, buttons). */
 export async function assertCommonFilingElements(
   page: Page,
-  options: { title: string, feeLabel?: string, isNoFee?: boolean }
+  options: { title: string, heading?: string, feeLabel?: string, isNoFee?: boolean }
 ) {
-  const { title, feeLabel = title, isNoFee = false } = options
+  const { title, heading = title, feeLabel = title, isNoFee = false } = options
   await expect(page.getByText(/loading/i)).not.toBeVisible({ timeout: 15000 })
   // has auth header
   await expect(page.getByTestId('connect-header-wrapper')).toBeVisible()
@@ -26,7 +26,7 @@ export async function assertCommonFilingElements(
     .getByText('MCELROY ENTERPRISES LTD. - QA_IMPORT_TEST')
   ).toBeVisible()
   // has heading
-  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
   // has fee summary
   await expect(page.getByTestId('fee-widget')).toBeVisible()
   await expect(page.getByTestId('fee-widget').getByText(feeLabel)).toBeVisible()

@@ -63,13 +63,11 @@ const { filingText, submitFiling } = useFilingPage({
       </UAlert>
 
       <!-- FUTURE: the continuation out date, the foreign jurisdiction, the business name in the new
-        jurisdiction, the document upload and the staff detail sections are added above (document
-        delivery is renumbered then) -->
+        jurisdiction, the document upload and the staff detail sections are added above -->
       <FormDocumentDelivery
         v-model="store.formState.documentDelivery"
         data-testid="form-section-document-delivery"
         name="documentDelivery"
-        :order="1"
         :loading="initializing"
         :registered-office-email="businessStore.businessContact?.email"
       />

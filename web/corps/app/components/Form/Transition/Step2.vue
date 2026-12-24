@@ -69,7 +69,6 @@ function onError(event: FormErrorEvent) {
         <FormDocumentDelivery
           v-if="store.formState.documentDelivery"
           v-model="store.formState.documentDelivery"
-          order="3"
           name="documentDelivery"
           :loading="store.initializing"
           :registered-office-email="businessStore.businessContact?.email"
@@ -87,7 +86,6 @@ function onError(event: FormErrorEvent) {
           v-if="!store.isStaff && store.formState.certify"
           v-model="store.formState.certify"
           :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
-          order="5"
           name="certify"
         />
 

@@ -200,7 +200,6 @@ useFilingPageWatcher<DissolutionType>({
         :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
         :disabled="initializing"
         name="certify"
-        order="3"
       />
     </UForm>
   </div>
