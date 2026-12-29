@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import type { FormError, Form } from '@nuxt/ui'
 
-const { t } = useI18n()
-
 const props = withDefaults(defineProps<{
   name?: string
-  order?: string | number
+  filingName?: string
   filingDate?: string
-  description?: string
   maxLength?: number
 }>(), {
   maxLength: 1932
@@ -36,24 +33,20 @@ defineExpose({
     nested
     :name="props.name"
   >
-    <ConnectFieldset
-      :label="props.order ? `${props.order}. ${t('label.detail')}` : t('label.detail')"
-      :description="props.description ?? t('text.detailDescription')"
-      body-variant="card"
-      orientation="vertical"
-    >
+    <div class="bg-white rounded">
       <ConnectFormFieldWrapper
-        :label="$t('label.detail')"
+        :label="$t('label.filingDetail')"
         :error="formError"
         padding-class="xy-default"
       >
         <div class="flex w-full flex-col gap-2">
-          <p
-            v-if="props.filingDate"
-            class="font-semibold text-neutral-highlighted"
-          >
-            {{ t('text.correctionForRegistrationFiledOn', { date: props.filingDate }) }}
-          </p>
+          <ConnectI18nHelper
+            v-if="props.filingName && props.filingDate"
+            as="p"
+            translation-path="text.correctionForFilingFiledOn"
+            :filing="props.filingName"
+            :date="props.filingDate"
+          />
           <UFormField
             name="detail"
             eager-validation
@@ -63,7 +56,7 @@ defineExpose({
               <ConnectTextarea
                 :id="formDetailTextareaId"
                 v-model="model.detail"
-                :label="$t('label.detail')"
+                :label="$t('text.detailInputLabel')"
                 autoresize
               />
               <div
@@ -80,6 +73,6 @@ defineExpose({
           </div>
         </div>
       </ConnectFormFieldWrapper>
-    </ConnectFieldset>
+    </div>
   </UForm>
 </template>

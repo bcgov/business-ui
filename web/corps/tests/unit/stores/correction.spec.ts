@@ -64,13 +64,13 @@ describe('Correction Schema', () => {
       })
     })
 
-    it('should NOT include client-only fields (certify, completingParty)', () => {
+    it('should NOT include client-only fields (certify, authorization)', () => {
       const schema = getCorrectionSchema(true)
       const result = schema.safeParse({})
 
       expect(result.success).toBe(true)
       expect(result.data).not.toHaveProperty('certify')
-      expect(result.data).not.toHaveProperty('completingParty')
+      expect(result.data).not.toHaveProperty('authorization')
     })
   })
 
@@ -84,13 +84,9 @@ describe('Correction Schema', () => {
         comment: { detail: '' },
         documentDelivery: { completingPartyEmail: '' },
         certify: { isCertified: false },
+        authorization: { isAuthorized: false, completingParty: '' },
         staffPayment: {
           option: StaffPaymentOption.NONE
-        },
-        completingParty: {
-          firstName: '',
-          middleName: '',
-          lastName: ''
         }
       })
     })
@@ -169,34 +165,6 @@ describe('Correction Schema', () => {
 
       expect(result.success).toBe(true)
       expect((result.data! as CorrectionFormSchema).courtOrder!.hasPoa).toBe(true)
-    })
-  })
-
-  describe('Completing party validation (client)', () => {
-    it('should include completingParty with defaults for client schema', () => {
-      const schema = getCorrectionSchema(false)
-      const result = schema.safeParse({})
-
-      expect(result.success).toBe(true)
-      expect((result.data! as CorrectionFormSchema).completingParty).toMatchObject({
-        firstName: '',
-        middleName: '',
-        lastName: ''
-      })
-    })
-
-    it('should include mailing address defaults for completing party', () => {
-      const schema = getCorrectionSchema(false)
-      const result = schema.safeParse({})
-
-      expect(result.success).toBe(true)
-      expect((result.data! as CorrectionFormSchema).completingParty!.mailingAddress).toMatchObject({
-        street: '',
-        city: '',
-        region: '',
-        postalCode: '',
-        country: 'CA'
-      })
     })
   })
 

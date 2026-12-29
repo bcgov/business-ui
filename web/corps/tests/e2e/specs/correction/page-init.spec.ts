@@ -122,6 +122,9 @@ test.describe('Correction - Page init', () => {
 
       // Should be on step 2 — review section visible
       await expect(page.getByTestId('review-section')).toBeVisible({ timeout: 10000 })
+      // Page heading stays the same on step 2, the review section has its own heading
+      await expect(page.getByRole('heading', { name: 'Correction', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Review and Confirm', exact: true })).toBeVisible()
       // Correction comment section should be on step 2
       await expect(page.getByTestId('correction-comment-section')).toBeVisible()
       // Step 1 sections should be hidden
@@ -143,6 +146,8 @@ test.describe('Correction - Page init', () => {
       // Directors should be visible in review
       await expect(page.getByTestId('review-current-directors-section')).toBeVisible({ timeout: 10000 })
 
+      // Your Company is always displayed
+      await expect(page.getByTestId('review-your-company-section')).toBeVisible()
       // Offices and share structure should NOT be visible (no changes made)
       await expect(page.getByTestId('review-office-addresses-section')).not.toBeVisible()
       await expect(page.getByTestId('review-share-structure-section')).not.toBeVisible()
@@ -151,7 +156,7 @@ test.describe('Correction - Page init', () => {
       await expect(page.getByTestId('review-custodians-section')).not.toBeVisible()
     })
 
-    test('should show completing party on step 2 for client corrections', async ({ page }) => {
+    test('should show one completing authorization section on step 2 for client corrections', async ({ page }) => {
       await setupCorrectionPage(page, identifier, filingId, CRCTN, 'STAFF', 'CLIENT')
       await navigateToCorrectionPage(page, identifier, filingId)
       await page.waitForLoadState('networkidle')
@@ -163,10 +168,13 @@ test.describe('Correction - Page init', () => {
 
       await page.getByRole('button', { name: 'Review and Confirm' }).click()
 
-      // Completing party and certify should be visible for client corrections
-      await expect(page.getByTestId('completing-party-section')).toBeVisible({ timeout: 10000 })
+      // Certify and Completing Authorization cards, titled inside the card and not numbered
+      await expect(page.getByRole('heading', { name: 'Certify', exact: true })).toBeVisible({ timeout: 10000 })
       await expect(page.getByTestId('certify-section')).toBeVisible()
-      // Confirm authorization should be visible for corp legal types
+      await expect(page.getByTestId('certify-section')).toContainText('Certify Confirmation')
+      await expect(page.getByRole('heading', { name: 'Completing Authorization', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: /^\d\. (Certify|Authorization)$/ })).toHaveCount(0)
+      await expect(page.getByRole('textbox', { name: 'Legal name of completing party' })).toBeVisible()
       await expect(page.getByTestId('confirm-authorization-section')).toBeVisible()
       // Staff payment is always present
       await expect(page.getByTestId('staff-payment-section')).toBeVisible()
@@ -186,8 +194,10 @@ test.describe('Correction - Page init', () => {
       await makeDirectorEdit(page, 'Corrected Unit')
       await page.getByRole('button', { name: 'Review and Confirm' }).click()
 
-      // Confirm authorization should be shown on step 2 for corp legal types
+      // Confirm authorization should be shown on step 2 for corp legal types, titled inside its card
       await expect(page.getByTestId('confirm-authorization-section')).toBeVisible({ timeout: 10000 })
+      await expect(page.getByRole('heading', { name: 'Authorization', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '4. Authorization', exact: true })).toHaveCount(0)
       await expect(
         page.getByTestId('confirm-authorization-section').getByRole('checkbox', {
           name: /i confirm that the information provided is correct/i

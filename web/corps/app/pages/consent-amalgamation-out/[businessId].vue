@@ -62,7 +62,6 @@ const { filingText, onError, submitFiling } = useFilingPage({
         v-model="store.formState.documentDelivery"
         data-testid="form-section-document-delivery"
         name="documentDelivery"
-        :order="2"
         :loading="initializing"
         :registered-office-email="businessStore.businessContact?.email"
       />
@@ -84,7 +83,6 @@ const { filingText, onError, submitFiling } = useFilingPage({
         data-testid="form-section-authorization"
         :entity-type="getCorpFullDescription(businessStore.business?.legalType, businessStore.business?.legalType)"
         name="authorization"
-        :order="store.isStaff ? 3 : 4"
       />
 
       <!-- FUTURE: the staff court order section -->

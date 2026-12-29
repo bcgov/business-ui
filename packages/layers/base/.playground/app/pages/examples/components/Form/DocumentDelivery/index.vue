@@ -113,7 +113,6 @@ onMounted(async () => {
             ref="doc-delivery-ref"
             v-model="state.docDelivery"
             name="docDelivery"
-            order="X"
             :loading
             :registered-office-email="registeredOfficeEmail"
           />

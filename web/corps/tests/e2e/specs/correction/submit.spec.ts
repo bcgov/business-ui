@@ -200,13 +200,9 @@ test.describe('Correction - Filing Submit', () => {
       // Document delivery section should be visible
       await expect(page.getByTestId('document-delivery-section')).toBeVisible()
 
-      // Completing party section should be visible for client corrections
-      await expect(page.getByTestId('completing-party-section')).toBeVisible()
-
-      // Certify section should be visible for client corrections
+      // Certify, then the completing party name and authorization, should be visible for client corrections
       await expect(page.getByTestId('certify-section')).toBeVisible()
-
-      // Confirm authorization should be visible for corp legal types
+      await expect(page.getByTestId('completing-party-section')).toBeVisible()
       await expect(page.getByTestId('confirm-authorization-section')).toBeVisible()
 
       // Staff payment should be visible
@@ -218,48 +214,32 @@ test.describe('Correction - Filing Submit', () => {
       // Fill document delivery email
       await fillCompletingPartyEmail(page, 'correction-test@example.com')
 
-      // Fill completing party name fields
-      await page.getByTestId('completing-party-first-name').locator('input').fill('Test')
-      await page.getByTestId('completing-party-last-name').locator('input').fill('User')
-
-      // Fill completing party mailing address required fields
-      // Wrap in toPass() — country/region selects are flaky, must focus first (see fillAddressFields)
-      const cpSection = page.getByTestId('completing-party-section')
-      await expect(async () => {
-        // Country (required) — focus first to ensure select receives keyboard events
-        await cpSection.getByTestId('completing-party-mailing-address-input-country').focus()
-        await cpSection.getByTestId('completing-party-mailing-address-input-country').click()
-        const countryList = page.getByRole('listbox')
-        await countryList.scrollIntoViewIfNeeded()
-        await expect(countryList).toBeVisible()
-        await page.keyboard.type('canada')
-        await page.keyboard.press('Enter')
-        await expect(countryList).not.toBeVisible()
-        // Street, City (required)
-        await cpSection.getByTestId('completing-party-mailing-address-input-street').fill('123 Test St')
-        await cpSection.getByTestId('completing-party-mailing-address-input-city').fill('Victoria')
-        // Province (required when country is CA) — focus first like country
-        await cpSection.getByTestId('completing-party-mailing-address-input-region').focus()
-        await cpSection.getByTestId('completing-party-mailing-address-input-region').click()
-        const regionList = page.getByRole('listbox')
-        await regionList.scrollIntoViewIfNeeded()
-        await expect(regionList).toBeVisible()
-        await page.keyboard.type('British Columbia')
-        await page.keyboard.press('Enter')
-        await expect(regionList).not.toBeVisible()
-        // Postal code (required when country is CA)
-        await cpSection.getByTestId('completing-party-mailing-address-input-postalCode').fill('V8V 1A1')
-      }).toPass({ timeout: 15000 })
-
-      // Fill certify: checkbox is required by the updated certify component
-      const certifySection = page.getByTestId('certify-section')
-      await certifySection.getByRole('checkbox', { name: /certify/i }).check({ force: true })
-
-      // Fill confirm authorization
-      await fillConfirmAuthorization(page)
-
       // Select staff payment option
       await page.getByRole('radio', { name: 'No Fee' }).click()
+
+      // Certify is required, and its checkbox text keeps its colour when in error
+      const certifySection = page.getByTestId('certify-section')
+      const certifyText = certifySection.getByText('I certify that the information provided is correct')
+      const certifyTextColour = await certifyText.evaluate(el => getComputedStyle(el).color)
+      await page.getByRole('button', { name: 'File Now' }).click()
+      await expect(certifySection).toContainText('Check this box to continue')
+      await expect(certifyText).toHaveCSS('color', certifyTextColour)
+
+      // Certify for the client
+      await certifySection.getByRole('checkbox', { name: /certify/i }).check({ force: true })
+
+      // The completing party name is required
+      await page.getByTestId('confirm-authorization-section').getByRole('checkbox', {
+        name: /^\[Completing Party\] confirms that the information provided is correct/
+      }).click()
+      await page.getByRole('button', { name: 'File Now' }).click()
+      await expect(page.getByTestId('completing-party-section')).toContainText(
+        'Please enter the full legal name of the completing party'
+      )
+
+      // Fill the completing party name, the checkbox label follows it
+      await page.getByRole('textbox', { name: 'Legal name of completing party' }).fill(' Jane Smith ')
+      await expect(page.getByRole('checkbox', { name: /^Jane Smith confirms/ })).toBeChecked()
 
       // Submit and verify redirect (confirms form validation passed and PUT was sent)
       const submitRequest = page.waitForRequest(
@@ -267,7 +247,9 @@ test.describe('Correction - Filing Submit', () => {
         { timeout: 10000 }
       )
       await page.getByRole('button', { name: 'File Now' }).click()
-      await submitRequest
+      const { header } = (await submitRequest).postDataJSON().filing
+      expect(header.certifiedBy).toBe('Jane Smith')
+      expect(header.authorizationReceived).toBe(true)
 
       // Should redirect to dashboard
       await page.waitForURL(

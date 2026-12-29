@@ -46,14 +46,6 @@ useHead({
   title: t('page.correction.title')
 })
 
-/** Display name of the original filing being corrected */
-const originalFilingName = computed(() => {
-  if (!store.correctedFilingType || store.correctedFilingType === FilingType.UNKNOWN) {
-    return ''
-  }
-  return getFilingName(store.correctedFilingType) ?? store.correctedFilingType
-})
-
 function reviewAndConfirm() {
   setBtnCtrlAlert(undefined)
   if (triggerActiveSubFormAlerts()) {
@@ -161,7 +153,7 @@ const { currentStep, nextStep } = useFilingPageWatcher({
       <ConnectI18nHelper
         as="p"
         translation-path="page.correction.desc"
-        :filing-type="originalFilingName"
+        :filing-type="store.correctedFilingName"
         :filing-date="store.correctedFilingDateDisplay"
       />
     </div>

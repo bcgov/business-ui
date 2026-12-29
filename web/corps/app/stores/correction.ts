@@ -59,6 +59,14 @@ export const useCorrectionStore = defineStore('correction-store', () => {
     return correctedFilingDate.value ? toReadableDate(correctedFilingDate.value) : undefined
   })
 
+  /** Display name of the filing being corrected, e.g. "Change of Directors" */
+  const correctedFilingName = computed(() => {
+    if (!correctedFilingType.value || correctedFilingType.value === FilingType.UNKNOWN) {
+      return ''
+    }
+    return getFilingName(correctedFilingType.value) ?? correctedFilingType.value
+  })
+
   /** Whether the current user is staff (all correction filers are staff) */
   const isStaff = useIsStaff()
 
@@ -189,21 +197,6 @@ export const useCorrectionStore = defineStore('correction-store', () => {
       formState.courtOrder = formatCourtOrderUi(draft.courtOrder)
     }
 
-    // Completing party (client corrections only) — read from relationships (new format)
-    // The draft may contain multiple relationships with a "Completing Party" role:
-    // one from the original filing (e.g. an incorporator who was also the completing party)
-    // and one ADDED during this correction. We want the ADDED one.
-    const draftAllRelationships = draft?.relationships as BusinessRelationship[] | undefined
-    if (draftAllRelationships && formState.completingParty) {
-      const cpRelationship = draftAllRelationships.find(
-        r => r.roles?.some(role => role.roleType === RoleType.COMPLETING_PARTY)
-          && r.actions?.includes(ActionType.ADDED)
-      )
-      if (cpRelationship) {
-        Object.assign(formState.completingParty, formatCompletingPartyRelationshipUi(cpRelationship))
-      }
-    }
-
     if (directorData) {
       directors.value = directorData
     }
@@ -287,7 +280,7 @@ export const useCorrectionStore = defineStore('correction-store', () => {
    */
   async function submit(isSubmission: boolean) {
     // Parties — formatted as relationships (with `entity`), matching transition store pattern
-    // All party types (directors, receivers, liquidators, custodians, completing party) are combined in one array
+    // All party types (directors, receivers, liquidators, custodians) are combined in one array
     // Only parties with changes are included - the API expects only what was corrected
     // (e.g. a voluntary dissolution correction must not send the unchanged directors)
     const relationships = [
@@ -298,12 +291,6 @@ export const useCorrectionStore = defineStore('correction-store', () => {
     ]
       .filter(entry => entry.new.actions.length > 0)
       .map(entry => formatRelationshipApi(entry.new))
-      .concat(
-        // Completing party (client corrections) — submitted as a relationship
-        formState.completingParty?.lastName
-          ? [formatCompletingPartyRelationshipApi(formState.completingParty)]
-          : []
-      )
 
     const correctionPayload: CorrectionPayload = {
       comment: formState.comment?.detail ?? '',
@@ -368,6 +355,13 @@ export const useCorrectionStore = defineStore('correction-store', () => {
     )
 
     const header = filingPayload.filing.header as Record<string, unknown>
+
+    // client corrections - the completing party entered by staff is the certifier
+    const completingParty = formState.authorization?.completingParty?.trim()
+    if (!isStaffCorrectionType.value && completingParty) {
+      header.certifiedBy = completingParty
+    }
+
     // remove certifiedBy and authorizationReceived from header if not a submission (i.e. if saving as draft)
     if (!isSubmission) {
       delete header.certifiedBy
@@ -428,6 +422,7 @@ export const useCorrectionStore = defineStore('correction-store', () => {
     correctedFilingType,
     correctedFilingDate,
     correctedFilingDateDisplay,
+    correctedFilingName,
     correctionType,
     isStaffCorrectionType,
     correctedFilingSubType,
