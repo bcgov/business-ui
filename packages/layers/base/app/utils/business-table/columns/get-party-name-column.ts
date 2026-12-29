@@ -5,7 +5,8 @@ import { CEASED_CLASS, DELETED_CLASS } from './constants'
 export function getPartyNameColumn<T extends { name: PartyNameSchema, roles: PartyRoleSchema, actions: ActionType[] }>(
   metaOption: TableColumnMetaOption = 'first',
   badgeLabelOverrides?: Partial<Record<ActionType, string>>,
-  showFormerName = true
+  showFormerName = true,
+  asOfDate?: string
 ): TableBusinessColumn<T> {
   const t = useNuxtApp().$i18n.t
   const meta = getColumnMeta<T>(metaOption)
@@ -17,7 +18,7 @@ export function getPartyNameColumn<T extends { name: PartyNameSchema, roles: Par
     cell: ({ row }) => {
       const badges = getTableBadges(row, badgeLabelOverrides)
       // flag parties whose roles have all ceased (a removed party already has its own badge)
-      const isCeased = getIsRowCeased(row)
+      const isCeased = getIsRowCeased(row, asOfDate)
       if (isCeased) {
         badges.unshift({ label: t('badge.ceased'), class: 'bg-shade-secondary text-neutral-highlighted' })
       }

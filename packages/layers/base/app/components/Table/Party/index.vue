@@ -5,7 +5,9 @@ const {
   data,
   columns = ['name', 'mailing', 'delivery', 'actions'],
   labelOverrides,
-  showFormerName = true
+  showFormerName = true,
+  asOfDate,
+  getAllowedActions
 } = defineProps<{
   data?: TableBusinessState<T>[]
   loading?: boolean
@@ -20,13 +22,16 @@ const {
     messageId: string
     targetId: string
   }
+  asOfDate?: string
+  getAllowedActions?: (row: TableBusinessRow<T>) => ManageAllowedAction[]
 }>()
 
 const partyColumns = computed(() => getPartyTableColumns<T>(
   columns,
   labelOverrides?.badges,
   showFormerName,
-  labelOverrides?.invalidAddress
+  labelOverrides?.invalidAddress,
+  asOfDate
 ))
 const expanded = defineModel<ExpandedState | undefined>('expanded', { required: true })
 
@@ -80,6 +85,7 @@ watch(
     :label-overrides="labelOverrides"
     :task-guard-config
     :get-row-id="(row: TableBusinessState<T>) => row.new.id"
+    :get-allowed-actions="getAllowedActions"
   >
     <template #expanded="{ row }">
       <div class="py-4 sm:py-7.5">

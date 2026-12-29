@@ -20,7 +20,7 @@ tableState.value = parties
 const activeParty = ref<ActivePartySchema | undefined>(undefined)
 const loading = ref(false)
 
-const directorChangeProps = getDirectorChangeManagePartiesProps()
+const directorChangeProps = getDirectorChangeManagePartiesProps(false, getToday())
 
 // coop config - min 3 directors, BC + Canadian residency soft warnings
 const warning = computed(() => getDirectorWarning(tableState.value, {

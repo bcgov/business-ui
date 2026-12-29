@@ -4,11 +4,12 @@ import { CEASED_CLASS, DELETED_CLASS } from './constants'
 
 function formatDate(date: string): string | undefined {
   const dt = DateTime.fromISO(date, { zone: 'America/Vancouver' })
-  return dt.isValid ? dt.toFormat('DDD') : undefined
+  return dt.isValid ? dt.toFormat('LLL d, yyyy') : undefined
 }
 
 export function getEffectiveDatesColumn<T extends { roles: PartyRoleSchema, actions: ActionType[] }>(
-  metaOption: TableColumnMetaOption = 'default'
+  metaOption: TableColumnMetaOption = 'default',
+  asOfDate?: string
 ): TableBusinessColumn<T> {
   const t = useNuxtApp().$i18n.t
   const meta = getColumnMeta<T>(metaOption)
@@ -20,7 +21,7 @@ export function getEffectiveDatesColumn<T extends { roles: PartyRoleSchema, acti
     cell: ({ row }) => {
       const isRemoved = getIsRowRemoved(row)
       const defaultClass = 'min-w-40 max-w-40 overflow-clip'
-      const isCeased = getIsRowCeased(row)
+      const isCeased = getIsRowCeased(row, asOfDate)
       const cellClass = [defaultClass, isRemoved ? DELETED_CLASS : '', isCeased ? CEASED_CLASS : '']
 
       // FUTURE: handle multiple roles/dates?

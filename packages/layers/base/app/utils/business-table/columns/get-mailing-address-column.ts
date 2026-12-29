@@ -4,7 +4,8 @@ import { CEASED_CLASS, DELETED_CLASS } from './constants'
 
 export function getMailingAddressColumn<T extends { address: AddressSchema, actions: ActionType[] }>(
   metaOption: TableColumnMetaOption = 'default',
-  invalidAddressLabel?: string
+  invalidAddressLabel?: string,
+  asOfDate?: string
 ): TableBusinessColumn<T> {
   const t = useNuxtApp().$i18n.t
   const meta = getColumnMeta<T>(metaOption)
@@ -22,7 +23,7 @@ export function getMailingAddressColumn<T extends { address: AddressSchema, acti
         {
           data: row.original.new.address,
           invalidLabel: invalidAddressLabel,
-          class: [defaultClass, isRemoved ? DELETED_CLASS : '', getIsRowCeased(row) ? CEASED_CLASS : '']
+          class: [defaultClass, isRemoved ? DELETED_CLASS : '', getIsRowCeased(row, asOfDate) ? CEASED_CLASS : '']
         },
         () => []
       )

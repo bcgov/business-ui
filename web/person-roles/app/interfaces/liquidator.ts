@@ -8,6 +8,7 @@ export interface LiquidatorPayload extends FilingPayloadData {
     }
   }
   changeOfLiquidatorsDate?: string // yyyy-mm-dd
+  liquidationReportYear?: number // liquidationReport only
 }
 
 export interface ChangeOfLiquidators {

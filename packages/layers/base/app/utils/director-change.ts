@@ -8,7 +8,7 @@ import { formatRelationshipApi } from '#business/app/utils/formatters/format-par
 /**
  * Structural ManageParties props shared by director-change filings.
  */
-export function getDirectorChangeManagePartiesProps(requireFirstName = false) {
+export function getDirectorChangeManagePartiesProps(requireFirstName = false, effectiveDate?: IsoDatePacific | '') {
   return {
     roleType: RoleTypeUi.DIRECTOR,
     columnsToDisplay: ['name', 'mailing', 'delivery', 'effectiveDates', 'actions'] as TablePartyColumnName[],
@@ -19,6 +19,8 @@ export function getDirectorChangeManagePartiesProps(requireFirstName = false) {
       ManageAllowedAction.ADDRESS_CHANGE
     ],
     partyFormProps: {
+      hideEffectiveDate: true,
+      defaultEffectiveDate: effectiveDate,
       partyNameProps: {
         allowBusinessName: false,
         requireNameChangeConfirmation: true,

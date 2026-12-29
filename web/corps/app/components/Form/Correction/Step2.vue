@@ -88,6 +88,8 @@ function onError(event: FormErrorEvent) {
       <!-- Directors (readonly, only if changed) -->
       <ManageParties
         v-if="hasDirectorChange"
+        :show-ceased-tab="true"
+        :show-ceased-tab-when-empty="true"
         :loading="store.initializing"
         :empty-text="$t('label.noDirectors')"
         :table-title="$t('label.directors')"
@@ -101,6 +103,8 @@ function onError(event: FormErrorEvent) {
       <!-- Receivers (readonly, only if changed) -->
       <ManageParties
         v-if="hasReceiverChange"
+        :show-ceased-tab="true"
+        :show-ceased-tab-when-empty="true"
         :loading="store.initializing"
         :empty-text="$t('label.noReceivers')"
         :table-title="$t('label.receivers')"
@@ -115,6 +119,8 @@ function onError(event: FormErrorEvent) {
       <ManageParties
         v-if="hasLiquidatorChange"
         state-key="manage-liquidators"
+        :show-ceased-tab="true"
+        :show-ceased-tab-when-empty="true"
         :loading="store.initializing"
         :empty-text="$t('label.noLiquidators')"
         :table-title="$t('label.liquidators')"
@@ -128,6 +134,8 @@ function onError(event: FormErrorEvent) {
       <ManageParties
         v-if="hasCustodianChange"
         state-key="manage-custodians"
+        :show-ceased-tab="true"
+        :show-ceased-tab-when-empty="true"
         :loading="store.initializing"
         :empty-text="$t('label.noCustodians')"
         :table-title="$t('label.custodians')"
