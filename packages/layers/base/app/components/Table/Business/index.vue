@@ -21,6 +21,7 @@ const props = defineProps<{
   getCustomDropdownItems?: (row: TableBusinessRow<T>) => DropdownMenuItem[]
   hideActionsWhen?: (row: TableBusinessRow<T>) => boolean
   hideRemove?: boolean
+  getAllowedActions?: (row: TableBusinessRow<T>) => ManageAllowedAction[]
 }>()
 
 defineEmits<{
@@ -88,7 +89,7 @@ const tableUi = computed(() => {
       <TableColumnActions
         v-if="(row.depth === 0 || !getIsRowRemoved(row.getParentRow())) && !hideActionsWhen?.(row)"
         :row
-        :allowed-actions="allowedActions"
+        :allowed-actions="getAllowedActions?.(row) ?? allowedActions"
         :prevent-actions="preventActions"
         :label-overrides="labelOverrides"
         :get-custom-dropdown-items="getCustomDropdownItems"

@@ -32,7 +32,13 @@ const showLiqRecordsOffice = computed(() => (
   || (LiquidateType.APPOINT && !business.value?.inLiquidation)
 ))
 const isReport = filingSubType === LiquidateType.REPORT
-const { dashboardUrl, breadcrumbs } = useFilingNavigation(t(`page.${FILING_TYPE}.${filingSubType}.h1`))
+store.lrYear = isReport ? Number(route.query.year) || undefined : undefined
+
+const filingTitle = computed(() => store.lrYear
+  ? t(`page.${FILING_TYPE}.${filingSubType}.h1WithYear`, { year: store.lrYear })
+  : t(`page.${FILING_TYPE}.${filingSubType}.h1`)
+)
+const { dashboardUrl, breadcrumbs } = useFilingNavigation(filingTitle)
 const formRef = useTemplateRef<Form<LiquidatorFormSchema>>('liquidator-filing')
 const staffPayFormRef = useTemplateRef<StaffPaymentFieldsetRef>('staff-pay-ref')
 
@@ -241,7 +247,7 @@ onMounted(() => {
     >
       <div class="space-y-1">
         <h1 id="filing-title">
-          {{ $t(`page.${FILING_TYPE}.${filingSubType}.h1`) }}
+          {{ filingTitle }}
         </h1>
         <p>{{ $t(`page.${FILING_TYPE}.${filingSubType}.desc`) }}</p>
       </div>
@@ -316,7 +322,6 @@ onMounted(() => {
       </div>
 
       <FormCourtOrderPoa
-        v-if="filingSubType !== LiquidateType.REPORT"
         ref="court-order-poa-ref"
         v-model="store.formState.courtOrder"
         data-testid="court-order-section"
@@ -325,10 +330,19 @@ onMounted(() => {
         :order="showLiqRecordsOffice ? 3 : 2"
       />
 
+      <FormConfirmAuthorization
+        v-if="isReport"
+        v-model="store.formState.authorization"
+        data-testid="form-section-authorization"
+        :entity-type="getCorpFullDescription(business?.legalType, business?.legalType)"
+        name="authorization"
+        :order="4"
+      />
+
       <StaffPaymentFieldset
         ref="staff-pay-ref"
         v-model="store.formState.staffPayment"
-        :order="isReport ? 3 : showLiqRecordsOffice ? 4 : 3"
+        :order="isReport ? 5 : showLiqRecordsOffice ? 4 : 3"
         :initializing="store.initializing"
       />
     </UForm>

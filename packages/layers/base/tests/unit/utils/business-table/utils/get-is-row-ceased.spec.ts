@@ -27,4 +27,27 @@ describe('getIsRowCeased', () => {
     expect(getIsRowCeased({ original: { new: { actions: [] } } } as any)).toBe(false)
     expect(getIsRowCeased(undefined)).toBe(false)
   })
+
+  it('is false when a role cessation date is after the as-of date', () => {
+    expect(getIsRowCeased(getRow(['2026-12-23']), '2026-12-22')).toBe(false)
+  })
+
+  it('is true when every role cessation date is on or before the as-of date', () => {
+    expect(getIsRowCeased(getRow(['2026-12-21', '2026-12-22']), '2026-12-22')).toBe(true)
+  })
+
+  it('is true when a role cessation date is equal to the as-of date', () => {
+    expect(getIsRowCeased(getRow(['2026-12-22']), '2026-12-22')).toBe(true)
+  })
+
+  it('is false when at least one role cessation date is after the as-of date', () => {
+    expect(getIsRowCeased(getRow(['2026-12-21', '2026-12-23']), '2026-12-22')).toBe(false)
+  })
+
+  it('is false for removed rows when an as-of date is supplied', () => {
+    expect(getIsRowCeased(
+      getRow(['2026-12-21'], [ActionType.REMOVED]),
+      '2026-12-22'
+    )).toBe(false)
+  })
 })

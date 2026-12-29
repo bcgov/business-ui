@@ -56,6 +56,8 @@ export interface DashboardTodo {
   hasError: boolean
   key: string
   latestReviewComment?: string
+  /** the year of a liquidation report to file */
+  liquidationReportYear?: number
   /** the one item of the button's drop-down */
   menu?: TodoButton
   name?: FilingType

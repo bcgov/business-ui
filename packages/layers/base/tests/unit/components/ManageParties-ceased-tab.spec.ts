@@ -41,7 +41,16 @@ mockNuxtImport('useConnectButtonControl', () => () => ({ setAlertText: vi.fn() }
 
 const TablePartyStub = defineComponent({
   name: 'TableParty',
-  props: { expanded: Object, data: Array, emptyText: String, allowedActions: Array, showFormerName: Boolean },
+  props: {
+    expanded: Object,
+    data: Array,
+    emptyText: String,
+    allowedActions: Array,
+    showFormerName: {
+      type: Boolean,
+      default: true
+    }
+  },
   template: '<div />'
 })
 
@@ -84,7 +93,7 @@ describe('ManageParties - ceased tab', () => {
   })
 
   it('shows the tabs and only the active parties by default', async () => {
-    const wrapper = await mountManageParties()
+    const wrapper = await mountManageParties({ showCeasedTab: true })
 
     expect(wrapper.find('[data-testid="parties-tabs"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="parties-tab-active"]').text()).toContain('Directors')
@@ -93,13 +102,50 @@ describe('ManageParties - ceased tab', () => {
   })
 
   it('shows only the ceased parties when the ceased tab is selected', async () => {
-    const wrapper = await mountManageParties()
+    const wrapper = await mountManageParties({ showCeasedTab: true })
 
     await wrapper.find('[data-testid="parties-tab-ceased"]').trigger('click')
 
     expect(wrapper.find('[data-testid="parties-tab-ceased"]').attributes('aria-selected')).toBe('true')
     expect(getTableNames(wrapper)).toEqual(['CEASED'])
     expect(wrapper.findComponent(TablePartyStub).props('emptyText')).toBe('No Ceased Directors')
+  })
+
+  it('shows the ceased tab when enabled even when there are no ceased parties', async () => {
+    tableState.value = [
+      party('ACTIVE', RoleTypeUi.DIRECTOR),
+      party('ACTIVE2', RoleTypeUi.DIRECTOR)
+    ]
+
+    const wrapper = await mountManageParties({
+      showCeasedTab: true,
+      showCeasedTabWhenEmpty: true
+    })
+
+    expect(wrapper.find('[data-testid="parties-tabs"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="parties-tab-ceased"]').exists()).toBe(true)
+    expect(getTableNames(wrapper)).toEqual(['ACTIVE', 'ACTIVE2'])
+
+    await wrapper.find('[data-testid="parties-tab-ceased"]').trigger('click')
+
+    expect(wrapper.find('[data-testid="parties-tab-ceased"]').attributes('aria-selected')).toBe('true')
+    expect(getTableNames(wrapper)).toEqual([])
+    expect(wrapper.findComponent(TablePartyStub).props('emptyText')).toBe('No Ceased Directors')
+  })
+
+  it('hides the ceased tab when there are no ceased parties and showCeasedTabWhenEmpty is not enabled', async () => {
+    tableState.value = [
+      party('ACTIVE', RoleTypeUi.DIRECTOR),
+      party('ACTIVE2', RoleTypeUi.DIRECTOR)
+    ]
+
+    const wrapper = await mountManageParties({
+      variant: 'readonly',
+      showCeasedTab: true
+    })
+
+    expect(wrapper.find('[data-testid="parties-tabs"]').exists()).toBe(false)
+    expect(getTableNames(wrapper)).toEqual(['ACTIVE', 'ACTIVE2'])
   })
 
   it('only allows correcting a ceased party (no add, remove or role change)', async () => {
@@ -109,7 +155,7 @@ describe('ManageParties - ceased tab', () => {
       ManageAllowedAction.ROLE_CHANGE,
       ManageAllowedAction.REMOVE
     ]
-    const wrapper = await mountManageParties({ allowedActions })
+    const wrapper = await mountManageParties({ showCeasedTab: true, allowedActions })
     expect(wrapper.findComponent(TablePartyStub).props('allowedActions')).toEqual(allowedActions)
 
     await wrapper.find('[data-testid="parties-tab-ceased"]').trigger('click')
@@ -118,7 +164,7 @@ describe('ManageParties - ceased tab', () => {
   })
 
   it('passes the displayed row straight to the composable (rows are matched by id)', async () => {
-    const wrapper = await mountManageParties()
+    const wrapper = await mountManageParties({ showCeasedTab: true })
     const table = wrapper.findComponent(TablePartyStub)
 
     // ACTIVE2 is index 1 in the active tab but index 2 in the table state
@@ -133,7 +179,10 @@ describe('ManageParties - ceased tab', () => {
   })
 
   it('does not switch tabs while a party form is open', async () => {
-    const wrapper = await mountManageParties({ activeSubject: { name: {}, roles: [] } })
+    const wrapper = await mountManageParties({
+      showCeasedTab: true,
+      activeSubject: { name: {}, roles: [] }
+    })
 
     await wrapper.find('[data-testid="parties-tab-ceased"]').trigger('click')
 
@@ -166,7 +215,7 @@ describe('ManageParties - former name', () => {
     tableState.value = [party('ACTIVE', RoleTypeUi.DIRECTOR)]
   })
 
-  it('shows the former name in the table by default (an absent boolean prop must not become false)', async () => {
+  it('defaults to showing the former name when the prop is absent', async () => {
     const wrapper = await mountManageParties()
 
     expect(wrapper.findComponent(TablePartyStub).props('showFormerName')).toBe(true)

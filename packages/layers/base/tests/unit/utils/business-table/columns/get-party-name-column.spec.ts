@@ -280,6 +280,46 @@ describe('getPartyNameColumn', () => {
     expect(cell.props.iconClass).toBe('opacity-55')
   })
 
+  it('does not add a CEASED badge when the cessation date is after the as-of date', () => {
+    const row = {
+      original: {
+        new: {
+          name: { partyType: PartyType.PERSON, firstName: 'John', middleName: '', lastName: 'Doe' },
+          roles: [{ roleType: RoleTypeUi.DIRECTOR, appointmentDate: '2020-12-22', cessationDate: '2026-12-23' }],
+          actions: []
+        }
+      }
+    }
+
+    const column = getPartyNameColumn('first', undefined, true, '2026-12-22') as any
+    mockGetIsRowRemoved.mockReturnValue(false)
+    mockGetTableBadges.mockReturnValue([])
+
+    const cell = column.cell({ row })
+
+    expect(cell.props.badges).toEqual([])
+  })
+
+  it('adds a CEASED badge when the cessation date is on the as-of date', () => {
+    const row = {
+      original: {
+        new: {
+          name: { partyType: PartyType.PERSON, firstName: 'John', middleName: '', lastName: 'Doe' },
+          roles: [{ roleType: RoleTypeUi.DIRECTOR, appointmentDate: '2020-12-22', cessationDate: '2026-12-22' }],
+          actions: []
+        }
+      }
+    }
+
+    const column = getPartyNameColumn('first', undefined, true, '2026-12-22') as any
+    mockGetIsRowRemoved.mockReturnValue(false)
+    mockGetTableBadges.mockReturnValue([])
+
+    const cell = column.cell({ row })
+
+    expect(cell.props.badges).toEqual([expect.objectContaining({ label: 'CEASED' })])
+  })
+
   it('does not add a CEASED badge for active or removed parties', () => {
     const column = getPartyNameColumn() as any
     const getRow = (cessationDate: string | null, actions: ActionType[]) => ({

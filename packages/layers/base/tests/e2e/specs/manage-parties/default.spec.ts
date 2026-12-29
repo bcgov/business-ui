@@ -23,7 +23,7 @@ test.describe('ManageParties', () => {
     await expect(columns[1]!).toContainText('5-14505 Boul De Pierrefonds,')
     await expect(columns[2]!).toHaveText('Same as Mailing Address')
     await expect(columns[3]!).toContainText('Director')
-    await expect(columns[4]!).toContainText('August 16, 2023 to current')
+    await expect(columns[4]!).toContainText('Aug 16, 2023 to current')
     await expect(columns[5]!).toContainText('Change')
   })
 
@@ -150,7 +150,7 @@ test.describe('ManageParties', () => {
     const manageParties = page.getByTestId('manage-parties').first()
     await manageParties.getByTestId('parties-tab-ceased').click()
     const ceasedRow = manageParties.getByRole('table').locator('tbody').getByRole('row')
-      .filter({ hasText: 'Ceased Director' }).first()
+      .filter({ hasText: 'CEASED DIRECTOR' }).first()
     await ceasedRow.getByRole('button', { name: 'correct' }).click()
 
     const partyDetailsForm = page.getByTestId('party-details-form')
@@ -160,5 +160,38 @@ test.describe('ManageParties', () => {
     await expect(partyDetailsForm.getByTestId('party-role-options')).not.toBeVisible()
 
     await selectCancel(page)
+  })
+
+  test('Should show the Ceased tab in the Change of Directors Review', async ({ page }) => {
+    await page.goto('./en-CA/examples/components/Manage/Parties/with-ceased-director')
+    await page.waitForLoadState('networkidle')
+
+    const manageParties = page.getByTestId('manage-parties').nth(2)
+
+    await expect(manageParties).toBeVisible()
+    await expect(manageParties.getByTestId('parties-tab-active')).toBeVisible()
+    await expect(manageParties.getByTestId('parties-tab-ceased')).toBeVisible()
+
+    await manageParties.getByTestId('parties-tab-ceased').click()
+
+    await expect(
+      manageParties.getByRole('table').locator('tbody').getByRole('row')
+    ).toContainText(/Ceased Director/i)
+  })
+
+  test('Should show an empty Ceased tab when enabled and there are no ceased directors', async ({ page }) => {
+    await page.goto('./en-CA/examples/components/Manage/Parties/with-ceased-director')
+    await page.waitForLoadState('networkidle')
+
+    const manageParties = page.getByTestId('manage-parties').nth(1)
+
+    await expect(manageParties).toBeVisible()
+    await expect(manageParties.getByTestId('parties-tab-active')).toBeVisible()
+    await expect(manageParties.getByTestId('parties-tab-ceased')).toBeVisible()
+
+    await manageParties.getByTestId('parties-tab-ceased').click()
+
+    const emptyState = manageParties.getByRole('table').locator('tbody')
+    await expect(emptyState).toContainText('No Ceased Directors')
   })
 })

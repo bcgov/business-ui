@@ -397,4 +397,62 @@ describe('useFilingModals', () => {
       })
     })
   })
+
+  describe('openResetDirectorListModal', () => {
+    it('should open the base modal with the correct title, description, and buttons', async () => {
+      const { openResetDirectorListModal } = useFilingModals()
+      const onReset = vi.fn().mockResolvedValue(undefined)
+      const onCancel = vi.fn()
+
+      await openResetDirectorListModal(onReset, onCancel)
+
+      expect(mockBaseModalOpen).toHaveBeenCalledOnce()
+      expect(mockErrorModalOpen).not.toHaveBeenCalled()
+
+      const callArgs = mockBaseModalOpen.mock.calls[0]![0]
+      expect(callArgs.title).toBeDefined()
+      expect(callArgs.description).toBeDefined()
+      expect(callArgs.dismissible).toBe(false)
+      expect(callArgs.buttons).toHaveLength(2)
+      expect(callArgs.buttons[0]).toEqual(expect.objectContaining({
+        label: 'Cancel',
+        variant: 'outline',
+        size: 'xl',
+        shouldClose: true
+      }))
+      expect(callArgs.buttons[1]).toEqual(expect.objectContaining({
+        label: 'Reset Directors',
+        size: 'xl',
+        shouldClose: true
+      }))
+    })
+
+    it('should call onCancel when the Cancel button is clicked', async () => {
+      const { openResetDirectorListModal } = useFilingModals()
+      const onReset = vi.fn().mockResolvedValue(undefined)
+      const onCancel = vi.fn()
+
+      await openResetDirectorListModal(onReset, onCancel)
+
+      const cancelButtonOnClick = mockBaseModalOpen.mock.calls[0]![0].buttons[0].onClick
+      await cancelButtonOnClick()
+
+      expect(onCancel).toHaveBeenCalledOnce()
+      expect(onReset).not.toHaveBeenCalled()
+    })
+
+    it('should call and await onReset when the Reset Directors button is clicked', async () => {
+      const { openResetDirectorListModal } = useFilingModals()
+      const onReset = vi.fn().mockResolvedValue(undefined)
+      const onCancel = vi.fn()
+
+      await openResetDirectorListModal(onReset, onCancel)
+
+      const resetButtonOnClick = mockBaseModalOpen.mock.calls[0]![0].buttons[1].onClick
+      await resetButtonOnClick()
+
+      expect(onReset).toHaveBeenCalledOnce()
+      expect(onCancel).not.toHaveBeenCalled()
+    })
+  })
 })

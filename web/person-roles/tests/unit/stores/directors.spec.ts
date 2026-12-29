@@ -26,6 +26,11 @@ mockNuxtImport('useFiling', async original => (await import('#test-mocks/filing-
 mockNuxtImport('useBusinessStore', async original =>
   (await import('#test-mocks/filing-store')).makeBusinessStoreMock(original))
 
+const mockGetBusinessParties = vi.fn()
+mockNuxtImport('useBusinessParty', () => () => ({
+  getBusinessParties: mockGetBusinessParties
+}))
+
 const mockGetFeatureFlag = vi.fn().mockResolvedValue('BC BEN CC ULC C CBEN CCC CUL CP')
 mockNuxtImport('useConnectLaunchDarkly', () => () => ({
   getFeatureFlag: mockGetFeatureFlag
@@ -102,6 +107,7 @@ describe('useDirectorsStore', () => {
     vi.clearAllMocks()
     resetFilingStoreMocks()
     mockGetFeatureFlag.mockResolvedValue('BC BEN CC ULC C CBEN CCC CUL CP')
+    mockGetBusinessParties.mockResolvedValue(undefined)
     setActivePinia(createPinia())
     window.history.replaceState({}, '', `/manage-directors/${corpsIdentifier}`)
     mockInitFiling.mockResolvedValue({ draftFiling: undefined, parties: undefined })
@@ -119,7 +125,7 @@ describe('useDirectorsStore', () => {
     expect(store.formState.folio).toEqual({ folioNumber: '' })
     expect(store.formState.staffPayment).toBeUndefined()
     expect(store.formState.activeParty).toBeUndefined()
-    expect(store.effectiveDate).toBe(getToday())
+    expect(store.effectiveDate).toBe('')
   })
 
   describe('init(businessId, draftId)', () => {
@@ -147,16 +153,16 @@ describe('useDirectorsStore', () => {
       })
     })
 
-    it('should keep the fetched directors in the manage parties table state', async () => {
+    it('should wait for an effective date before loading directors', async () => {
       const parties = [{ new: { id: '1' }, old: { id: '1' } }]
       mockInitFiling.mockResolvedValue({ draftFiling: undefined, parties })
 
       await store.init(corpsIdentifier)
 
-      expect(store.directors).toEqual(parties)
-      expect(tableState.value).toEqual(parties)
-      expect(store.initialDirectors).toEqual(parties)
-      expect(store.initialDirectors).not.toBe(store.directors)
+      expect(store.directors).toEqual([])
+      expect(tableState.value).toEqual([])
+      expect(store.initialDirectors).toEqual([])
+      expect(mockGetBusinessParties).not.toHaveBeenCalled()
     })
 
     it('should set the initial form state for change detection', async () => {
@@ -224,6 +230,68 @@ describe('useDirectorsStore', () => {
     })
   })
 
+  describe('loadDirectorsForDate(date)', () => {
+    it('should load directors for the selected effective date', async () => {
+      await store.init(corpsIdentifier)
+
+      const parties = [{ new: { id: '1' }, old: { id: '1' } }]
+      mockGetBusinessParties.mockResolvedValue(parties)
+
+      await store.loadDirectorsForDate('2026-07-01')
+
+      expect(mockGetBusinessParties).toHaveBeenCalledWith(
+        corpsIdentifier,
+        undefined,
+        RoleType.DIRECTOR,
+        false,
+        '2026-07-01',
+        true
+      )
+      expect(store.directors).toEqual(parties)
+      expect(store.initialDirectors).toEqual(parties)
+      expect(tableState.value).toEqual(parties)
+      expect(store.initialDirectors).not.toBe(store.directors)
+    })
+
+    it('should replace the existing directors when loading for a different date', async () => {
+      await store.init(corpsIdentifier)
+
+      const initialParties = [{ new: { id: '1' }, old: { id: '1' } }]
+      const updatedParties = [{ new: { id: '2' }, old: { id: '2' } }]
+
+      mockGetBusinessParties.mockResolvedValueOnce(initialParties)
+      await store.loadDirectorsForDate('2026-06-01')
+
+      mockGetBusinessParties.mockResolvedValueOnce(updatedParties)
+      await store.loadDirectorsForDate('2026-07-01')
+
+      expect(store.directors).toEqual(updatedParties)
+      expect(store.initialDirectors).toEqual(updatedParties)
+      expect(tableState.value).toEqual(updatedParties)
+    })
+  })
+
+  describe('clearDirectors()', () => {
+    it('should clear the directors and their initial state', async () => {
+      const parties = [{ new: { id: '1' }, old: { id: '1' } }]
+      mockGetBusinessParties.mockResolvedValue(parties)
+
+      await store.init(corpsIdentifier)
+      await store.loadDirectorsForDate('2026-07-01')
+
+      expect(store.directors).toEqual(parties)
+      expect(store.initialDirectors).toEqual(parties)
+      expect(tableState.value).toEqual(parties)
+
+      store.clearDirectors()
+
+      expect(store.directors).toEqual([])
+      expect(store.initialDirectors).toEqual([])
+      expect(tableState.value).toEqual([])
+      expect(store.loadingDirectors).toBe(false)
+    })
+  })
+
   describe('submit(isSubmission) - corps convention', () => {
     const getDraftPayload = () => mockSaveOrUpdateDraftFiling.mock.calls[0]![1]
     const getPostPayload = () => mockPostFiling.mock.calls[0]![1]
@@ -232,6 +300,7 @@ describe('useDirectorsStore', () => {
     async function initAndAuthorize() {
       await store.init(corpsIdentifier)
       store.formState.authorization!.isAuthorized = true
+      store.effectiveDate = '2026-12-22'
     }
 
     it('should send an empty relationships array and never a directors key', async () => {
@@ -251,7 +320,7 @@ describe('useDirectorsStore', () => {
 
       const header = getPostPayload().filing.header
       expect(header.name).toBe(FilingType.CHANGE_OF_DIRECTORS)
-      expect(header.effectiveDate).toBe(toApiDateTime(getToday()))
+      expect(header.effectiveDate).toBe(toApiDateTime('2026-12-22'))
       expect(header.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/)
     })
 
@@ -260,7 +329,7 @@ describe('useDirectorsStore', () => {
 
       await store.submit(false)
 
-      expect(getDraftPayload().filing.header.effectiveDate).toBe(toApiDateTime(getToday()))
+      expect(getDraftPayload().filing.header.effectiveDate).toBe(toApiDateTime('2026-12-22'))
       expect(getDraftPayload().filing.changeOfDirectors).toEqual({ relationships: [] })
     })
   })
@@ -284,6 +353,8 @@ describe('useDirectorsStore', () => {
     })
 
     it('should certify a saved draft too and never send authorizationReceived', async () => {
+      store.effectiveDate = '2026-07-01'
+
       await store.submit(false)
 
       const header = getDraftPayload().filing.header
@@ -296,10 +367,12 @@ describe('useDirectorsStore', () => {
     it('restores the corps schema defaults and clears the directors table', async () => {
       setMockBusiness(coopBusiness)
       mockInitFiling.mockResolvedValue({
-        draftFiling: buildCoopDraft({ header: { folioNumber: 'ABC-123' } }),
-        parties: [{ new: { id: '1' }, old: { id: '1' } }]
+        draftFiling: buildCoopDraft({ header: { folioNumber: 'ABC-123' } })
       })
+      mockGetBusinessParties.mockResolvedValue([{ new: { id: '1' }, old: { id: '1' } }])
+
       await store.init(coopIdentifier, String(DRAFT_FILING_ID))
+      await store.loadDirectorsForDate('2026-07-01')
       store.effectiveDate = '2026-07-01'
 
       store.$reset()
@@ -311,7 +384,8 @@ describe('useDirectorsStore', () => {
       expect(store.directors).toEqual([])
       expect(store.initialDirectors).toEqual([])
       expect(store.draftFilingState).toEqual({})
-      expect(store.effectiveDate).toBe(getToday())
+      expect(store.effectiveDate).toBe('')
+      expect(store.loadingDirectors).toBe(false)
     })
   })
 })

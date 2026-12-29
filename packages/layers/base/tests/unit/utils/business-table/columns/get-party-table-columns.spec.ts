@@ -50,17 +50,34 @@ describe('getPartyTableColumns', () => {
     ])
   })
 
-  it('should not show the former name by default', () => {
+  it('should show the former name by default', () => {
     getPartyTableColumns()
 
-    expect(getPartyNameColumn).toHaveBeenCalledWith('first', undefined, true)
+    expect(getPartyNameColumn).toHaveBeenCalledWith('first', undefined, true, undefined)
   })
 
   it('should pass a showFormerName opt-out through to the name column', () => {
     const badges = { [ActionType.NAME_CHANGED]: 'Corrected' }
     getPartyTableColumns(['name'], badges, false)
 
-    expect(getPartyNameColumn).toHaveBeenCalledWith('first', badges, false)
+    expect(getPartyNameColumn).toHaveBeenCalledWith('first', badges, false, undefined)
+  })
+
+  it('should pass the as-of date to the name column', () => {
+    getPartyTableColumns(['name'], undefined, true, undefined, '2026-12-22')
+
+    expect(getPartyNameColumn).toHaveBeenCalledWith(
+      'first',
+      undefined,
+      true,
+      '2026-12-22'
+    )
+  })
+
+  it('should pass the as-of date to the effective-dates column', () => {
+    getPartyTableColumns(['effectiveDates'], undefined, true, undefined, '2026-12-22')
+
+    expect(getEffectiveDatesColumn).toHaveBeenCalledWith('default', '2026-12-22')
   })
 
   it('should return custom column config and ordering', () => {
