@@ -138,7 +138,6 @@ function onActionPrevented() {
       :heading="{
         label: tableTitle,
         icon,
-        iconClass: SECTION_ICON_CLASS,
         ui: 'bg-shade-secondary px-4 py-3 sm:px-6 rounded-t-md text-base',
         level: sectionTitle ? 'h3' : 'h2'
       }"
