@@ -60,7 +60,7 @@ test.describe('Correction - Page init', () => {
       await navigateToCorrectionPage(page, identifier, filingId)
       await page.waitForLoadState('networkidle')
 
-      await assertCommonFilingElements(page, { title: 'Correction', heading: 'Correct Incorporation Application' })
+      await assertCommonFilingElements(page, { title: 'Correction' })
       await assertStep1Sections(page)
       // the mock is an Incorporation Application, which can't correct the Liquidation Records Office
       await assertOfficeRows(page, {
@@ -80,7 +80,7 @@ test.describe('Correction - Page init', () => {
       await navigateToCorrectionPage(page, identifier, filingId)
       await page.waitForLoadState('networkidle')
 
-      await assertCommonFilingElements(page, { title: 'Correction', heading: 'Correct Incorporation Application' })
+      await assertCommonFilingElements(page, { title: 'Correction' })
       await assertStep1Sections(page)
       // the mock is an Incorporation Application, which can't correct the Liquidation Records Office
       await assertOfficeRows(page, {
@@ -122,11 +122,9 @@ test.describe('Correction - Page init', () => {
 
       // Should be on step 2 — review section visible
       await expect(page.getByTestId('review-section')).toBeVisible({ timeout: 10000 })
-      // Step 2 heading names the filing being corrected
-      await expect(page.getByRole('heading', {
-        name: 'Review and Confirm Correct Incorporation Application',
-        exact: true
-      })).toBeVisible()
+      // Page heading stays the same on step 2, the review section has its own heading
+      await expect(page.getByRole('heading', { name: 'Correction', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Review and Confirm', exact: true })).toBeVisible()
       // Correction comment section should be on step 2
       await expect(page.getByTestId('correction-comment-section')).toBeVisible()
       // Step 1 sections should be hidden
@@ -148,8 +146,9 @@ test.describe('Correction - Page init', () => {
       // Directors should be visible in review
       await expect(page.getByTestId('review-current-directors-section')).toBeVisible({ timeout: 10000 })
 
-      // Your Company, offices and share structure should NOT be visible (no changes made)
-      await expect(page.getByTestId('review-your-company-section')).not.toBeVisible()
+      // Your Company is always displayed
+      await expect(page.getByTestId('review-your-company-section')).toBeVisible()
+      // Offices and share structure should NOT be visible (no changes made)
       await expect(page.getByTestId('review-office-addresses-section')).not.toBeVisible()
       await expect(page.getByTestId('review-share-structure-section')).not.toBeVisible()
       await expect(page.getByTestId('review-receivers-section')).not.toBeVisible()

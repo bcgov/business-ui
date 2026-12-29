@@ -134,12 +134,10 @@ export default {
       title: 'Continuation Out - BC Registries and Online Services'
     },
     correction: {
+      desc: 'This filing will correct the information in the original {boldStart}{filing-type}{boldEnd} filing from {boldStart}{filing-date}{boldEnd}. Changes made in this correction will be applied to the business record.',
       feeCode: 'CRCTN',
       feeLabel: 'Correction',
       h1: 'Correction',
-      h1Filing: 'Correct {filing}',
-      h1Review: 'Review and Confirm Correction',
-      h1ReviewFiling: 'Review and Confirm Correct {filing}',
       title: 'Correction - BC Registries and Online Services'
     },
     courtOrder: {

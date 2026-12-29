@@ -138,15 +138,6 @@ const { currentStep, nextStep } = useFilingPageWatcher({
   ],
   buttonLayout: 'stackedDefault'
 })
-
-/** Step 1: "Correct {filing}", step 2: "Review and Confirm Correct {filing}" */
-const heading = computed(() => {
-  const filing = store.correctedFilingName
-  if (currentStep.value === 2) {
-    return filing ? t('page.correction.h1ReviewFiling', { filing }) : t('page.correction.h1Review')
-  }
-  return filing ? t('page.correction.h1Filing', { filing }) : t('page.correction.h1')
-})
 </script>
 
 <template>
@@ -154,14 +145,17 @@ const heading = computed(() => {
     <ConnectSpinner v-if="store.initializing" fullscreen />
     <div class="space-y-2">
       <h1 id="filing-h1">
-        {{ heading }}
+        {{ $t('page.correction.h1') }}
       </h1>
-      <p v-if="currentStep === 2" class="text-sm">
-        {{ $t('text.correctionReviewDescription') }}
-      </p>
-      <p v-else-if="store.correctedFilingDateDisplay" class="text-sm">
+      <p v-if="store.correctedFilingDateDisplay">
         <strong>{{ $t('label.originalFilingDate') }}:</strong> {{ store.correctedFilingDateDisplay }}
       </p>
+      <ConnectI18nHelper
+        as="p"
+        translation-path="page.correction.desc"
+        :filing-type="store.correctedFilingName"
+        :filing-date="store.correctedFilingDateDisplay"
+      />
     </div>
     <AlertDraftRebase />
     <FormCorrectionStep1

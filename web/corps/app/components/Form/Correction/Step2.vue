@@ -19,9 +19,7 @@ const {
   hasOfficeChange,
   hasShareStructureChange,
   hasCourtOrderChange,
-  hasAmalgamationChange,
-  hasYourCompanyChange,
-  hasNameTranslationChange
+  hasAmalgamationChange
 } = useCorrectionHelper()
 
 /** Client corrections are always authorized by the completing party, staff corrections only for corps */
@@ -58,11 +56,17 @@ function onError(event: FormErrorEvent) {
     class="space-y-6 sm:space-y-10"
     @error="onError"
   >
-    <!-- Review Section: only changed sections are shown -->
+    <!-- Review Section: Only show changed sections -->
     <section class="space-y-6" data-testid="review-section">
-      <!-- Your Company (readonly, only if a company field or a name translation changed) -->
+      <div>
+        <h2 class="text-base">
+          {{ $t('label.reviewAndConfirm') }}
+        </h2>
+        <p>{{ $t('text.correctionReviewDescription') }}</p>
+      </div>
+
+      <!-- Your Company (readonly, always displayed) -->
       <ManageYourCompany
-        v-if="hasYourCompanyChange || hasNameTranslationChange"
         data-testid="review-your-company-section"
         :loading="store.initializing"
         :business
