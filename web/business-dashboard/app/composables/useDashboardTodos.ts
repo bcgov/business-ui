@@ -30,6 +30,17 @@ export const useDashboardTodos = () => {
     { enabled: () => !!businessIdentifier.value }
   )
 
+  // the ledger is already loaded for the history
+  const { data: ledger } = useBusinessQuery().ledger(
+    identifier,
+    undefined,
+    { enabled: () => !!businessIdentifier.value }
+  )
+
+  const isAgmExtensionInReview = computed(() => !!ledger.value?.filings?.some(({ name, status }) =>
+    name === FilingType.AGM_EXTENSION && status === FilingStatus.AWAITING_REVIEW
+  ))
+
   // a temp registration has no tasks: its own filing is the to-do, or once filed, a withdrawal started on it
   const tasks = computed<TaskItem[]>(() => {
     if (businessIdentifier.value) {
@@ -60,6 +71,7 @@ export const useDashboardTodos = () => {
     corpDescription: getCorpFullDescription(legalType.value as CorpTypeCd),
     // a filing with no name gets its type in words
     filingName: (type, subType, year, status) => getFilingName(type, subType, year, status) || camelCaseToWords(type),
+    isAgmExtensionInReview: isAgmExtensionInReview.value,
     isAuthorized: permissionsStore.isAuthorized,
     isAuthorizedForFiling: type => permissionsStore.isAuthorizedByFilingType(type),
     isBaseCompany: isBaseCompany.value,
