@@ -84,10 +84,6 @@ describe('ledger item actions', () => {
       expect(can).toHaveBeenCalledWith('correction')
     })
 
-    it.each([FilingStatus.AWAITING_REVIEW, FilingStatus.REJECTED])('disabled when the request is %s', (status) => {
-      expect(isCorrectionDisabled(filing({ name: FilingType.AGM_EXTENSION, status }), context())).toBe(true)
-    })
-
     it.each([
       [FilingStatus.PAID, true],
       [FilingStatus.COMPLETED, false],

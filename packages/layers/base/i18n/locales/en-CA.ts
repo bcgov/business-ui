@@ -864,7 +864,6 @@ export default {
     alterationWasSuccessfullyAlteredToTypeOn: '{name} was successfully altered from a {fromLegalType} to a {toLegalType} on',
     amalgamateOut: 'amalgamate out',
     amalgamation: 'amalgamation',
-    at1159PacificTime: 'at 11:59 pm Pacific time',
     certifyDescription: 'Certify your authorization to complete and submit this filing. The name of the person submitting this filing will be displayed in the history of filings for this {entityType}.',
     certifyIsAuthorized: 'I certify that the information provided is correct and that I am authorized to submit this filing on behalf of the {entitytype}.',
     completeYourFilingToDisplay: 'Complete your filing to display',

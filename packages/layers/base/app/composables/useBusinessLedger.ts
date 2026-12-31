@@ -36,8 +36,9 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
 
   const isFilingStatus = (filingStatus: FilingStatus) => ledgerItem.value.status === filingStatus
 
-  /** Whether this ledgerItem is an AGM Extension that is waiting on staff. */
   const isAgmExtension = !!isFilingType(FilingType.AGM_EXTENSION)
+
+  /** Whether this ledgerItem is an AGM Extension that is waiting on staff. */
   const isAgmExtensionInReview = isAgmExtension && isFilingStatus(FilingStatus.AWAITING_REVIEW)
 
   /** Whether this ledgerItem is an AGM Extension shown by its review: pending, declined or approved. */

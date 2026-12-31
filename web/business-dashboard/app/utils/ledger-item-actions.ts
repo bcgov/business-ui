@@ -63,10 +63,6 @@ export const isCorrectionDisabled = (filing: BusinessLedgerItem, ctx: LedgerItem
   if (isOff(config.correction) || isOff(getCorrectionTarget(filing, config)) || !ctx.can('correction')) {
     return true
   }
-  // waiting on staff, or declined: nothing was changed, so there is nothing to correct
-  if ([FilingStatus.AWAITING_REVIEW, FilingStatus.REJECTED].includes(filing.status)) {
-    return true
-  }
   // future effective: only once it has taken effect
   if (filing.isFutureEffective && ![FilingStatus.COMPLETED, FilingStatus.CORRECTED].includes(filing.status)) {
     return true
