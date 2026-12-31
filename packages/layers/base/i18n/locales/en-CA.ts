@@ -411,6 +411,9 @@ export default {
     }
   },
   label: {
+    agmDetail: 'AGM Detail',
+    APPROVED: 'APPROVED',
+    DECLINED: 'DECLINED',
     actions: 'Actions',
     addDetail: 'Add Detail',
     adding: 'Adding',
@@ -630,6 +633,7 @@ export default {
     payment: 'Payment',
     PAYMENTCOMPLETED: 'PAYMENT COMPLETED',
     PENDING: 'PENDING',
+    PENDINGSTAFFREVIEW: 'PENDING STAFF REVIEW',
     pacificTime: 'Pacific time',
     personOrOrgName: 'Person or Business Name',
     personsName: "Person's Name",
@@ -783,7 +787,7 @@ export default {
   },
   /* Mappings here are based from the FilingType enum */
   filingText: {
-    agmExtension: 'The {agmyear} AGM must be held by {boldStart}{agmduedate}{boldEnd}.'
+    agmExtension: 'The AGM date has been extended to {date}.'
   },
   nameRequestAction: {
     /* Mappings here are based from the NrRequestActionCode enum */
@@ -853,13 +857,13 @@ export default {
     undefined: 'Unknown'
   },
   text: {
+    agmExtensionInReview: 'BC Registries staff will review your submission and email you the outcome within 5 business days.',
     addressChange: 'address change',
     addNameTranslation: 'Add name translations if your company uses translations of its name outside of Canada.',
     alteration: 'alteration',
     alterationWasSuccessfullyAlteredToTypeOn: '{name} was successfully altered from a {fromLegalType} to a {toLegalType} on',
     amalgamateOut: 'amalgamate out',
     amalgamation: 'amalgamation',
-    at1159PacificTime: 'at 11:59 pm Pacific time',
     certifyDescription: 'Certify your authorization to complete and submit this filing. The name of the person submitting this filing will be displayed in the history of filings for this {entityType}.',
     certifyIsAuthorized: 'I certify that the information provided is correct and that I am authorized to submit this filing on behalf of the {entitytype}.',
     completeYourFilingToDisplay: 'Complete your filing to display',
@@ -963,6 +967,7 @@ export default {
       'Since your share structure contains a class or series of shares with special rights or restrictions, you must have passed a resolution or have a court order to change your share structure.',
       '{boldStart}Note:{boldEnd} All changes must have the same Resolution or Court Order Date. To enter changes that occurred on multiple dates you must file and pay for each change separately.'
     ],
+    reviewReasonsYourAgmExtensionWasDeclined: 'Review the reasons your AGM extension request was declined below:',
     reviewReasonsYourFilingWasRejected: 'Review the reasons your filing was rejected below',
     selectWayToCorrectName: 'Select one of the following ways to correct the company name:',
     seriesNameHelp: 'Only enter the series name. The word “Shares” will be added automatically.',

@@ -5,6 +5,7 @@ const { t } = useI18n()
 
 const filing = inject<BusinessLedgerItem>('filing')!
 const {
+  isAgmExtensionInReview,
   isChangeOfOfficers,
   isFilingStatus,
   isFilingType,
@@ -71,6 +72,7 @@ const showBcregContact = filing.availableOnPaperOnly
 const componentIsNotEmpty = (
   filing.availableOnPaperOnly
   || isFilingRejected
+  || isAgmExtensionInReview
   || isFutureEffective
   || isFutureEffectiveAndPending
   || isFilingPaidOrApproved
@@ -96,6 +98,10 @@ const componentIsNotEmpty = (
     <div v-else-if="isFilingRejected">
       <BusinessLedgerItemBodyTextSectionRejected />
     </div>
+
+    <p v-else-if="isAgmExtensionInReview">
+      {{ $t('text.agmExtensionInReview') }}
+    </p>
 
     <div v-else-if="isFutureEffective || isFutureEffectiveAndPending">
       <BusinessLedgerItemBodyTextSectionFutureEffective />

@@ -36,6 +36,16 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
 
   const isFilingStatus = (filingStatus: FilingStatus) => ledgerItem.value.status === filingStatus
 
+  const isAgmExtension = !!isFilingType(FilingType.AGM_EXTENSION)
+
+  /** Whether this ledgerItem is an AGM Extension that is waiting on staff. */
+  const isAgmExtensionInReview = isAgmExtension && isFilingStatus(FilingStatus.AWAITING_REVIEW)
+
+  /** Whether this ledgerItem is an AGM Extension shown by its review: pending, declined or approved. */
+  const isAgmExtensionReviewed = isAgmExtensionInReview || (
+    isAgmExtension && (isFilingStatus(FilingStatus.REJECTED) || isFilingStatus(FilingStatus.COMPLETED))
+  )
+
   const isFutureEffectiveAndPaid = isFilingStatus(FilingStatus.PAID) && ledgerItem.value.isFutureEffective
 
   /** Whether this ledgerItem was Future Effective and is past its effective date (overdue). */
@@ -221,6 +231,8 @@ export const useBusinessLedger = (filing: BusinessLedgerItem) => {
     filingDetailComments,
     documents,
     foreignJurisdiction,
+    isAgmExtensionInReview,
+    isAgmExtensionReviewed,
     isChangeOfOfficers,
     isCourtOrder,
     isFutureEffective,

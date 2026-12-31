@@ -19,7 +19,7 @@
         ]
     },
     "displayLedger": true,
-    "displayName": "Request for AGM Extension",
+    "displayName": "Annual General Meeting (AGM) Extension Request",
     "documentsLink": "https://mock-api-url/api/v2/businesses/C9900770/filings/149743/documents",
     "effectiveDate": "Thu, 04 Jul 2024 19:50:41 GMT",
     "filingId": 149743,

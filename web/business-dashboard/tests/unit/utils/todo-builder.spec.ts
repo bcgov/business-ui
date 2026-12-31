@@ -19,6 +19,7 @@ const context = (overrides: Partial<TodoContext> = {}): TodoContext => ({
   can: () => true,
   corpDescription: 'BC Benefit Company',
   filingName: (type, subType) => subType ? `${type}.${subType}` : type,
+  isAgmExtensionInReview: false,
   isAuthorized: () => true,
   isAuthorizedForFiling: () => true,
   isBaseCompany: true,
@@ -139,6 +140,15 @@ describe('new filing to-dos', () => {
 
     it('a disabled report with no earlier one has no explanation', () => {
       expect(build(laterTask).description).toBeUndefined()
+    })
+
+    it('a report blocked by an AGM Extension in review says so', () => {
+      const tasks = [{ ...task, enabled: false }, laterTask]
+      const [blocked, later] = buildTodos(tasks, context({ isAgmExtensionInReview: true }))
+
+      expect(blocked!.description).toBe('todo.annualReport.availableAfterAgmExtension')
+      expect(blocked!.button?.disabled).toBe(true)
+      expect(later!.description).toBe('todo.annualReport.availableAfter')
     })
 
     it('other legal types get the subtitle instead', () => {

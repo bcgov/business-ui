@@ -121,6 +121,20 @@ test.describe('To Do list', () => {
       await expect(later.getByTestId('todo-item-btn')).toBeDisabled()
     })
 
+    test('is disabled while an AGM extension is in review, and says so', async ({ page }) => {
+      await setupDashboard(page, {
+        businessOverrides: company('annualReport'),
+        ledgerItems: [ledgerItem('agmExtension', [{ key: 'status', value: 'AWAITING_REVIEW' }])],
+        tasks: [{ ...task, enabled: false }]
+      })
+
+      const todo = item(page, 'annualReport')
+      await expect(todo.getByTestId('todo-item-description')).toHaveText(
+        'Available after your AGM extension request is reviewed.'
+      )
+      await expect(button(page)).toBeDisabled()
+    })
+
     test('each to-do is its own card, a title-only one centred on its button', async ({ page }) => {
       const laterTask = getNewTask('annualReport', { ARFilingYear: 2026, arDueDate: '2026-04-09' }, false)
       await setupDashboard(page, { businessOverrides: company('annualReport'), tasks: [task, laterTask] })

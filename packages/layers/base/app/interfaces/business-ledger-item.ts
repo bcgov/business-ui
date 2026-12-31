@@ -25,7 +25,7 @@ export interface BusinessLedgerItem {
   correctionFilingId?: string // ID of this filing's correction
   correctionLink?: string // URL to fetch this filing's correction
 
-  // continuation in filings only // copied it on 2024-07-25
+  // continuation in and AGM extension filings only
   latestReviewComment?: string
 
   // filing-specific data (not always present)

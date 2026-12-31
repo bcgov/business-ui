@@ -271,6 +271,7 @@ export default {
     },
     annualReport: {
       availableAfter: 'Available after your {year} Annual Report is filed.',
+      availableAfterAgmExtension: 'Available after your AGM extension request is reviewed.',
       subtitle: '(including Address and/or Director Change)'
     },
     button: {

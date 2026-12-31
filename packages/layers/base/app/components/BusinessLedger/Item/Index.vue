@@ -24,6 +24,7 @@ const {
   filingDetailComments,
   isFilingStatus,
   isFilingType,
+  isAgmExtensionReviewed,
   isCourtOrder,
   isFutureEffective,
   isStaffFiling,
@@ -90,6 +91,7 @@ onMounted(() => {
         </strong>
         <div class="text-sm">
           <BusinessLedgerItemSubtitleStaff v-if="isStaffFiling" />
+          <BusinessLedgerItemSubtitleAgmExtension v-else-if="isAgmExtensionReviewed" />
           <BusinessLedgerItemSubtitleFutureEffective
             v-else-if="isFutureEffective && !isFilingType(FilingType.CHANGE_OF_ADDRESS)"
           />

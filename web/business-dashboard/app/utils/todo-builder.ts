@@ -6,6 +6,8 @@ export interface TodoContext extends TodoTextContext {
   can: (action: DashboardAction) => boolean
   isAuthorized: (action: AuthorizedAction) => boolean
   isAuthorizedForFiling: (type: FilingType) => boolean
+  /** an AGM Extension is waiting on staff: no annual report can be filed until it is decided */
+  isAgmExtensionInReview: boolean
   isBaseCompany: boolean
   /** court order drafts are resumed in the corps app */
   isCourtOrderMigrated: boolean
@@ -156,6 +158,8 @@ function addAnnualReport(input: NewTodoInput) {
     const previousYear = task.enabled ? undefined : getPreviousArYear(header.ARFilingYear || 0, tasks)
     if (previousYear) {
       todo.description = ctx.t('todo.annualReport.availableAfter', { year: previousYear })
+    } else if (!task.enabled && ctx.isAgmExtensionInReview) {
+      todo.description = ctx.t('todo.annualReport.availableAfterAgmExtension')
     }
   }
   fileButton('todo.button.fileAnnualReport', !enabled || !ctx.can('annualReport'), input)
